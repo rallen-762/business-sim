@@ -1000,16 +1000,14 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 .login-hero {
   width: 100%;
   aspect-ratio: 2048 / 768;
-  /* No height cap. Full-bleed makes the band 37.5% of WINDOW width, so a vh
-     cap now binds at ordinary sizes rather than rarely -- and a bound cap
-     squashes the band below its aspect, which is what put the cards over the
-     skyline before. The cost is a tall band on a wide monitor. */
-  /* No flat overlay -- the artwork is the point. The gradient darkens only
-     the bottom strip the cards sit on, so their text stays readable
-     against the water reflections. */
-  background-image: linear-gradient(to bottom,
-      rgba(20, 23, 26, 0) 58%, rgba(20, 23, 26, 0.88) 100%),
-    url("/static/img/headphone-market-banner.png");
+  /* Nothing sits on the art (Winter Crisis's lesson: boxes over the banner
+     hid it). The cards are below it, so on a short screen the band gives up
+     height instead: the cap crops the foreground water from the bottom,
+     anchored at the top so the title and skyline always show, and leaves
+     room for the cards on a 1366x768 Chromebook. Wider-than-tall only --
+     stacked phone layouts scroll anyway. */
+  max-height: max(240px, calc(100svh - 360px));
+  background-image: url("/static/img/headphone-market-banner.png");
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
@@ -1022,12 +1020,11 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   align-items: stretch;
-  /* Band is 37.5vw tall; 4.1vw lifts the cards to start at ~89% of it, the
-     foreground water below the skyline's waterline. Centred and capped so
-     the cards stay a readable column inside the full-width band. */
+  /* Below the banner, never over it. Centred and capped so the cards stay a
+     readable column under the full-width band. */
   max-width: 1132px;
   box-sizing: border-box;
-  margin: -4.1vw auto 0;
+  margin: 20px auto 0;
   padding: 0 16px;
   padding-bottom: 12px;
 }
@@ -1165,11 +1162,11 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
        used to: the top bar is gone on this page, so the artwork's title is
        now the only one. */
     background-position: 40% top;
+    max-height: none;
   }
   .login-grid {
     grid-template-columns: 1fr;
-    /* 16/9 band is 56.25vw tall; 4.5vw puts the cards at ~92% of it. */
-    margin: -4.5vw auto 0;
+    margin: 16px auto 0;
   }
 }
 
