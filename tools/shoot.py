@@ -142,6 +142,7 @@ def main():
     ap.add_argument("--height", type=int, default=864)
     ap.add_argument("--port", type=int, default=5057)
     ap.add_argument("--headed", action="store_true", help="show the browser window")
+    ap.add_argument("--full", action="store_true", help="capture the whole scrolling page")
     ap.add_argument("--then", default=None,
                     help="after signing in, navigate here instead "
                          "(e.g. --then /market/ for the standings)")
@@ -245,7 +246,7 @@ def main():
                 out = Path(args.out)
                 if len(shots) > 1:
                     out = out.with_name(f"{out.stem}-{at:g}s{out.suffix}")
-                page.screenshot(path=str(out))
+                page.screenshot(path=str(out), full_page=args.full)
                 print(f"t={at:g}s -> {out}")
 
             if args.watch:
