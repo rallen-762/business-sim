@@ -42,7 +42,18 @@
   --text-primary: #F0F0EC;   /* warm off-white */
   --text-secondary: #9AA5A8;
 
-  --font-display: "Press Start 2P", monospace; /* titles, hero numbers, button labels ONLY */
+  /* Type. Press Start 2P is the GAME'S NAME ONLY (--font-title): Robert,
+     2026-12-04, after Winter Crisis -- a display face on every heading and
+     button fought every piece of art and was hard to read. Headings, hero
+     numbers and buttons use the readable sans in bold (--font-display now
+     points there, so its 30-odd call sites moved in one place). Nothing on a
+     student screen goes below --fs-small: master lesson 24's legibility floor
+     for Chromebooks and iPads at arm's length. */
+  --font-body: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-title: "Press Start 2P", monospace; /* the game's name, nothing else */
+  --font-display: var(--font-body);          /* headings, hero numbers, button labels */
+  --fs-body: 16px;
+  --fs-small: 15px;
   --shadow-hard: 4px 4px 0 #000; /* the site's one shadow shape -- panels/cards */
 
   /* --- Old names, aliased -- every var(--bg)/var(--primary)/var(--danger)
@@ -73,7 +84,9 @@ html { overflow-x: clip; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.5;
   margin: 0;
 }
 
@@ -106,12 +119,13 @@ h1, h2, h3,
   text-rendering: optimizeLegibility;
 }
 h1, h2, h3 {
-  font-family: var(--font-display);
-  line-height: 1.5;
+  font-family: var(--font-display); font-weight: 700;
+  font-weight: 700;
+  line-height: 1.25;
   overflow-wrap: break-word;
 }
-h2 { font-size: 1.15rem; }
-h3 { font-size: 0.95rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
 
 /* --- Top bar --- */
 .topbar {
@@ -125,7 +139,7 @@ h3 { font-size: 0.95rem; }
   flex-wrap: wrap;
 }
 .topbar .brand {
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   color: var(--text);
   text-decoration: none;
   font-size: clamp(0.68rem, 1vw, 0.86rem);
@@ -143,7 +157,7 @@ h3 { font-size: 0.95rem; }
   color: var(--text-muted);
   text-decoration: none;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 .topbar nav a:hover { color: var(--accent-primary); }
 
@@ -190,8 +204,8 @@ h3 { font-size: 0.95rem; }
   right: clamp(12px, 1.4vw, 28px);
   z-index: 10;
   display: inline-block;
-  font-family: var(--font-display);
-  font-size: clamp(0.8rem, 1.1vw, 1.4rem);
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(var(--fs-small), 1.1vw, 1.4rem);
   line-height: 1.6;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -210,9 +224,9 @@ h3 { font-size: 0.95rem; }
 /* padding-right keeps the title and "Standings after Round N" clear of the
    pinned exit button at every screen size (sized to the button's own clamps). */
 .present-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 2.2vw; padding-right: clamp(150px, 13vw, 300px); }
-.present-title { font-family: var(--font-display); font-size: 2.6vw; color: var(--accent-primary); }
+.present-title { font-family: var(--font-display); font-weight: 700; font-size: 2.6vw; color: var(--accent-primary); }
 .present-round { font-size: 1.3vw; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; }
-.present-empty { font-family: var(--font-display); font-size: 2vw; color: var(--text-secondary); margin-top: 12vh; text-align: center; }
+.present-empty { font-family: var(--font-display); font-weight: 700; font-size: 2vw; color: var(--text-secondary); margin-top: 12vh; text-align: center; }
 
 .present-rows { display: flex; flex-direction: column; gap: 1.1vw; }
 .present-row {
@@ -231,10 +245,10 @@ h3 { font-size: 0.95rem; }
   from { opacity: 0; transform: translateX(-2.5vw); }
   to   { opacity: 1; transform: translateX(0); }
 }
-.present-rank { font-family: var(--font-display); font-size: 2.4vw; color: var(--accent-primary); text-align: center; }
+.present-rank { font-family: var(--font-display); font-weight: 700; font-size: 2.4vw; color: var(--accent-primary); text-align: center; }
 .present-marks { display: flex; gap: 0.5vw; }
 .present-marks img { width: 3.2vw; height: 3.2vw; object-fit: contain; background: var(--bg-base); border: 2px solid var(--accent-primary); padding: 0.3vw; }
-.present-name { font-family: var(--font-display); font-size: 1.5vw; line-height: 1.5; overflow-wrap: normal; }
+.present-name { font-family: var(--font-display); font-weight: 700; font-size: 1.5vw; line-height: 1.5; overflow-wrap: normal; }
 .present-bankrupt { display: inline-block; font-size: 0.85vw; color: var(--accent-danger); border: 1px solid var(--accent-danger); padding: 0 0.5vw; margin-left: 0.5vw; }
 .present-delta { font-size: 1.5vw; font-weight: 700; text-align: center; }
 .present-delta .up { color: var(--accent-positive); }
@@ -244,7 +258,7 @@ h3 { font-size: 0.95rem; }
 .present-bar-fill { height: 100%; width: var(--bar-pct, 0%); }
 .present-bar-fill.positive { background: var(--accent-positive); }
 .present-bar-fill.negative { background: var(--accent-danger); }
-.present-value { font-family: var(--font-display); font-size: 1.4vw; text-align: right; white-space: nowrap; }
+.present-value { font-family: var(--font-display); font-weight: 700; font-size: 1.4vw; text-align: right; white-space: nowrap; }
 .present-value.positive { color: var(--accent-positive); }
 .present-value.negative { color: var(--accent-danger); }
 
@@ -285,9 +299,9 @@ h3 { font-size: 0.95rem; }
   padding: 14px 16px;
   margin-top: 14px;
 }
-.production-panel .label { color: var(--text-secondary); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.production-units { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.5; margin: 6px 0; }
-.production-units small { font-size: 0.7rem; color: var(--text-secondary); }
+.production-panel .label { color: var(--text-secondary); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.04em; }
+.production-units { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1.5; margin: 6px 0; }
+.production-units small { font-size: var(--fs-small); color: var(--text-secondary); }
 .production-bar { height: 10px; background: var(--bg-base); border: 1px solid var(--bg-base); overflow: hidden; }
 .production-bar-fill { height: 100%; width: 0; background: var(--accent-primary); transition: width 150ms linear; }
 /* The one number that ties price to quantity, so it's a callout, not a
@@ -303,11 +317,11 @@ h3 { font-size: 0.95rem; }
 .production-panel .production-revenue .label {
   display: block;
   color: var(--accent-primary);
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   font-weight: 700;
 }
 #production-revenue {
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: 1.3rem;
   line-height: 1.6;
   color: var(--accent-primary);
@@ -330,23 +344,23 @@ h3 { font-size: 0.95rem; }
    Tier colours are TIER_ACCENTS (set inline per segment), so a line reads
    the same colour as that tier's chips everywhere else. Scrolls sideways
    on a narrow screen rather than squashing the rounds together. */
-.price-chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 12px; font-size: 0.85rem; }
+.price-chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 12px; font-size: var(--fs-small); }
 .price-chart-key { display: inline-flex; align-items: center; gap: 6px; }
 .price-chart-key i { display: inline-block; width: 22px; height: 4px; }
 .price-chart-wrap { overflow-x: auto; }
 .price-chart { display: block; width: 100%; min-width: 560px; height: auto; }
 .price-chart .grid { stroke: var(--panel-alt); stroke-width: 1; }
-.price-chart .tick, .price-chart .axis-title { fill: var(--text-secondary); font-size: 12px; }
+.price-chart .tick, .price-chart .axis-title { fill: var(--text-secondary); font-size: 14px; }
 .price-chart .price-line line { stroke-width: 2.5; stroke-linecap: round; }
 .price-chart .price-line circle { stroke: var(--panel); stroke-width: 1.5; }
 .price-chart .price-line.mine line { stroke-width: 5; }
-.price-chart .line-label { fill: var(--text-secondary); font-size: 12px; }
+.price-chart .line-label { fill: var(--text-secondary); font-size: 14px; }
 .price-chart .price-line.mine .line-label { fill: var(--text-primary); font-weight: 700; }
 
 /* A second label/value pair inside one stat tile (Cash + Plant Capacity,
    Loan + Interest) -- spaced so the pair reads as two stats, not one. */
 .stat .label.stat-pair { margin-top: 14px; }
-.stat-note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+.stat-note { font-size: var(--fs-small); color: var(--text-secondary); margin-top: 2px; }
 
 /* --- Section title: where results end and "your move" begins ---
    Display font like other headings, with a solid teal rule under it so it
@@ -375,7 +389,7 @@ h3 { font-size: 0.95rem; }
   padding: 10px 12px;
   background: var(--panel-alt);
   border-left: 4px solid var(--accent-primary);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   color: var(--text);
 }
 .info-note-icon {
@@ -384,8 +398,8 @@ h3 { font-size: 0.95rem; }
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--accent-primary);
   color: #0a0a0a;
-  font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--fs-small);
 }
 
 /* --- First-visit tour: dimmed page, one short box at a time ---
@@ -406,11 +420,11 @@ h3 { font-size: 0.95rem; }
   padding: 18px 20px 16px;
 }
 .tour-box.anchored { transform: none; }
-.tour-step { color: var(--accent-primary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.tour-step { color: var(--accent-primary); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.06em; }
 .tour-title { font-size: 0.95rem; margin: 6px 0 8px; }
 .tour-text { margin: 0 0 16px; font-size: 0.95rem; line-height: 1.5; }
 .tour-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.tour-skip { background: none; border: none; color: var(--text-secondary); text-decoration: underline; cursor: pointer; font-size: 0.85rem; padding: 6px 0; }
+.tour-skip { background: none; border: none; color: var(--text-secondary); text-decoration: underline; cursor: pointer; font-size: var(--fs-small); padding: 6px 0; }
 .tour-skip:hover { color: var(--text-primary); }
 .tour-highlight {
   position: relative;
@@ -434,7 +448,7 @@ h3 { font-size: 0.95rem; }
   color: var(--text);
   border: 2px solid var(--panel-alt);
   box-shadow: 3px 3px 0 var(--panel-alt-dark);
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   cursor: pointer;
 }
 .tour-replay:hover { border-color: var(--accent-primary); }
@@ -452,7 +466,7 @@ h3 { font-size: 0.95rem; }
   grid-template-columns: 4.2rem minmax(0, 1fr) 2.6rem;
   align-items: center;
   gap: 8px;
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   color: var(--text-secondary);
   opacity: 0.6;
 }
@@ -490,12 +504,12 @@ h3 { font-size: 0.95rem; }
   overflow: hidden;
 }
 .segment-bar-fill { height: 100%; background: var(--segment-accent, var(--accent-primary)); }
-.segment-size-pct { font-family: var(--font-display); font-size: 0.62rem; color: var(--text-primary); }
+.segment-size-pct { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-small); color: var(--text-primary); }
 
 /* The headline stat -- bigger and in the segment's own accent, so the eye
    lands here first. Other stats keep .value's normal weight. */
 .segment-surplus {
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: 1.15rem;
   line-height: 1.5;
   margin-top: 6px;
@@ -511,7 +525,7 @@ h3 { font-size: 0.95rem; }
   padding: 2px 8px;
   border: 1px solid var(--tier-accent, var(--panel-alt));
   color: var(--tier-accent, var(--text-primary));
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   font-weight: 700;
 }
 .tier-chip img { width: 16px; height: 16px; object-fit: contain; }
@@ -623,7 +637,7 @@ h3 { font-size: 0.95rem; }
   width: 100%;
   gap: 0;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
-  font-size: 0.72rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.04em;
 }
 .firm-hero-stat-key {
@@ -650,15 +664,15 @@ h3 { font-size: 0.95rem; }
   text-shadow: 0 0 8px rgba(111, 168, 160, 0.55);
 }
 .firm-hero-art-sub {
-  font-size: 0.62rem;
+  font-size: var(--fs-small);
   color: var(--text-secondary);
   text-align: center;
   letter-spacing: 0.02em;
 }
 /* Kept: older markup and the low-quality fallback branch still emit it. */
 .firm-hero-art-label {
-  font-family: var(--font-display);
-  font-size: clamp(0.5rem, 0.8vw, 0.7rem);
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--fs-small);
   color: var(--accent-primary);
   text-align: center;
 }
@@ -685,7 +699,7 @@ h3 { font-size: 0.95rem; }
 }
 .firm-hero-label {
   margin: 0;
-  font-size: 0.68rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -724,7 +738,7 @@ h3 { font-size: 0.95rem; }
    than as a sentence. Same monospace as the readouts on either side. */
 .firm-hero-tier {
   font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
-  font-size: 0.7rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-primary);
@@ -772,11 +786,11 @@ h3 { font-size: 0.95rem; }
   padding: 14px 16px;
   box-shadow: var(--shadow-hard);
 }
-.stat .label { color: var(--text-secondary); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat .label { color: var(--text-secondary); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.04em; }
 .stat .value {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  line-height: 1.7;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 1.6rem; /* hero numbers: the pixel face carried their weight before */
+  line-height: 1.25;
   margin-top: 6px;
 }
 /* Unscoped (not just inside .stat) so the same red/amber/green convention
@@ -800,7 +814,7 @@ h3 { font-size: 0.95rem; }
 .stat.flash-on-load { animation: stat-flash 900ms ease-out; }
 
 /* --- Forms --- */
-label { display: block; font-weight: 600; margin: 14px 0 4px; font-size: 0.9rem; color: var(--text); }
+label { display: block; font-weight: 600; margin: 14px 0 4px; font-size: var(--fs-small); color: var(--text); }
 input[type=text], input[type=password], input[type=number], select {
   width: 100%;
   padding: 10px 12px;
@@ -816,7 +830,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 }
 .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; }
 .checkbox-row input { width: auto; }
-.help-text { color: var(--text-secondary); font-size: 0.82rem; margin-top: 4px; }
+.help-text { color: var(--text-secondary); font-size: var(--fs-small); margin-top: 4px; }
 
 /* --- Buttons: hard offset shadow, zero radius, "pressed" collapse on click --- */
 .btn {
@@ -824,19 +838,20 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   padding: 12px 20px;
   border-radius: 0;
   border: none;
-  font-family: var(--font-display);
-  font-size: 0.85rem; /* Press Start 2P is a blocky/detailed glyph set -- renders noticeably softer below ~13-14px */
-  letter-spacing: 0.02em;
-  line-height: 1.6;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--fs-body);
+  /* Small caps-style labels: a button reads as a control at a glance
+     without a display face. */
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
   cursor: pointer;
   color: #0a0a0a;
   background: var(--accent-primary);
   box-shadow: 4px 4px 0 var(--accent-primary-dark);
   transition: transform 0.05s ease, box-shadow 0.05s ease;
-  /* A pixel font that wraps to a 2nd line inside a tightly-padded button
-     (the nav bar's compact buttons, e.g. "Market Dashboard") renders the
-     two lines overlapping/illegible at this line-height -- letting long
-     labels overflow their box instead is the lesser problem. */
+  /* Compact nav buttons stay on one line; full-width card buttons opt back
+     into wrapping (see .login-panel-action .btn). */
   white-space: nowrap;
 }
 .btn:hover { filter: brightness(1.1); }
@@ -851,8 +866,8 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 .banner {
   background: var(--accent-primary);
   color: #0a0a0a;
-  font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--fs-small);
   line-height: 1.6;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -875,15 +890,15 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   margin: 18px 0;
 }
 .soldout .soldout-head {
-  font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--fs-small);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-danger);
   margin-bottom: 8px;
 }
-.soldout .soldout-lost { font-size: 1.5rem; font-family: var(--font-display); color: var(--text); }
-.soldout p { margin: 8px 0 0; font-size: 0.9rem; }
+.soldout .soldout-lost { font-size: 1.5rem; font-family: var(--font-display); font-weight: 700; color: var(--text); }
+.soldout p { margin: 8px 0 0; font-size: var(--fs-small); }
 
 /* --- Celebrity endorsement: four buttons, pick one ---------------------
    Radios styled as buttons, so the browser enforces the single choice and
@@ -917,7 +932,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   font-size: 1.9rem; color: var(--text-secondary);
 }
 .celeb-name {
-  font-size: 0.74rem;
+  font-size: var(--fs-small);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   text-align: center;
@@ -1022,7 +1037,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 }
 .login-action-note {
   margin: 12px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   line-height: 1.4;
   color: var(--text-secondary, #b6bcbc);
 }
@@ -1229,7 +1244,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 }
 .mall-caption {
   text-align: center;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: clamp(0.7rem, 1.5vw, 1.5rem);
   color: var(--accent-primary);
   margin-top: 1.2vh;
@@ -1291,7 +1306,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   right: 4%;
   bottom: 2%;
   text-align: center;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: clamp(0.4rem, 0.72vw, 0.72rem);
   color: var(--text-primary);
   text-shadow: 0 0 6px #000, 0 0 3px #000;
@@ -1384,7 +1399,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   position: absolute;
   left: 0; right: 0; bottom: 16%;
   text-align: center;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: clamp(0.35rem, 0.6vw, 0.6rem);
   color: var(--accent-danger);
   text-shadow: 0 0 6px #000;
@@ -1436,7 +1451,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   display: block;
   margin: 1.4vh auto 0;
   padding: 10px 20px;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: clamp(0.5rem, 0.95vw, 0.9rem);
   color: #0a0a0a;
   background: var(--accent-primary);
@@ -1454,7 +1469,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 }
 .finale-winner {
   display: block;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: clamp(0.9rem, 2.3vw, 2.3rem);
   line-height: 1.3;
   color: var(--accent-positive);
@@ -1463,7 +1478,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 .finale-world {
   display: block;
   margin-top: 0.6vh;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: clamp(0.5rem, 1.1vw, 1.1rem);
   line-height: 1.3;
   color: var(--text-secondary);
@@ -1604,7 +1619,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 }
 .skyline-caption {
   text-align: center;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: 1.6vw;
   color: var(--accent-primary);
   margin: 1vh 0 0;
@@ -1616,15 +1631,15 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 /* --- Tables: stay the readable sans, per the design brief, even though
    h1-h3/.stat/.btn/.banner use the pixel display font. --- */
 table { width: 100%; border-collapse: collapse; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--panel-alt); font-size: 0.92rem; }
-th { color: var(--text-secondary); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.04em; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--panel-alt); font-size: var(--fs-small); }
+th { color: var(--text-secondary); text-transform: uppercase; font-size: var(--fs-small); letter-spacing: 0.04em; }
 /* Tighter padding/font for wide, many-column tables (e.g. Teacher
    Dashboard's Firm Decisions by Round) so every column fits without a
    horizontal scrollbar on a typical laptop screen. */
-table.compact th, table.compact td { padding: 6px 7px; font-size: 0.82rem; white-space: nowrap; }
-table.compact th { font-size: 0.66rem; }
+table.compact th, table.compact td { padding: 6px 7px; font-size: var(--fs-small); white-space: nowrap; }
+table.compact th { font-size: var(--fs-small); }
 tr.bankrupt { opacity: 0.55; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 0; font-size: 0.72rem; font-weight: 700; border: 1px solid currentColor; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 0; font-size: var(--fs-small); font-weight: 700; border: 1px solid currentColor; }
 .badge.bankrupt { background: rgba(255, 51, 85, 0.15); color: var(--accent-danger); }
 .badge.ok { background: rgba(57, 255, 20, 0.12); color: var(--accent-positive); }
 /* Informational, not a red/amber/green value judgment -- reuses the
@@ -1682,7 +1697,7 @@ tr.bankrupt { opacity: 0.55; }
   color: #0a0a0a;
   border: 2px solid #000;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   line-height: 1;
 }
 .avatar-thumb { width: 40px; height: 40px; object-fit: contain; }
@@ -1706,7 +1721,7 @@ tr.bankrupt { opacity: 0.55; }
   align-items: center;
   gap: 12px;
 }
-.standings-rank { font-size: 0.8rem; color: var(--text-secondary); }
+.standings-rank { font-size: var(--fs-small); color: var(--text-secondary); }
 /* Always a grid cell (even with no avatar image inside) -- an `{% if %}`
    that omitted the element entirely for an avatar-less firm shifted every
    later column left by one grid track, misaligning the whole row. */
@@ -1734,7 +1749,7 @@ tr.bankrupt { opacity: 0.55; }
   from { width: 0; }
   to { width: var(--bar-pct); }
 }
-.standings-value { font-size: 0.8rem; text-align: right; min-width: 90px; }
+.standings-value { font-size: var(--fs-small); text-align: right; min-width: 90px; }
 
 /* --- Market Dashboard: pie chart + legend --- */
 .pie-wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
@@ -1753,16 +1768,16 @@ tr.bankrupt { opacity: 0.55; }
   top: 50%;
   transform-origin: center;
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   pointer-events: none;
   white-space: nowrap;
 }
 .pie-legend { list-style: none; margin: 0; padding: 0; }
-.pie-legend li { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9rem; }
+.pie-legend li { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: var(--fs-small); }
 .pie-swatch { width: 12px; height: 12px; border-radius: 0; flex-shrink: 0; }
 
 /* --- Market Dashboard: segment overview cards --- */
-.segment-card .label { color: var(--text-secondary); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 10px; }
+.segment-card .label { color: var(--text-secondary); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 10px; }
 .segment-card .label:first-child { margin-top: 0; }
 .segment-card .value { font-weight: 700; }
 
@@ -1778,7 +1793,7 @@ tr.bankrupt { opacity: 0.55; }
   gap: 8px;
   padding: 3px 0;
 }
-.segment-trait-name { font-size: 0.82rem; color: var(--text-secondary); }
+.segment-trait-name { font-size: var(--fs-small); color: var(--text-secondary); }
 .segment-trait-dots { display: inline-flex; gap: 3px; }
 .segment-trait-dots .dot {
   width: 7px;
@@ -1789,7 +1804,7 @@ tr.bankrupt { opacity: 0.55; }
 }
 .segment-trait-dots .dot.filled { background: var(--segment-accent, var(--accent-primary)); opacity: 1; }
 .segment-trait-level {
-  font-size: 0.72rem;
+  font-size: var(--fs-small);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
@@ -1838,18 +1853,18 @@ tr.bankrupt { opacity: 0.55; }
 .event-banner-body { min-width: 0; }
 .event-banner-eyebrow {
   margin: 0 0 4px;
-  font-size: 0.72rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.08em;
   color: var(--text-secondary);
 }
 .event-banner-title {
   margin: 0 0 6px;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: 700;
   font-size: 1.15rem;
   line-height: 1.25;
   color: var(--text-primary);
 }
-.event-banner-note { margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
+.event-banner-note { margin: 0; color: var(--text-secondary); font-size: var(--fs-small); }
 
 .event-chip {
   display: flex;
@@ -1875,7 +1890,7 @@ tr.bankrupt { opacity: 0.55; }
 .event-chip-body { min-width: 0; }
 .event-chip-eyebrow {
   margin: 0 0 2px;
-  font-size: 0.65rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.08em;
   color: var(--text-secondary);
 }
@@ -1886,7 +1901,7 @@ tr.bankrupt { opacity: 0.55; }
   font-size: 0.95rem;
   line-height: 1.3;
 }
-.event-chip-note { margin: 0; color: var(--text-secondary); font-size: 0.82rem; line-height: 1.35; }
+.event-chip-note { margin: 0; color: var(--text-secondary); font-size: var(--fs-small); line-height: 1.35; }
 
 /* Chromebooks and iPads: the banner stacks rather than squeezing the title. */
 @media (max-width: 620px) {

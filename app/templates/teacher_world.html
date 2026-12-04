@@ -66,7 +66,7 @@
 <div class="card">
   <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
     <h3 style="margin:0;">Firm Decisions by Round</h3>
-    <form method="get" style="display:inline-flex;align-items:center;gap:6px;font-size:0.85rem;">
+    <form method="get" style="display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-small);">
       (Round:
       <select id="round" name="round" onchange="this.form.submit()" style="width:auto;display:inline-block;padding:4px 8px;">
         {% for n in range(1, world.current_round + 1) %}
@@ -139,27 +139,27 @@
           {% if firm.bot_profile %}
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             <form method="post" action="{{ url_for('teacher.assign_bot', world_id=world.id, firm_id=firm.id) }}" style="display:flex;gap:6px;">
-              <select name="profile" style="width:auto;padding:3px 6px;font-size:0.78rem;">
+              <select name="profile" style="width:auto;padding:3px 6px;font-size:var(--fs-small);">
                 {% for key, label in bot_profiles.items() %}
                 <option value="{{ key }}" {% if key == firm.bot_profile %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
               </select>
-              <button class="btn secondary" style="padding:4px 8px;font-size:0.75rem;" type="submit">Reassign</button>
+              <button class="btn secondary" style="padding:4px 8px;font-size:var(--fs-small);" type="submit">Reassign</button>
             </form>
             <form method="post" action="{{ url_for('teacher.remove_bot', world_id=world.id, firm_id=firm.id) }}"
                   onsubmit="return confirm('Remove this bot? The slot will become unclaimed again (its cash/history stays intact for whoever claims it next).');">
-              <button class="btn" style="padding:4px 8px;font-size:0.75rem;" type="submit">Remove Bot</button>
+              <button class="btn" style="padding:4px 8px;font-size:var(--fs-small);" type="submit">Remove Bot</button>
             </form>
           </div>
           {% elif not firm.is_registered %}
           <form method="post" action="{{ url_for('teacher.assign_bot', world_id=world.id, firm_id=firm.id) }}" style="display:flex;gap:6px;">
-            <select name="profile" style="width:auto;padding:3px 6px;font-size:0.78rem;">
+            <select name="profile" style="width:auto;padding:3px 6px;font-size:var(--fs-small);">
               <option value="">Add Bot...</option>
               {% for key, label in bot_profiles.items() %}
               <option value="{{ key }}">{{ label }}</option>
               {% endfor %}
             </select>
-            <button class="btn" style="padding:4px 8px;font-size:0.75rem;" type="submit">Add</button>
+            <button class="btn" style="padding:4px 8px;font-size:var(--fs-small);" type="submit">Add</button>
           </form>
           {% else %}
           <span class="help-text">&mdash;</span>
@@ -169,7 +169,7 @@
           {% if firm.is_registered and not firm.bot_profile %}
           <form method="post" action="{{ url_for('teacher.reset_firm_password', world_id=world.id, firm_id=firm.id) }}"
                 onsubmit="return confirm('Reset the password for ' + {{ firm.team_name|tojson }} + '? Their current password stops working immediately.');">
-            <button class="btn secondary" style="padding:4px 8px;font-size:0.75rem;" type="submit">Reset Password</button>
+            <button class="btn secondary" style="padding:4px 8px;font-size:var(--fs-small);" type="submit">Reset Password</button>
           </form>
           {% else %}
           <span class="help-text">&mdash;</span>
@@ -206,11 +206,11 @@
       <div class="stat">
         <div class="label">#{{ entry.rank }} -- {{ entry.team_name }}</div>
         <div class="value {{ 'negative' if entry.cum_profit < 0 else 'positive' }}" style="font-size:1.1rem;">{{ "${:,.0f}".format(entry.cum_revenue) }} revenue</div>
-        <p style="margin:6px 0 0;font-size:0.82rem;color:var(--text-primary);">
-          Cum. Profit: <span class="value {{ 'negative' if entry.cum_profit < 0 else 'positive' }}" style="font-size:0.82rem;">{{ "${:,.0f}".format(entry.cum_profit) }}</span>
+        <p style="margin:6px 0 0;font-size:var(--fs-small);color:var(--text-primary);">
+          Cum. Profit: <span class="value {{ 'negative' if entry.cum_profit < 0 else 'positive' }}" style="font-size:var(--fs-small);">{{ "${:,.0f}".format(entry.cum_profit) }}</span>
           &middot; Cum. Units: {{ "{:,.0f}".format(entry.cum_units) }}
         </p>
-        <ul style="margin:8px 0 0;padding-left:18px;font-size:0.9rem;">
+        <ul style="margin:8px 0 0;padding-left:18px;font-size:var(--fs-small);">
           {% for point in entry.summary_points %}
           <li style="margin-bottom:4px;">{{ point }}</li>
           {% endfor %}

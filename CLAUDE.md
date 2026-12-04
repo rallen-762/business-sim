@@ -90,10 +90,17 @@ hardcoding a colour.
 - **Semantic colour is separate from the accent**: `--accent-positive` #39FF14
   for cash-up/wins, `--accent-danger` #FF3355 for negative cash and loans.
   These are meant to pop; don't reuse them decoratively.
-- **Pixel display font** `--font-display` ("Press Start 2P") for titles, hero
-  numbers and button labels **only** — never for body text or tables, which
-  stay in the readable sans. This restriction is deliberate; the font is
-  unreadable at paragraph length.
+- **Pixel font for the game's name only** (`--font-title`, "Press Start 2P",
+  used by `.topbar .brand`). Robert, 2026-12-04, after Winter Crisis: on every
+  heading and button it fought the art and was hard to read. Headings, hero
+  numbers and button labels use `--font-display`, which now points at the
+  readable sans in bold; button labels are uppercase with letter-spacing.
+- **Legibility floor:** body text `--fs-body` (16px), nothing on a student
+  screen below `--fs-small` (15px). Use the tokens, not a smaller rem. The
+  projector and mall scenes (`vw` sizing) are the only exception.
+- **Art direction:** every image matches the login banner. The style guide and
+  ChatGPT prompts are in `docs/art-direction.md`; read it before adding or
+  replacing art.
 - **Square corners and chunky offset shadows** (`box-shadow: 4px 4px 0`), not
   rounded cards with soft blur. Buttons, banners and pickers all share this.
 - **Per-segment and per-tier accents** (`SEGMENT_ACCENTS`, `TIER_ACCENTS` in
