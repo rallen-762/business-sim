@@ -147,10 +147,11 @@ channel** — never cut by hand. Redelivered art is a re-run, not an afternoon.
 - `app/static/img/shoppers/` — four 8-frame walk cycles, three-quarter REAR
   view (walking away, into the shop). Side-profile art cannot be adapted to
   this; it has to be redrawn.
-- `app/static/img/badges-ink/` — the brand badges keyed to transparency in
-  dark ink, for compositing onto lit surfaces (billboards, shop signs). The
-  normal badges in `badges/` are RGB on a dark background and render as black
-  rectangles there.
+- **Badges, avatars and tier icons are drawn, not delivered** (2026-12-04): SVG
+  sources `tools/badges.svg` and `tools/icons.svg`, rendered over the existing
+  file names by `tools/render_icons.py` (`badges/`, `badges-ink/` for lit
+  billboards, `avatars/`, `tiers/`). Edit the SVG and re-run; never edit the
+  PNGs. Colours come from the game palette and are listed in the script.
 
 **Before planning work around new art, verify the file rather than the
 preview**: `mode == "RGBA"` *and* a real share of pixels actually transparent.

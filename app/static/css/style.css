@@ -1684,12 +1684,11 @@ tr.bankrupt { opacity: 0.55; }
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  background-color: #5B6A70;
-  background-image: url("/static/img/avatar-frame.png");
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  border: 3px solid transparent;
+  /* A plain dark tile. The old pixel-art frame (avatar-frame.png) had a solid
+     mint centre, which the icons -- transparent cut-outs in mint and team
+     colours since 2026-12-04 -- disappeared into. */
+  background-color: var(--panel-alt-dark);
+  border: 3px solid var(--panel-alt);
   box-shadow: var(--press-lift) var(--press-lift) 0 var(--panel-alt-dark);
   transform: translate(0, 0);
   display: flex;
@@ -1709,8 +1708,7 @@ tr.bankrupt { opacity: 0.55; }
 .avatar-grid:has(input:checked) .avatar-choice:hover .avatar-frame { opacity: 0.9; }
 .avatar-choice input:checked + .avatar-frame {
   opacity: 1;
-  background-color: #7FC2B9;
-  background-image: url("/static/img/avatar-frame-selected.png");
+  background-color: var(--bg-base);
   border-color: var(--accent-primary);
   transform: translate(var(--press-dip), var(--press-dip)); /* latched part-way down */
   box-shadow: 2px 2px 0 var(--accent-primary-dark), 0 0 0 3px rgba(111, 168, 160, 0.35);

@@ -1,0 +1,74 @@
+"""Render the game's flat icons from their SVG sources.
+
+Dev-only, like shoot.py (needs Playwright + Chromium, which Render never
+installs). Every set is written OVER the existing file names, so every firm's
+saved `badge` / `avatar` keeps working with no migration (LESSONS_LEARNED #8):
+
+    tools/badges.svg  ->  img/badges/logo-NN.png      256px, the team's colour
+                          img/badges-ink/logo-NN.png  124px, dark ink, for lit billboards
+    tools/icons.svg   ->  img/avatars/factory-NN.png  128px, mint
+                          img/tiers/{entry,mid,premium}.png  128px, TIER_ACCENTS
+
+    venv/Scripts/python tools/render_icons.py
+
+Edit the SVG, re-run this; never edit the PNGs. Each output is checked to be a
+real cut-out (RGBA with a real share of transparent pixels -- the old sets had
+a dark square painted in, which showed as a box on every panel).
+"""
+
+import sys
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOLS = ROOT / "tools"
+OUT = ROOT / "app" / "static" / "img"
+
+# One colour per badge, from the game's palette (PIE_COLORS / SEGMENT_ACCENTS
+# / the Market Shifts violet). Rust and rose are lifted tints of their hue and
+# 1 is a light silver, so all ten clear 3:1 contrast on --panel at 20px.
+BADGE_COLOURS = {
+    1: "#D8E0DF", 2: "#8FBF8F", 3: "#D07A3A", 4: "#6FA8A0", 5: "#C9A227",
+    6: "#9B8AC4", 7: "#8AC5BF", 8: "#C77D99", 9: "#7A8FA6", 10: "#D9A05B",
+}
+INK = "#0B1B21"   # the banner's near-black
+MINT = "#8AC5BF"  # the banner's pale mint
+# Must match TIER_ACCENTS in app/market_data.py.
+TIER_COLOURS = {"entry": "#7A8FA6", "mid": "#6FA8A0", "premium": "#C9A227"}
+
+# (source svg, symbol id, colour, size, output path)
+JOBS = (
+    [("badges.svg", f"b{n}", c, 256, f"badges/logo-{n:02d}.png") for n, c in BADGE_COLOURS.items()]
+    + [("badges.svg", f"b{n}", INK, 124, f"badges-ink/logo-{n:02d}.png") for n in BADGE_COLOURS]
+    + [("icons.svg", f"a{n}", MINT, 128, f"avatars/factory-{n:02d}.png") for n in range(1, 11)]
+    + [("icons.svg", f"t-{k}", c, 128, f"tiers/{k}.png") for k, c in TIER_COLOURS.items()]
+)
+
+
+def main():
+    sources = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        for src, symbol, colour, size, rel in JOBS:
+            defs = sources.setdefault(src, (TOOLS / src).read_text(encoding="utf-8"))
+            page.set_content(
+                f"<html><body style='margin:0;background:transparent'>{defs}"
+                f"<svg id='icon' width='{size}' height='{size}' "
+                f"style='display:block;color:{colour};fill:currentColor'>"
+                f"<use href='#{symbol}'/></svg></body></html>")
+            out = OUT / rel
+            page.locator("#icon").screenshot(path=str(out), omit_background=True)
+            im = Image.open(out)
+            alpha = im.getchannel("A").tobytes() if im.mode == "RGBA" else b""
+            clear = alpha.count(0) / (size * size)
+            if im.mode != "RGBA" or clear < 0.2:
+                sys.exit(f"{rel}: mode {im.mode}, {clear:.0%} transparent -- not a clean cut-out")
+            print(f"{rel:32} {im.size}  {clear:.0%} transparent")
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

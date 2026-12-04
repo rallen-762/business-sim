@@ -59,6 +59,15 @@ Reply "Ready" and wait for my first request.
 
 ## Prompts, in order
 
+**Not here any more:** the team avatars, brand badges and tier icons are drawn as SVG by Claude
+(`tools/badges.svg`, `tools/icons.svg`, rendered by `tools/render_icons.py`). Only illustrated art
+comes from ChatGPT.
+
+**Pilot first.** Generate ONE image from a set and compare it against the art it replaces, at
+game size, before making the rest. The first factory sheet (2026-12-04) came out worse than the
+original: ChatGPT drew it with code. Start every request with "Use the image generator for this,
+not code."
+
 Shown small first, so each set's size matters. The display size is next to each set; anything shown
 under 40px needs a bold silhouette with almost no interior detail.
 
@@ -84,35 +93,6 @@ Design: <DESIGN>
 | `factories-08.png` | A wide sawtooth-roof factory with a large loading door and no stacks. |
 | `factories-09.png` | A factory with a domed storage tank on the roof and a small stack. |
 | `factories-10.png` | A factory with two stacks and an open steel lattice tower on the right. |
-
-### 2. Team avatars (10 icons from 1 sheet; lists and standings, 28–64px)
-
-Each avatar is the flat icon of the factory with the same number, so a team's icon and its factory match.
-
-```
-Landscape 3:2. Ten simple flat icons in two rows of five, evenly spaced with wide magenta gaps. Each is a bold front-view silhouette of a factory, filled in mid teal with pale mint windows, readable at 28 pixels: almost no interior detail. Left to right, top row then bottom row, they are the ten factory designs from earlier in this chat, in order 1 to 10.
-```
-File: `avatars.png`
-
-### 3. Brand badges (10 icons from 1 sheet; everywhere, 26px to billboard size)
-
-The same ten logo shapes the game has now, flattened. The game also shows them on lit billboards, so
-each must be a single solid shape that can be recoloured.
-
-```
-Landscape 3:2. Ten flat brand-logo glyphs in two rows of five, evenly spaced with wide magenta gaps. Each glyph is ONE solid flat colour, pale mint, with no shading, bevel, chrome, outline or second colour. Bold and geometric, readable at 26 pixels. Left to right, top row then bottom row:
-1. a triangle with a smaller triangle cut out of its lower left, forming an "A" shape
-2. a hexagon outline with mountain peaks inside it
-3. an inverted triangle outline with a smaller solid inverted triangle inside
-4. an "S" shaped swirl made of two curved blades
-5. three slanted parallel bars stacked to form an "E"
-6. a triangle with three rising bar-chart bars inside it
-7. a bold angular "M"
-8. a thick ring split by a vertical gap
-9. an angular "G"
-10. a pyramid seen from above, split into three faces by lines from the centre
-```
-File: `badges.png`
 
 ### 4. Mall storefront (1 image; projector view, repeated side by side)
 
@@ -166,16 +146,6 @@ Landscape 3:2. Product <N> from the earlier product sheet, shown three times in 
 ```
 Files: `products-q-01.png` … `products-q-10.png`
 
-### 7. Tier icons (3 icons from 1 sheet; shown at 20px)
-
-```
-Landscape 3:2. Three flat icons in one row, wide magenta gaps, each a single bold silhouette readable at 20 pixels:
-1. ENTRY: a pair of small earbuds
-2. MID: on-ear headphones
-3. PREMIUM: large over-ear studio headphones
-```
-File: `tiers.png`
-
 ### 8. Market Shifts events (4 images; event banner, very wide)
 
 The game shows these in a wide band, so keep everything important in the **middle third, top to
@@ -205,6 +175,4 @@ When a set arrives Claude will:
 2. Remove the magenta, slice the set by script (`tools/`), and write it over the existing file names.
    The names don't change, so no firm's saved icon breaks and no database migration is needed
    (business-sim lesson 8).
-3. Rebuild the dark-ink badge copies (`badges-ink/`) from the new badges by script. They no longer
-   need a separate delivery.
 4. Screenshot the pages that show the set and check them before committing.

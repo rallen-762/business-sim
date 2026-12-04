@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Source of truth for the ten brand badges. tools/render_badges.py renders
+       app/static/img/badges/logo-NN.png and badges-ink/logo-NN.png from it.
+       Edit here, then re-run the script; never edit the PNGs. -->
+  <!-- Each badge is one colour (currentColor). Depth comes from the same shape
+       drawn again in black at 30%, masked to one face, so the shade is always
+       a darker tone of that badge's own colour and disappears into dark ink on
+       a billboard. -->
+  <mask id="half-r"><rect x="50" y="0" width="50" height="100" fill="#fff"/></mask>
+  <mask id="half-b"><rect x="0" y="57" width="100" height="43" fill="#fff"/></mask>
+  <mask id="a-left"><path d="M0 0 L63 0 L15 100 L0 100 Z" fill="#fff"/></mask>
+  <mask id="a-cut"><rect width="100" height="100" fill="#fff"/><path d="M12 100 L58 10 L65 10 L19 100 Z" fill="#000"/></mask>
+  <mask id="e-under"><path d="M0 19 H100 V28 H0 Z M0 51 H100 V60 H0 Z M0 83 H100 V92 H0 Z" fill="#fff"/></mask>
+  <!-- 1. "A", split into two shards by one clean diagonal cut -->
+  <symbol id="b1" viewBox="0 0 100 100">
+    <g mask="url(#a-cut)"><path fill-rule="evenodd" d="M50 4 L97 94 L68 94 L60 78 L40 78 L32 94 L3 94 Z M50 36 L60 60 L40 60 Z"/><g mask="url(#a-left)" fill="#000" fill-opacity=".3"><path fill-rule="evenodd" d="M50 4 L97 94 L68 94 L60 78 L40 78 L32 94 L3 94 Z M50 36 L60 60 L40 60 Z"/></g></g>
+  </symbol>
+  <!-- 2. Hexagon ring with mountain peaks -->
+  <symbol id="b2" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M50 3 L91 26 L91 74 L50 97 L9 74 L9 26 Z M50 14 L81 32 L81 68 L50 86 L19 68 L19 32 Z"/><path d="M23 72 L39 45 L47 57 L59 35 L77 72 Z"/></g>
+    <g mask="url(#half-r)" fill="#000" fill-opacity=".3"><path fill-rule="evenodd" d="M50 3 L91 26 L91 74 L50 97 L9 74 L9 26 Z M50 14 L81 32 L81 68 L50 86 L19 68 L19 32 Z"/><path d="M23 72 L39 45 L47 57 L59 35 L77 72 Z"/></g>
+  </symbol>
+  <!-- 3. Inverted triangle ring with a solid inverted triangle inside -->
+  <symbol id="b3" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M4 9 L96 9 L50 94 Z M24 20 L76 20 L50 69 Z"/><path d="M38 29 L62 29 L50 52 Z"/></g>
+    <g mask="url(#half-r)" fill="#000" fill-opacity=".3"><path fill-rule="evenodd" d="M4 9 L96 9 L50 94 Z M24 20 L76 20 L50 69 Z"/><path d="M38 29 L62 29 L50 52 Z"/></g>
+  </symbol>
+  <!-- 4. "S": two tapering blades, the lower one in shade -->
+  <symbol id="b4" viewBox="0 0 100 100">
+    <path d="M92 22 C70 2, 20 2, 12 32 C8 48, 22 56, 48 56 C30 50, 24 42, 28 34 C36 18, 66 12, 92 22 Z"/>
+    <g transform="rotate(180 50 50)"><path d="M92 22 C70 2, 20 2, 12 32 C8 48, 22 56, 48 56 C30 50, 24 42, 28 34 C36 18, 66 12, 92 22 Z"/><g fill="#000" fill-opacity=".3"><path d="M92 22 C70 2, 20 2, 12 32 C8 48, 22 56, 48 56 C30 50, 24 42, 28 34 C36 18, 66 12, 92 22 Z"/></g></g>
+  </symbol>
+  <!-- 5. Three slanted bars forming an "E", each with a shaded underside -->
+  <symbol id="b5" viewBox="0 0 100 100">
+    <g><path d="M30 9 L94 9 L84 28 L20 28 Z M23 41 L79 41 L69 60 L13 60 Z M16 73 L80 73 L70 92 L6 92 Z"/></g>
+    <g mask="url(#e-under)" fill="#000" fill-opacity=".3"><path d="M30 9 L94 9 L84 28 L20 28 Z M23 41 L79 41 L69 60 L13 60 Z M16 73 L80 73 L70 92 L6 92 Z"/></g>
+  </symbol>
+  <!-- 6. Triangle ring with three rising bars -->
+  <symbol id="b6" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M50 3 L97 94 L3 94 Z M50 26 L81 86 L19 86 Z"/><path d="M30 74 h8 v12 h-8 Z M43 62 h8 v24 h-8 Z M56 54 h8 v32 h-8 Z"/></g>
+    <g mask="url(#half-r)" fill="#000" fill-opacity=".3"><path fill-rule="evenodd" d="M50 3 L97 94 L3 94 Z M50 26 L81 86 L19 86 Z"/><path d="M30 74 h8 v12 h-8 Z M43 62 h8 v24 h-8 Z M56 54 h8 v32 h-8 Z"/></g>
+  </symbol>
+  <!-- 7. Angular "M" with splayed legs -->
+  <symbol id="b7" viewBox="0 0 100 100">
+    <g><path d="M4 93 L14 7 L32 7 L50 42 L68 7 L86 7 L96 93 L76 93 L70 38 L50 78 L30 38 L24 93 Z"/></g>
+    <g mask="url(#half-r)" fill="#000" fill-opacity=".3"><path d="M4 93 L14 7 L32 7 L50 42 L68 7 L86 7 L96 93 L76 93 L70 38 L50 78 L30 38 L24 93 Z"/></g>
+  </symbol>
+  <!-- 8. Thick ring split by a vertical gap -->
+  <symbol id="b8" viewBox="0 0 100 100">
+    <g><path d="M46 6 A44 44 0 0 0 46 94 L46 75 A25 25 0 0 1 46 25 Z"/><path d="M54 6 A44 44 0 0 1 54 94 L54 75 A25 25 0 0 0 54 25 Z"/></g>
+    <g mask="url(#half-r)" fill="#000" fill-opacity=".3"><path d="M46 6 A44 44 0 0 0 46 94 L46 75 A25 25 0 0 1 46 25 Z"/><path d="M54 6 A44 44 0 0 1 54 94 L54 75 A25 25 0 0 0 54 25 Z"/></g>
+  </symbol>
+  <!-- 9. Angular "G": slanted top end, crossbar ending in an arrowhead -->
+  <symbol id="b9" viewBox="0 0 100 100">
+    <g><path d="M95 8 L30 8 L8 30 L8 70 L30 92 L92 92 L92 44 L58 44 L38 57 L58 70 L74 70 L74 76 L37 76 L25 64 L25 36 L37 24 L86 24 Z"/></g>
+    <g mask="url(#half-b)" fill="#000" fill-opacity=".3"><path d="M95 8 L30 8 L8 30 L8 70 L30 92 L92 92 L92 44 L58 44 L38 57 L58 70 L74 70 L74 76 L37 76 L25 64 L25 36 L37 24 L86 24 Z"/></g>
+  </symbol>
+  <!-- 10. Pyramid from above: three faces in three tones -->
+  <symbol id="b10" viewBox="0 0 100 100">
+    <path d="M50 5 L50 61 L5 92 Z"/>
+    <path d="M50 5 L95 92 L50 61 Z"/><path d="M50 5 L95 92 L50 61 Z" fill="#000" fill-opacity=".3"/>
+    <path d="M5 92 L50 61 L95 92 Z"/><path d="M5 92 L50 61 L95 92 Z" fill="#000" fill-opacity=".5"/>
+  </symbol>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Source of truth for the team avatars (a1..a10, the flat mark of factory
+       design NN) and the tier icons. tools/render_icons.py renders the PNGs.
+       One colour each (currentColor); the right half is the same drawing in
+       black at 30%, a darker tone of that colour. Edit here, then re-run. -->
+  <mask id="half-r"><rect x="50" y="0" width="50" height="100" fill="#fff"/></mask>
+  <!-- Avatar 1: two round stacks -->
+  <symbol id="a1" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M12 52 H88 V90 H12 Z M21.7 58 H27.7 V64 H21.7 Z M34.3 58 H40.3 V64 H34.3 Z M47.0 58 H53.0 V64 H47.0 Z M59.7 58 H65.7 V64 H59.7 Z M72.3 58 H78.3 V64 H72.3 Z M43.0 74 H57.0 V90 H43.0 Z"/><path d="M24 14 H38 V18 H24 Z M26 18 H36 V52 H26 Z "/><path d="M56 14 H70 V18 H56 Z M58 18 H68 V52 H58 Z "/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M12 52 H88 V90 H12 Z M21.7 58 H27.7 V64 H21.7 Z M34.3 58 H40.3 V64 H34.3 Z M47.0 58 H53.0 V64 H47.0 Z M59.7 58 H65.7 V64 H59.7 Z M72.3 58 H78.3 V64 H72.3 Z M43.0 74 H57.0 V90 H43.0 Z"/><path d="M24 14 H38 V18 H24 Z M26 18 H36 V52 H26 Z "/><path d="M56 14 H70 V18 H56 Z M58 18 H68 V52 H58 Z "/></g>
+  </symbol>
+  <!-- Avatar 2: sawtooth roof, one tall stack -->
+  <symbol id="a2" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M10 56 H80 V90 H10 Z M18.7 62 H24.7 V68 H18.7 Z M30.3 62 H36.3 V68 H30.3 Z M42.0 62 H48.0 V68 H42.0 Z M53.7 62 H59.7 V68 H53.7 Z M65.3 62 H71.3 V68 H65.3 Z M38.0 74 H52.0 V90 H38.0 Z"/><path d="M10.0 56 L10.0 38 L33.0 56 L33.0 38 L56.0 56 L56.0 38 L79.0 56 Z"/><path d="M81 12 H91 V90 H81 Z "/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M10 56 H80 V90 H10 Z M18.7 62 H24.7 V68 H18.7 Z M30.3 62 H36.3 V68 H30.3 Z M42.0 62 H48.0 V68 H42.0 Z M53.7 62 H59.7 V68 H53.7 Z M65.3 62 H71.3 V68 H65.3 Z M38.0 74 H52.0 V90 H38.0 Z"/><path d="M10.0 56 L10.0 38 L33.0 56 L33.0 38 L56.0 56 L56.0 38 L79.0 56 Z"/><path d="M81 12 H91 V90 H81 Z "/></g>
+  </symbol>
+  <!-- Avatar 3: quonset hangar, annex, silo -->
+  <symbol id="a3" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M8 90 V64 A28 28 0 0 1 64 64 V90 Z M24 90 V70 H48 V90 Z"/><path fill-rule="evenodd" d="M64 66 H84 V90 H64 Z M67.7 72 H73.7 V78 H67.7 Z M74.3 72 H80.3 V78 H74.3 Z"/><path d="M84 90 V42 A5 5 0 0 1 94 42 V90 Z"/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M8 90 V64 A28 28 0 0 1 64 64 V90 Z M24 90 V70 H48 V90 Z"/><path fill-rule="evenodd" d="M64 66 H84 V90 H64 Z M67.7 72 H73.7 V78 H67.7 Z M74.3 72 H80.3 V78 H74.3 Z"/><path d="M84 90 V42 A5 5 0 0 1 94 42 V90 Z"/></g>
+  </symbol>
+  <!-- Avatar 4: lattice water tower -->
+  <symbol id="a4" viewBox="0 0 100 100">
+    <g><path d="M9 10 H35 V28 H9 Z "/><g fill="none" stroke="currentColor" stroke-width="3"><path d="M12 28 L10 62 M32 28 L34 62 M11 39 L33 51 M33 39 L11 51"/></g><path fill-rule="evenodd" d="M8 62 H36 V90 H8 Z M14.3 68 H20.3 V74 H14.3 Z M23.7 68 H29.7 V74 H23.7 Z"/><path fill-rule="evenodd" d="M38 50 H92 V90 H38 Z M48.5 56 H54.5 V62 H48.5 Z M62.0 56 H68.0 V62 H62.0 Z M75.5 56 H81.5 V62 H75.5 Z M58.0 74 H72.0 V90 H58.0 Z"/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path d="M9 10 H35 V28 H9 Z "/><g fill="none" stroke="currentColor" stroke-width="3"><path d="M12 28 L10 62 M32 28 L34 62 M11 39 L33 51 M33 39 L11 51"/></g><path fill-rule="evenodd" d="M8 62 H36 V90 H8 Z M14.3 68 H20.3 V74 H14.3 Z M23.7 68 H29.7 V74 H23.7 Z"/><path fill-rule="evenodd" d="M38 50 H92 V90 H38 Z M48.5 56 H54.5 V62 H48.5 Z M62.0 56 H68.0 V62 H62.0 Z M75.5 56 H81.5 V62 H75.5 Z M58.0 74 H72.0 V90 H58.0 Z"/></g>
+  </symbol>
+  <!-- Avatar 5: three stepped stacks -->
+  <symbol id="a5" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M10 56 H90 V90 H10 Z M20.3 62 H26.3 V68 H20.3 Z M33.7 62 H39.7 V68 H33.7 Z M47.0 62 H53.0 V68 H47.0 Z M60.3 62 H66.3 V68 H60.3 Z M73.7 62 H79.7 V68 H73.7 Z M43.0 74 H57.0 V90 H43.0 Z"/><path d="M21 30 H31 V56 H21 Z "/><path d="M44 10 H55 V56 H44 Z "/><path d="M68 22 H78 V56 H68 Z "/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M10 56 H90 V90 H10 Z M20.3 62 H26.3 V68 H20.3 Z M33.7 62 H39.7 V68 H33.7 Z M47.0 62 H53.0 V68 H47.0 Z M60.3 62 H66.3 V68 H60.3 Z M73.7 62 H79.7 V68 H73.7 Z M43.0 74 H57.0 V90 H43.0 Z"/><path d="M21 30 H31 V56 H21 Z "/><path d="M44 10 H55 V56 H44 Z "/><path d="M68 22 H78 V56 H68 Z "/></g>
+  </symbol>
+  <!-- Avatar 6: twin storage tanks -->
+  <symbol id="a6" viewBox="0 0 100 100">
+    <g><path d="M18 80 V36 A13 13 0 0 1 44 36 V80 Z"/><path d="M56 80 V36 A13 13 0 0 1 82 36 V80 Z"/><path d="M44 40 H56 V46 H44 Z "/><path fill-rule="evenodd" d="M8 76 H92 V90 H8 Z M17.0 82 H23.0 V88 H17.0 Z M29.0 82 H35.0 V88 H29.0 Z M41.0 82 H47.0 V88 H41.0 Z M53.0 82 H59.0 V88 H53.0 Z M65.0 82 H71.0 V88 H65.0 Z M77.0 82 H83.0 V88 H77.0 Z"/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path d="M18 80 V36 A13 13 0 0 1 44 36 V80 Z"/><path d="M56 80 V36 A13 13 0 0 1 82 36 V80 Z"/><path d="M44 40 H56 V46 H44 Z "/><path fill-rule="evenodd" d="M8 76 H92 V90 H8 Z M17.0 82 H23.0 V88 H17.0 Z M29.0 82 H35.0 V88 H29.0 Z M41.0 82 H47.0 V88 H41.0 Z M53.0 82 H59.0 V88 H53.0 Z M65.0 82 H71.0 V88 H65.0 Z M77.0 82 H83.0 V88 H77.0 Z"/></g>
+  </symbol>
+  <!-- Avatar 7: sloped roof, slim stack -->
+  <symbol id="a7" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M8 90 V62 L68 50 V90 Z M30 74 H46 V90 H30 Z "/><path fill-rule="evenodd" d="M68 66 H92 V90 H68 Z M73.0 72 H79.0 V78 H73.0 Z M81.0 72 H87.0 V78 H81.0 Z"/><path d="M74 14 H80 V50 H74 Z "/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M8 90 V62 L68 50 V90 Z M30 74 H46 V90 H30 Z "/><path fill-rule="evenodd" d="M68 66 H92 V90 H68 Z M73.0 72 H79.0 V78 H73.0 Z M81.0 72 H87.0 V78 H81.0 Z"/><path d="M74 14 H80 V50 H74 Z "/></g>
+  </symbol>
+  <!-- Avatar 8: wide sawtooth, no stacks -->
+  <symbol id="a8" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M6 56 H94 V90 H6 Z M15.6 62 H21.6 V68 H15.6 Z M28.1 62 H34.1 V68 H28.1 Z M40.7 62 H46.7 V68 H40.7 Z M53.3 62 H59.3 V68 H53.3 Z M65.9 62 H71.9 V68 H65.9 Z M78.4 62 H84.4 V68 H78.4 Z M43.0 74 H57.0 V90 H43.0 Z"/><path d="M6.0 56 L6.0 40 L28.0 56 L28.0 40 L50.0 56 L50.0 40 L72.0 56 L72.0 40 L94.0 56 Z"/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M6 56 H94 V90 H6 Z M15.6 62 H21.6 V68 H15.6 Z M28.1 62 H34.1 V68 H28.1 Z M40.7 62 H46.7 V68 H40.7 Z M53.3 62 H59.3 V68 H53.3 Z M65.9 62 H71.9 V68 H65.9 Z M78.4 62 H84.4 V68 H78.4 Z M43.0 74 H57.0 V90 H43.0 Z"/><path d="M6.0 56 L6.0 40 L28.0 56 L28.0 40 L50.0 56 L50.0 40 L72.0 56 L72.0 40 L94.0 56 Z"/></g>
+  </symbol>
+  <!-- Avatar 9: domed roof tank, small stack -->
+  <symbol id="a9" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M12 54 H88 V90 H12 Z M21.7 60 H27.7 V66 H21.7 Z M34.3 60 H40.3 V66 H34.3 Z M47.0 60 H53.0 V66 H47.0 Z M59.7 60 H65.7 V66 H59.7 Z M72.3 60 H78.3 V66 H72.3 Z M43.0 74 H57.0 V90 H43.0 Z"/><path d="M28 54 V40 A17 17 0 0 1 62 40 V54 Z"/><path d="M70 24 H79 V54 H70 Z "/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M12 54 H88 V90 H12 Z M21.7 60 H27.7 V66 H21.7 Z M34.3 60 H40.3 V66 H34.3 Z M47.0 60 H53.0 V66 H47.0 Z M59.7 60 H65.7 V66 H59.7 Z M72.3 60 H78.3 V66 H72.3 Z M43.0 74 H57.0 V90 H43.0 Z"/><path d="M28 54 V40 A17 17 0 0 1 62 40 V54 Z"/><path d="M70 24 H79 V54 H70 Z "/></g>
+  </symbol>
+  <!-- Avatar 10: two stacks, lattice tower -->
+  <symbol id="a10" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M8 54 H70 V90 H8 Z M17.4 60 H23.4 V66 H17.4 Z M29.8 60 H35.8 V66 H29.8 Z M42.2 60 H48.2 V66 H42.2 Z M54.6 60 H60.6 V66 H54.6 Z M32.0 74 H46.0 V90 H32.0 Z"/><path d="M18 22 H27 V54 H18 Z "/><path d="M38 14 H47 V54 H38 Z "/><g fill="none" stroke="currentColor" stroke-width="3"><path d="M76 20 L74 90 M90 20 L92 90 M75 43 L91 67 M91 43 L75 67"/></g></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M8 54 H70 V90 H8 Z M17.4 60 H23.4 V66 H17.4 Z M29.8 60 H35.8 V66 H29.8 Z M42.2 60 H48.2 V66 H42.2 Z M54.6 60 H60.6 V66 H54.6 Z M32.0 74 H46.0 V90 H32.0 Z"/><path d="M18 22 H27 V54 H18 Z "/><path d="M38 14 H47 V54 H38 Z "/><g fill="none" stroke="currentColor" stroke-width="3"><path d="M76 20 L74 90 M90 20 L92 90 M75 43 L91 67 M91 43 L75 67"/></g></g>
+  </symbol>
+  <!-- Tier icon: entry -->
+  <symbol id="t-entry" viewBox="0 0 100 100">
+    <g><path fill-rule="evenodd" d="M30 22 A17 17 0 1 1 29.9 22 Z M36 34 A5 5 0 1 0 36.1 34 Z"/><path d="M17 48 H27 V88 H17 Z"/><path fill-rule="evenodd" d="M70 22 A17 17 0 1 1 69.9 22 Z M64 34 A5 5 0 1 0 64.1 34 Z"/><path d="M73 48 H83 V88 H73 Z"/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill-rule="evenodd" d="M30 22 A17 17 0 1 1 29.9 22 Z M36 34 A5 5 0 1 0 36.1 34 Z"/><path d="M17 48 H27 V88 H17 Z"/><path fill-rule="evenodd" d="M70 22 A17 17 0 1 1 69.9 22 Z M64 34 A5 5 0 1 0 64.1 34 Z"/><path d="M73 48 H83 V88 H73 Z"/></g>
+  </symbol>
+  <!-- Tier icon: mid -->
+  <symbol id="t-mid" viewBox="0 0 100 100">
+    <g><path fill="none" stroke="currentColor" stroke-width="6" d="M18 64 A32 32 0 0 1 82 64"/><path d="M8 70 A12 12 0 1 1 32 70 A12 12 0 1 1 8 70 Z"/><path d="M68 70 A12 12 0 1 1 92 70 A12 12 0 1 1 68 70 Z"/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill="none" stroke="currentColor" stroke-width="6" d="M18 64 A32 32 0 0 1 82 64"/><path d="M8 70 A12 12 0 1 1 32 70 A12 12 0 1 1 8 70 Z"/><path d="M68 70 A12 12 0 1 1 92 70 A12 12 0 1 1 68 70 Z"/></g>
+  </symbol>
+  <!-- Tier icon: premium -->
+  <symbol id="t-premium" viewBox="0 0 100 100">
+    <g><path fill="none" stroke="currentColor" stroke-width="12" d="M16 58 A34 34 0 0 1 84 58"/><path d="M4 66 A14 22 0 0 1 32 66 A14 22 0 0 1 4 66 Z"/><path d="M68 66 A14 22 0 0 1 96 66 A14 22 0 0 1 68 66 Z"/><path d="M14 40 H22 V50 H14 Z "/><path d="M78 40 H86 V50 H78 Z "/></g>
+    <g mask="url(#half-r)" opacity=".3" style="color:#000"><path fill="none" stroke="currentColor" stroke-width="12" d="M16 58 A34 34 0 0 1 84 58"/><path d="M4 66 A14 22 0 0 1 32 66 A14 22 0 0 1 4 66 Z"/><path d="M68 66 A14 22 0 0 1 96 66 A14 22 0 0 1 68 66 Z"/><path d="M14 40 H22 V50 H14 Z "/><path d="M78 40 H86 V50 H78 Z "/></g>
+  </symbol>
+</svg>
