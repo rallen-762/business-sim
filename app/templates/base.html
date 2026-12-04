@@ -11,7 +11,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block head %}{% endblock %}
 </head>
-<body>
+{# The empty ontouchstart is not behaviour: iPad Safari only applies :active
+   (the button press) to touches when the page has a touch listener. #}
+<body ontouchstart="">
   {# Overridable so the student login page can drop it: that page's banner
      already carries the title in the artwork, so the bar was repeating it
      directly above a much larger version of itself. Every other page keeps

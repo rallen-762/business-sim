@@ -53,6 +53,11 @@
   --font-title: "Press Start 2P", monospace; /* the game's name, nothing else */
   --font-display: var(--font-body);          /* headings, hero numbers, button labels */
   --fs-body: 16px;
+  /* The press: hard-shadow depth, hover dip, and a snappy spring on release. */
+  --press-lift: 4px;
+  --press-dip: 2px;
+  --press-ms: 155ms;
+  --press-ease: cubic-bezier(.15, 1.4, .24, 1);
   --fs-small: 15px;
   --shadow-hard: 4px 4px 0 #000; /* the site's one shadow shape -- panels/cards */
 
@@ -848,19 +853,35 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   cursor: pointer;
   color: #0a0a0a;
   background: var(--accent-primary);
-  box-shadow: 4px 4px 0 var(--accent-primary-dark);
-  transition: transform 0.05s ease, box-shadow 0.05s ease;
+  /* The press (from Winter Crisis): raised on the hard offset shadow, a 2px
+     dip on hover, sinks flat on press and springs back on release. Variants
+     set only --press-shadow; the geometry lives here once. */
+  --press-shadow: var(--accent-primary-dark);
+  box-shadow: var(--press-lift) var(--press-lift) 0 var(--press-shadow);
+  transform: translate(0, 0);
+  transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease), filter 120ms linear;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   /* Compact nav buttons stay on one line; full-width card buttons opt back
      into wrapping (see .login-panel-action .btn). */
   white-space: nowrap;
 }
-.btn:hover { filter: brightness(1.1); }
-.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--accent-primary-dark); }
-.btn.accent { background: var(--accent-positive); box-shadow: 4px 4px 0 var(--accent-positive-dark); }
-.btn.accent:active { box-shadow: 0 0 0 var(--accent-positive-dark); }
+.btn:hover:not(:disabled) {
+  transform: translate(var(--press-dip), var(--press-dip));
+  box-shadow: calc(var(--press-lift) - var(--press-dip)) calc(var(--press-lift) - var(--press-dip)) 0 var(--press-shadow);
+  filter: brightness(1.06);
+}
+.btn:active:not(:disabled) {
+  transform: translate(var(--press-lift), var(--press-lift));
+  box-shadow: 0 0 0 var(--press-shadow), inset 0 3px 0 rgba(0, 0, 0, 0.18);
+  filter: brightness(0.94);
+}
+.btn:disabled { cursor: not-allowed; opacity: 0.55; transform: translate(var(--press-dip), var(--press-dip)); box-shadow: 2px 2px 0 var(--press-shadow); }
+.btn:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 4px; }
+.btn.accent { background: var(--accent-positive); --press-shadow: var(--accent-positive-dark); }
 .btn.full { width: 100%; text-align: center; }
-.btn.secondary { background: var(--panel-alt); color: var(--text); box-shadow: 4px 4px 0 var(--panel-alt-dark); }
-.btn.secondary:active { box-shadow: 0 0 0 var(--panel-alt-dark); }
+.btn.secondary { background: var(--panel-alt); color: var(--text); --press-shadow: var(--panel-alt-dark); }
+@media (prefers-reduced-motion: reduce) { .btn, .celeb-face, .avatar-frame { transition: none; } }
 
 /* --- Banner ribbon (Round Transition Notice, section headers) --- */
 .banner {
@@ -920,8 +941,11 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   padding: 12px 8px 10px;
   background: var(--panel-alt);
   border: 2px solid var(--panel-alt);
-  box-shadow: 4px 4px 0 var(--panel-alt-dark);
-  transition: border-color 120ms linear, box-shadow 120ms linear, background 120ms linear;
+  box-shadow: var(--press-lift) var(--press-lift) 0 var(--panel-alt-dark);
+  transform: translate(0, 0);
+  transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease), border-color 120ms linear, background 120ms linear;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .celeb-face img {
   width: 54px; height: 54px; object-fit: contain; display: block;
@@ -939,12 +963,15 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   color: var(--text-secondary);
   line-height: 1.25;
 }
-.celeb-choice:hover .celeb-face { border-color: var(--accent-primary); }
+.celeb-choice:hover .celeb-face { border-color: var(--accent-primary); transform: translate(var(--press-dip), var(--press-dip)); box-shadow: 2px 2px 0 var(--panel-alt-dark); }
+.celeb-choice:active .celeb-face { transform: translate(var(--press-lift), var(--press-lift)); box-shadow: 0 0 0 var(--panel-alt-dark), inset 0 3px 0 rgba(0, 0, 0, 0.18); }
 .celeb-choice input:focus-visible + .celeb-face { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 .celeb-choice input:checked + .celeb-face {
+  /* latched: the pick stays part-way down */
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-  box-shadow: 4px 4px 0 var(--accent-primary-dark);
+  transform: translate(var(--press-dip), var(--press-dip));
+  box-shadow: 2px 2px 0 var(--accent-primary-dark);
 }
 .celeb-choice input:checked + .celeb-face .celeb-name { color: #0a0a0a; font-weight: 700; }
 .celeb-choice input:checked + .celeb-face .celeb-nomark { color: #0a0a0a; }
@@ -1072,10 +1099,9 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 .login-button-shifts {
   background: var(--accent-shifts);
   color: #0a0a0a;
-  box-shadow: 4px 4px 0 var(--accent-shifts-dark);
+  --press-shadow: var(--accent-shifts-dark);
   order: 0;
 }
-.login-button-shifts:active { box-shadow: 0 0 0 var(--accent-shifts-dark); }
 .login-panel h2 {
   margin-bottom: 10px;
   line-height: 1.2;
@@ -1108,23 +1134,21 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
    the bottom of a hollow card. */
 .login-button-classroom {
   background: var(--accent-primary);
-  box-shadow: 4px 4px 0 var(--accent-primary-dark);
+  --press-shadow: var(--accent-primary-dark);
   order: 0;
 }
 .login-button-sandbox {
   background: var(--accent-sandbox);
   color: #0a0a0a;
-  box-shadow: 4px 4px 0 var(--accent-sandbox-dark);
+  --press-shadow: var(--accent-sandbox-dark);
   order: 0;
 }
 .login-button-teacher {
   background: var(--accent-teacher);
   color: #0a0a0a;
-  box-shadow: 4px 4px 0 var(--accent-teacher-dark);
+  --press-shadow: var(--accent-teacher-dark);
   order: 0;
 }
-.login-button-sandbox:active { box-shadow: 0 0 0 var(--accent-sandbox-dark); }
-.login-button-teacher:active { box-shadow: 0 0 0 var(--accent-teacher-dark); }
 
 @media (max-width: 900px) {
   /* Stacked cards are far taller than the band, so the banner crops to a
@@ -1666,15 +1690,19 @@ tr.bankrupt { opacity: 0.55; }
   background-repeat: no-repeat;
   background-position: center;
   border: 3px solid transparent;
-  box-shadow: 4px 4px 0 var(--panel-alt-dark);
+  box-shadow: var(--press-lift) var(--press-lift) 0 var(--panel-alt-dark);
+  transform: translate(0, 0);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 14%;
-  transition: border-color 120ms linear, box-shadow 120ms linear, opacity 120ms linear, background-color 120ms linear;
+  transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease), border-color 120ms linear, opacity 120ms linear, background-color 120ms linear;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .avatar-frame img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); }
-.avatar-choice:hover .avatar-frame { border-color: var(--text-secondary); }
+.avatar-choice:hover .avatar-frame { border-color: var(--text-secondary); transform: translate(var(--press-dip), var(--press-dip)); box-shadow: 2px 2px 0 var(--panel-alt-dark); }
+.avatar-choice:active .avatar-frame { transform: translate(var(--press-lift), var(--press-lift)); box-shadow: 0 0 0 var(--panel-alt-dark); }
 .avatar-choice input:focus-visible + .avatar-frame { outline: 3px solid var(--text-primary); outline-offset: 2px; }
 /* Once a group has a pick, the unpicked tiles step back so the pick pops. */
 .avatar-grid:has(input:checked) .avatar-frame { opacity: 0.55; }
@@ -1684,7 +1712,8 @@ tr.bankrupt { opacity: 0.55; }
   background-color: #7FC2B9;
   background-image: url("/static/img/avatar-frame-selected.png");
   border-color: var(--accent-primary);
-  box-shadow: 4px 4px 0 var(--accent-primary-dark), 0 0 0 3px rgba(111, 168, 160, 0.35);
+  transform: translate(var(--press-dip), var(--press-dip)); /* latched part-way down */
+  box-shadow: 2px 2px 0 var(--accent-primary-dark), 0 0 0 3px rgba(111, 168, 160, 0.35);
 }
 .avatar-grid:has(input:checked) .avatar-choice input:checked + .avatar-frame { opacity: 1; }
 .avatar-choice input:checked + .avatar-frame::after {
