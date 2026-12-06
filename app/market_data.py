@@ -125,6 +125,7 @@ def affordability_breakdown(decision, result, wtp_multiplier=1.0):
             priced_out_pct = max(0.0, min(1.0, r)) * 100
         rows.append({
             "name": seg,
+            "display_name": segment_label(seg),
             "units_sold": units_by_segment.get(seg, 0),
             "priced_out_pct": priced_out_pct,
             "reachable_pct": 100 - priced_out_pct,
@@ -206,6 +207,17 @@ def segment_traits(segment: str):
 # tier mix at a glance. Entry/Mid/Premium read as slate -> teal -> gold,
 # i.e. the same "steps up" ordering the tiers themselves have.
 TIER_ACCENTS = {"Entry": "#7A8FA6", "Mid": "#6FA8A0", "Premium": "#C9A227"}
+
+# What a tier IS, shown under its name on the tier cards (Robert's wording,
+# 2026-12-05). Deliberately about what goes into the product -- it explains
+# why each costs more to make -- and never about a use, style or audience:
+# product flavour ("earbuds", "noise-cancelling") would steer students
+# toward customer groups the willingness-to-pay model doesn't match.
+TIER_DESCRIPTIONS = {
+    "Entry": "Budget parts and build",
+    "Mid": "Average parts and build",
+    "Premium": "Premium parts and build",
+}
 
 
 def affordability_curve(step=5, low=20, high=280):
@@ -756,8 +768,13 @@ def price_history_chart(world, highlight_firm_id=None, width=720, height=340):
 # Mall scene: storefronts and proportional foot traffic
 # --------------------------------------------------------------------------- #
 
-MALL_MAX_SHOPPERS = 9      # figures at the busiest store
-MALL_SHOPPER_TYPES = 4     # app/static/img/shoppers/shopper-01..04.png
+# The storefront walk-in (Robert, 2026-12-05; from the storefront handoff,
+# Graphic Tiles and Images/.../v2/storefront-handoff/HANDOFF.md). People are
+# drawn by static/js/storefront.js; the counts, winners and timing are all
+# decided here so the page only draws what the server says happened.
+MALL_SHOPPER_SCALE = 11    # the top seller gets 2 x this, in pairs
+MALL_MAX_SHOPPERS = 2 * MALL_SHOPPER_SCALE   # 22 figures at the busiest store
+MALL_SHOPPER_TYPES = 2     # img/storefront/walker-1.png, walker-2.png
 
 
 def mall_scene(world, round_number=None):
@@ -778,11 +795,12 @@ def mall_scene(world, round_number=None):
     if round_number is None:
         round_number = latest_processed_round(world)
 
-    firms = (
-        Firm.query.filter_by(world_id=world.id)
-        .order_by(Firm.slot_number)
-        .all()
-    )
+    # Only companies that exist: an unclaimed slot is an empty seat, not a
+    # shop, and the standings beside the mall leave it out too.
+    firms = [
+        f for f in Firm.query.filter_by(world_id=world.id).order_by(Firm.slot_number).all()
+        if f.is_registered
+    ]
     results = {}
     if round_number:
         for r in (
@@ -799,19 +817,21 @@ def mall_scene(world, round_number=None):
         if not sold or best <= 0:
             shoppers = 0
         else:
-            shoppers = max(1, round(MALL_MAX_SHOPPERS * sold / best))
+            # pairs, so the side-to-side approach stays balanced; the handoff's scale
+            shoppers = 2 * max(1, round(MALL_SHOPPER_SCALE * sold / best))
         scene.append({
             "firm": firm,
             "badge": firm.badge,
             "units_sold": sold,
             "shoppers": shoppers,
-            # A different walk cycle per FIGURE, not per bay. One type per
-            # storefront made every shopper at a given shop the same person
-            # repeated, which reads as a glitch rather than a crowd. The
-            # offset by bay index means neighbouring shops also start their
-            # rotation at a different point, so no two bays march in step.
+            # The round's top seller(s): their sign lights amber once the
+            # traffic is done. Ties light every joint winner; a round where
+            # nobody sold lights none.
+            "winner": bool(sold) and best > 0 and sold == best,
+            # A different walker per FIGURE, not per bay, offset by bay index
+            # so neighbouring shops don't march in step (the handoff's rule).
             "shopper_types": [
-                ((index + i) % MALL_SHOPPER_TYPES) + 1 for i in range(shoppers)
+                ((i + i // 3 + index) % MALL_SHOPPER_TYPES) + 1 for i in range(shoppers)
             ],
         })
     return scene
@@ -831,20 +851,50 @@ def mall_bay_width_css(bay_count):
     sizing) -- it is read from across a room, not at desk distance. The
     upper bound stops a two-firm mall rendering as two enormous shopfronts.
     """
+    per_row = mall_per_row(bay_count)
+    rows = -(-max(1, bay_count or 1) // per_row)
+    # Storefronts are portrait (941 x 1382), so the row count decides the
+    # height cap: the scene's rows must fit in ~72% of the screen together,
+    # leaving the board's title and the caption on screen.
+    return f"min({round(94 / per_row, 2)}vw, {round(0.681 * 72 / rows, 1)}vh, 420px)"
+
+
+def mall_per_row(bay_count):
+    """Shops per row: up to five in one row, six or more in two even rows
+    (the storefronts are tall, so a single row of up to five fits the board).
+    present.html batches the bays by this, so a row never comes out 4 + 1."""
     count = max(1, bay_count or 1)
-    return f"min({round(94 / count, 2)}vw, 320px)"
+    return count if count <= 5 else -(-count // 2)
 
 
 ROW_STAGGER_MS = 220            # must match the per-row delay in present.html
 ROW_REVEAL_SECONDS = 0.6
-STANDINGS_READ_SECONDS = 2.0    # a beat, not a reading break
+# How long 1st place sits on the scoreboard before the finale takes over.
+# Was 2.0: the winner (revealed last) was on screen for barely a moment.
+STANDINGS_READ_SECONDS = 2.6
 
-# The mall interstitial, in seconds. Shorter on the FINAL round: by then a
-# class has watched it nine times, and every second of it delays the thing
-# the last round is actually for. Both values are mirrored by --mall-intro
-# in present.html.
-MALL_INTRO_SECONDS = 8.0
-MALL_INTRO_SECONDS_FINAL = 4.0
+# --- The walk-in's clock --------------------------------------------------
+# One source for the scene's timing, read by present.html (the mall_timing
+# template global) and handed to static/js/storefront.js. The scene's length
+# is derived from the LAST possible arrival -- ten shops, the top seller's
+# full crowd, the slowest pace -- so nobody is ever cut off mid-walk (the
+# final round used to fold while shoppers were still outside).
+MALL_STORE_LAG = 0.06           # s each shop starts after the one before
+MALL_ARRIVAL_SPREAD = 3.2       # s over which the top seller's crowd sets off
+MALL_WALK_SECONDS = 2.3         # quickest walk to the door
+MALL_WALK_SPREAD = 0.12         # each of three paces adds this
+MALL_WINNER_SECONDS = 1.0       # the winning sign lights up
+MALL_FADE_AT = 0.9              # share of the scene before it folds away; must
+                                # match the 90% step in @keyframes mall-stage
+MALL_LAST_ARRIVAL = round(MALL_STORE_LAG * 9 + MALL_ARRIVAL_SPREAD
+                          + MALL_WALK_SECONDS + 2 * MALL_WALK_SPREAD, 2)
+# everyone is in, the winner lights, a short beat -- then the fold starts
+MALL_INTRO_SECONDS = round((MALL_LAST_ARRIVAL + MALL_WINNER_SECONDS + 0.4) / MALL_FADE_AT, 1)
+MALL_TIMING = {
+    "lag": MALL_STORE_LAG, "spread": MALL_ARRIVAL_SPREAD, "walk": MALL_WALK_SECONDS,
+    "pace": MALL_WALK_SPREAD, "winner_at": MALL_LAST_ARRIVAL,
+    "winner": MALL_WINNER_SECONDS, "intro": MALL_INTRO_SECONDS,
+}
 
 
 def finale_delay_seconds(standings_count, mall_intro):
@@ -861,6 +911,7 @@ def finale_delay_seconds(standings_count, mall_intro):
     coming, so people stopped watching before it fired. The final round now
     runs a shorter mall and a two-second beat instead of a four-second one.
     """
-    intro = MALL_INTRO_SECONDS_FINAL if mall_intro else 0.0
+    # the standings start rising as the mall folds away, not after it
+    intro = MALL_INTRO_SECONDS * MALL_FADE_AT if mall_intro else 0.0
     reveal = (max(0, standings_count - 1) * ROW_STAGGER_MS) / 1000.0
     return round(intro + reveal + ROW_REVEAL_SECONDS + STANDINGS_READ_SECONDS, 2)

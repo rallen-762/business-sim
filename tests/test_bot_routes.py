@@ -262,3 +262,15 @@ def test_removing_a_bot_returns_its_badge_to_the_pool(app, client):
         firm = db.session.get(Firm, firm_id)
         assert firm.badge is None
         assert bot_badge in available_badges(world_id)
+
+
+def test_bots_price_in_whole_dollars():
+    import random
+    from app import bots
+    rng = random.Random(7)
+    prices = [bots._decide_underbidder(2_000_000, 30_000, last, profit, rng)["price"]
+              for last, profit in [(None, None), (61.37, 100.0), (61.37, -100.0)]]
+    prices.append(bots._decide_marketing(2_000_000, 30_000, 0.0, 0.0, rng)["price"])
+    prices.append(bots._decide_elite(1, 2_000_000, 30_000, {}, 0.0, rng)["price"])
+    prices += [bots._decide_random(2_000_000, 30_000, rng)["price"] for _ in range(20)]
+    assert all(p == int(p) for p in prices), prices

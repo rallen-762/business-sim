@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Dial Proposals</title>
+<!-- Three proposals for the Firm Dashboard's price control, in Skyline.
+     Mockup only. Every one uses the game's real aggregate affordability
+     curve for the Mid tier (market_data.affordability_curve) and Mid's unit
+     cost ($50), so what it shows is what a team would see. Each works by
+     drag, by mouse wheel, by arrow keys, and by +/- buttons; in the game a
+     typed number box would stay as the exact-entry and no-JavaScript path. -->
+<style>
+  :root {
+    --night: #0B1B21; --glass: rgba(12, 32, 40, .82); --glass-line: rgba(138, 197, 191, .35);
+    --mint: #8AC5BF; --glow: #BFF3EA; --teal: #6FA8A0; --text: #EAF4F2; --dim: #93AFAB;
+    --up: #39FF14; --down: #FF3355; --amber: #F2B54A;
+    --font: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--text); font: 16px/1.5 var(--font); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .intro { color: var(--dim); margin: 0 0 26px; }
+  .prop { background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 rgba(191,243,234,.12), 0 18px 40px rgba(0,0,0,.35);
+          padding: 22px 24px; margin-bottom: 28px; }
+  .prop h2 { margin: 0; font-size: 22px; }
+  .prop h2 span { color: var(--mint); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; margin-right: 10px; }
+  .why { color: var(--dim); margin: 4px 0 18px; }
+  .stage { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 15px; color: var(--dim); }
+  .glow { color: var(--glow); text-shadow: 0 0 12px rgba(138,197,191,.55); font-weight: 800; }
+  .reads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .read { background: rgba(0,0,0,.3); border-left: 3px solid var(--mint); padding: 10px 14px; }
+  .read .v { font-size: 26px; font-weight: 800; }
+  .read.loss { border-left-color: var(--down); }
+  .read.loss .v { color: var(--down); text-shadow: none; }
+  .nudge { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .nudge button { font: 800 15px var(--font); letter-spacing: .06em; color: var(--night); background: var(--mint);
+                  border: 0; padding: 10px 14px; min-width: 64px; box-shadow: 4px 4px 0 #2C5A55; cursor: pointer; }
+  .nudge button:active { transform: translate(4px, 4px); box-shadow: none; }
+  .hint { color: var(--dim); font-size: 15px; margin-top: 10px; }
+  svg { display: block; touch-action: none; user-select: none; }
+  svg:focus { outline: none; }
+  svg:focus-visible { outline: 3px solid var(--glow); outline-offset: 6px; }
+  .tick { stroke: rgba(191,243,234,.35); stroke-width: 2; }
+  .tick.major { stroke: var(--glow); stroke-width: 3; }
+  .tlabel { fill: var(--dim); font: 600 15px var(--font); text-anchor: middle; dominant-baseline: middle; }
+
+  /* C: tuner */
+  .tuner { position: relative; height: 120px; overflow: hidden; background: linear-gradient(180deg, #071318, #0E262D 50%, #071318);
+           border: 1px solid var(--glass-line); cursor: grab; touch-action: none; user-select: none; }
+  .tuner:active { cursor: grabbing; }
+  .tuner:focus-visible { outline: 3px solid var(--glow); outline-offset: 4px; }
+  .band { position: absolute; top: 0; bottom: 0; left: 0; }
+  .needle { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1px; background: var(--down);
+            box-shadow: 0 0 12px var(--down); }
+  .needle::before { content: ""; position: absolute; top: 0; left: -7px; border: 8px solid transparent; border-top-color: var(--down); }
+  .tuner::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                  background: linear-gradient(90deg, #071318 0, transparent 22%, transparent 78%, #071318 100%); }
+  .meter { display: flex; gap: 3px; align-items: flex-end; height: 34px; }
+  .meter i { flex: 1; background: #183A42; }
+  .meter i.on { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+  .tunerhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 12px; }
+  .bigprice { font-size: 54px; line-height: 1; }
+  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Price control: three proposals</h1>
+  <p class="intro">All three use the real Mid-tier numbers: unit cost $50, 30,000 units of capacity, and the game's own
+    "how many buyers can afford this price" curve. Drag them, scroll on them, use the arrow keys, or press the buttons.</p>
+
+  <!-- A: volume knob -->
+  <section class="prop" id="A">
+    <h2><span>Proposal A</span>The Volume Knob</h2>
+    <p class="why">A big rotary knob, like the volume on a headphone amp. The glowing arc fills as the price rises; the red
+      stretch is below cost, so pricing there loses money on every unit. The knob shows only your price: how many buyers can
+      afford it is a separate meter beside it, so nothing on the dial points at a price for you.</p>
+    <div class="stage">
+      <svg id="knob" width="340" height="340" viewBox="0 0 340 340" tabindex="0" role="slider" aria-label="Price"></svg>
+      <div>
+        <div class="reads">
+          <div class="read" style="grid-column:1 / -1"><div class="eyebrow" style="display:flex;justify-content:space-between"><span>Buyers who can afford it</span><span class="glow" data-r="reach"></span></div>
+            <div class="meter" id="knob-meter" style="margin-top:8px"></div></div>
+          <div class="read" data-margin-box><div class="eyebrow">Profit per unit</div><div class="v glow" data-r="margin"></div></div>
+          <div class="read"><div class="eyebrow">Revenue if every unit sells</div><div class="v glow" data-r="rev"></div></div>
+          <div class="read"><div class="eyebrow">Your cost per unit</div><div class="v" style="font-size:22px">$50.00</div></div>
+        </div>
+        <div class="nudge"><button data-d="-5">−$5</button><button data-d="-1">−$1</button><button data-d="1">+$1</button><button data-d="5">+$5</button></div>
+        <div class="hint">Drag around the knob, scroll on it, or use the arrow keys.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B: demand gauge -->
+  <section class="prop" id="B">
+    <h2><span>Proposal B</span>The Demand Gauge</h2>
+    <p class="why">A speedometer whose dial face IS the market: the arc is bright where lots of buyers can afford you and
+      fades to dark where nobody can. Students see the cliff before they drive off it, without being told the answer.</p>
+    <div class="stage">
+      <svg id="gauge" width="380" height="240" viewBox="0 0 380 240" tabindex="0" role="slider" aria-label="Price"></svg>
+      <div>
+        <div class="eyebrow">Your price</div>
+        <div class="bigprice glow" data-r="price"></div>
+        <div class="reads" style="margin-top:14px">
+          <div class="read"><div class="eyebrow">Can afford it</div><div class="v glow" data-r="reach"></div></div>
+          <div class="read" data-margin-box><div class="eyebrow">Profit per unit</div><div class="v glow" data-r="margin"></div></div>
+        </div>
+        <div class="nudge"><button data-d="-5">−$5</button><button data-d="-1">−$1</button><button data-d="1">+$1</button><button data-d="5">+$5</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C: radio tuner -->
+  <section class="prop" id="C">
+    <h2><span>Proposal C</span>The Radio Tuner</h2>
+    <p class="why">An FM tuning band slides under a fixed red needle: swipe it like a radio dial. The signal meter is how many
+      buyers can afford the price; it drops off as you tune higher. Easiest to use on a touch screen.</p>
+    <div class="tunerhead">
+      <div><div class="eyebrow">Tuned to</div><div class="bigprice glow" data-r="price"></div></div>
+      <div style="flex:1;max-width:360px">
+        <div class="eyebrow" style="display:flex;justify-content:space-between"><span>Buyer signal</span><span data-r="reach"></span></div>
+        <div class="meter" id="meter"></div>
+      </div>
+      <div class="read" data-margin-box style="min-width:190px"><div class="eyebrow">Profit per unit</div><div class="v glow" data-r="margin"></div></div>
+    </div>
+    <div class="tuner" id="tuner" tabindex="0" role="slider" aria-label="Price"><div class="band" id="band"></div><div class="needle"></div></div>
+    <div class="nudge"><button data-d="-5">−$5</button><button data-d="-1">−$1</button><button data-d="1">+$1</button><button data-d="5">+$5</button></div>
+  </section>
+</div>
+
+<script>
+// The game's aggregate affordability curve for the Mid tier, [price, % of all buyers].
+const CURVE = [[20,100],[25,100],[30,100],[35,100],[40,100],[45,100],[50,100],[55,99.3],[60,93.6],[65,85.7],[70,76.3],
+  [75,64.4],[80,52.5],[85,44.1],[90,35.8],[95,29.5],[100,23.2],[105,19.4],[110,17.1],[115,14.4],[120,11.3],[125,8.1],
+  [130,6.8],[135,5.9],[140,5.0],[145,4.1],[150,3.2],[155,2.3],[160,1.4],[165,0.5],[170,0]];
+const COST = 50, UNITS = 30000, MIN = 20, MAX = 200;
+const reachAt = p => { if (p <= CURVE[0][0]) return 100; for (let i = 1; i < CURVE.length; i++) { const [x1,y1]=CURVE[i-1],[x2,y2]=CURVE[i];
+  if (p <= x2) return y1 + (y2-y1)*(p-x1)/(x2-x1); } return 0; };
+const money = (v, d=0) => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const clamp = p => Math.round(Math.min(MAX, Math.max(MIN, p)));
+
+function readouts(root, p) {
+  const r = reachAt(p), m = p - COST;
+  const set = (k, v) => root.querySelectorAll(`[data-r="${k}"]`).forEach(x => x.textContent = v);
+  set("price", money(p)); set("reach", r.toFixed(0) + "%"); set("margin", money(m, 2)); set("rev", money(p * UNITS));
+  root.querySelectorAll("[data-margin-box]").forEach(b => b.classList.toggle("loss", m < 0));
+}
+function wire(root, svgOrBox, get, set) {
+  root.querySelectorAll(".nudge button").forEach(b => b.onclick = () => set(get() + +b.dataset.d));
+  svgOrBox.addEventListener("wheel", e => { e.preventDefault(); set(get() + (e.deltaY < 0 ? 1 : -1)); }, {passive:false});
+  svgOrBox.addEventListener("keydown", e => {
+    const d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1, PageUp:5, PageDown:-5}[e.key];
+    if (d) { e.preventDefault(); set(get() + d); } });
+}
+
+/* ---------------- A: knob ---------------- */
+(function () {
+  const svg = document.getElementById("knob"), root = document.getElementById("A");
+  const C = 170, R = 118, START = -135, SWEEP = 270;
+  const ang = p => START + SWEEP * (p - MIN) / (MAX - MIN);
+  const pt = (a, r) => [C + r * Math.sin(a * Math.PI/180), C - r * Math.cos(a * Math.PI/180)];
+  const arc = (a1, a2, r) => { const [x1,y1]=pt(a1,r),[x2,y2]=pt(a2,r); return `M${x1} ${y1} A${r} ${r} 0 ${a2-a1>180?1:0} 1 ${x2} ${y2}`; };
+  el("path", {d: arc(START, START+SWEEP, R), stroke:"#183A42", "stroke-width":16, fill:"none"}, svg);
+  const fill = el("path", {stroke:"var(--mint)", "stroke-width":16, fill:"none", style:"filter:drop-shadow(0 0 6px #8AC5BF)"}, svg);
+  // drawn over the fill so the below-cost stretch always reads as a warning
+  el("path", {d: arc(ang(MIN), ang(COST), R), stroke:"#C2344B", "stroke-width":16, fill:"none"}, svg);
+  const meter = document.getElementById("knob-meter");
+  for (let i = 0; i < 20; i++) { const b = document.createElement("i"); b.style.height = (30 + i*3.5) + "%"; meter.appendChild(b); }
+  for (let p = MIN; p <= MAX; p += 10) { const a = ang(p), major = p % 50 === 0, [x1,y1]=pt(a,134), [x2,y2]=pt(a, major?146:140);
+    el("line", {x1,y1,x2,y2, class:"tick"+(major?" major":"")}, svg);
+    if (major) { const [lx,ly]=pt(a,160); /* labels inside viewBox margin */ }
+  }
+  [20,50,100,150,200].forEach(p => { const [lx,ly] = pt(ang(p), 156); const t = el("text", {x:lx, y:ly, class:"tlabel", style: p <= COST ? "fill:#FF7A8E" : ""}, svg); t.textContent = "$"+p; });
+  el("circle", {cx:C, cy:C, r:62, fill:"#0E262D", stroke:"rgba(138,197,191,.45)", "stroke-width":2}, svg);
+  const grip = el("line", {stroke:"var(--glow)", "stroke-width":5, "stroke-linecap":"square"}, svg);
+  const label = el("text", {x:C, y:C+4, fill:"var(--glow)", "text-anchor":"middle", "dominant-baseline":"middle",
+    style:"font:800 30px var(--font);filter:drop-shadow(0 0 6px #8AC5BF)"}, svg);
+  let price = 80;
+  function set(p) { price = clamp(p); const a = ang(price);
+    fill.setAttribute("d", arc(START, a, R));
+    const lit = Math.round(reachAt(price) / 5); [...meter.children].forEach((b, i) => b.classList.toggle("on", i < lit));
+    const [gx1,gy1]=pt(a,40),[gx2,gy2]=pt(a,58); Object.entries({x1:gx1,y1:gy1,x2:gx2,y2:gy2}).forEach(([k,v])=>grip.setAttribute(k,v));
+    label.textContent = "$" + price; svg.setAttribute("aria-valuenow", price); readouts(root, price); }
+  const fromPointer = e => { const b = svg.getBoundingClientRect(), x = e.clientX - b.left - b.width/2, y = e.clientY - b.top - b.height/2;
+    let a = Math.atan2(x, -y) * 180/Math.PI; a = Math.max(START, Math.min(START+SWEEP, a)); set(MIN + (a-START)/SWEEP*(MAX-MIN)); };
+  svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); fromPointer(e); });
+  svg.addEventListener("pointermove", e => { if (svg.hasPointerCapture(e.pointerId)) fromPointer(e); });
+  wire(root, svg, () => price, set); set(price);
+})();
+
+/* ---------------- B: demand gauge ---------------- */
+(function () {
+  const svg = document.getElementById("gauge"), root = document.getElementById("B");
+  const CX = 190, CY = 200, R = 160;
+  const ang = p => -90 + 180 * (p - MIN) / (MAX - MIN);
+  const pt = (a, r) => [CX + r * Math.sin(a*Math.PI/180), CY - r * Math.cos(a*Math.PI/180)];
+  // the dial face is the market: one wedge per $5, lit by how many can afford that price
+  for (let p = MIN; p < MAX; p += 5) {
+    const a1 = ang(p), a2 = ang(p+5), r = reachAt(p+2.5)/100;
+    const [x1,y1]=pt(a1,R),[x2,y2]=pt(a2,R),[x3,y3]=pt(a2,R-34),[x4,y4]=pt(a1,R-34);
+    const col = p + 5 <= COST ? `rgba(255,51,85,${0.25 + 0.35*r})` : `rgba(138,197,191,${0.08 + 0.85*r})`;
+    el("path", {d:`M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${R-34} ${R-34} 0 0 0 ${x4} ${y4} Z`, fill:col}, svg);
+  }
+  [50,100,150,200].forEach(p => { const [x1,y1]=pt(ang(p),R+2),[x2,y2]=pt(ang(p),R+12); el("line",{x1,y1,x2,y2,class:"tick major"},svg);
+    const [lx,ly]=pt(ang(p),R-56); const t=el("text",{x:lx,y:ly,class:"tlabel"},svg); t.textContent="$"+p; });
+  const [cx1,cy1]=pt(ang(COST),R+16); const ct = el("text",{x:cx1,y:cy1-6,class:"tlabel",style:"fill:#FF7A8E"},svg); ct.textContent = "cost";
+  const needle = el("line", {x1:CX, y1:CY, stroke:"var(--glow)", "stroke-width":5, style:"filter:drop-shadow(0 0 6px #BFF3EA)"}, svg);
+  el("circle", {cx:CX, cy:CY, r:12, fill:"var(--glow)"}, svg);
+  let price = 80;
+  function set(p) { price = clamp(p); const [x,y] = pt(ang(price), R-10); needle.setAttribute("x2", x); needle.setAttribute("y2", y);
+    svg.setAttribute("aria-valuenow", price); readouts(root, price); }
+  const fromPointer = e => { const b = svg.getBoundingClientRect(), sx = b.width/380, x = (e.clientX-b.left)/sx - CX, y = (e.clientY-b.top)/sx - CY;
+    let a = Math.atan2(x, -y)*180/Math.PI; a = Math.max(-90, Math.min(90, a)); set(MIN + (a+90)/180*(MAX-MIN)); };
+  svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); fromPointer(e); });
+  svg.addEventListener("pointermove", e => { if (svg.hasPointerCapture(e.pointerId)) fromPointer(e); });
+  wire(root, svg, () => price, set); set(price);
+})();
+
+/* ---------------- C: radio tuner ---------------- */
+(function () {
+  const tuner = document.getElementById("tuner"), band = document.getElementById("band"), root = document.getElementById("C");
+  const meter = document.getElementById("meter"); for (let i = 0; i < 20; i++) { const b = document.createElement("i"); b.style.height = (30 + i*3.5) + "%"; meter.appendChild(b); }
+  const PX = 14;  // pixels per dollar
+  const svg = el("svg", {width:(MAX-MIN)*PX + 2000, height:120}, band);
+  for (let p = MIN; p <= MAX; p++) { const x = 1000 + (p-MIN)*PX, big = p % 10 === 0, mid = p % 5 === 0;
+    el("line", {x1:x, y1:120, x2:x, y2: big ? 70 : mid ? 86 : 98, class:"tick" + (big ? " major" : ""), style: p < COST ? "stroke:#FF5A6E" : ""}, svg);
+    if (big) { const t = el("text", {x, y:42, class:"tlabel", style:"font-size:22px;fill:" + (p < COST ? "#FF7A8E" : "var(--glow)")}, svg); t.textContent = "$" + p; } }
+  let price = 80;
+  function set(p) { price = clamp(p); band.style.transform = `translateX(${tuner.clientWidth/2 - 1000 - (price-MIN)*PX}px)`;
+    const lit = Math.round(reachAt(price) / 5); [...meter.children].forEach((b,i) => b.classList.toggle("on", i < lit));
+    tuner.setAttribute("aria-valuenow", price); readouts(root, price); }
+  let dragX = null, dragP = 0;
+  tuner.addEventListener("pointerdown", e => { tuner.setPointerCapture(e.pointerId); dragX = e.clientX; dragP = price; });
+  tuner.addEventListener("pointermove", e => { if (dragX !== null) set(dragP - (e.clientX - dragX) / PX); });
+  tuner.addEventListener("pointerup", () => dragX = null);
+  wire(root, tuner, () => price, set); set(price); addEventListener("resize", () => set(price));
+})();
+</script>
+</body>
+</html>

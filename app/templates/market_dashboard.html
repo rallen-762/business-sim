@@ -34,7 +34,7 @@
 <div class="card">
   <h2>Market Dashboard</h2>
   {% if latest_round is none %}
-    <p class="help-text">No rounds have been processed yet -- check back after Round 1 is processed.</p>
+    <p class="help-text">No rounds have been processed yet &mdash; check back after Round 1 is processed.</p>
   {% else %}
   <p class="help-text">Showing standings through Round {{ latest_round }}.</p>
 
@@ -52,7 +52,7 @@
       <div class="standings-bar-track">
         <div class="standings-bar-fill {{ 'negative' if row.cum_profit < 0 else 'positive' }}" style="--bar-pct: {{ row.bar_pct }}%; animation-delay: {{ loop.index0 * 80 }}ms;"></div>
       </div>
-      <div class="standings-value {{ 'value negative' if row.cum_profit < 0 else 'value positive' }}">{{ "${:,.0f}".format(row.cum_profit) }}</div>
+      <div class="standings-value {{ 'value negative' if row.cum_profit < 0 else 'value positive' }}">{{ (row.cum_profit)|money }}</div>
     </div>
     {% endfor %}
   </div>
@@ -68,8 +68,8 @@
         <td>{{ tier_cell(row.latest_track) }}</td>
         <td>{{ "${:,.2f}".format(row.latest_price) if row.latest_price is not none else "—" }}</td>
         <td>{{ "{:,.0f}".format(row.cum_units) }}</td>
-        <td>{{ "${:,.0f}".format(row.cum_revenue) }}</td>
-        <td class="{{ 'value negative' if row.cum_profit < 0 else 'value positive' }}">{{ "${:,.0f}".format(row.cum_profit) }}</td>
+        <td>{{ (row.cum_revenue)|money }}</td>
+        <td class="{{ 'value negative' if row.cum_profit < 0 else 'value positive' }}">{{ (row.cum_profit)|money }}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -108,8 +108,8 @@
         <td>{{ tier_cell(row.track) }}</td>
         <td>{{ "${:,.2f}".format(row.price) if row.price is not none else "—" }}</td>
         <td>{{ "{:,.0f}".format(row.units) }}</td>
-        <td>{{ "${:,.0f}".format(row.revenue) }}</td>
-        <td class="{{ 'value negative' if row.profit < 0 else 'value positive' }}">{{ "${:,.0f}".format(row.profit) }}</td>
+        <td>{{ (row.revenue)|money }}</td>
+        <td class="{{ 'value negative' if row.profit < 0 else 'value positive' }}">{{ (row.profit)|money }}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -118,7 +118,7 @@
 </div>
 
 <div class="card">
-  <h3>Market Share -- Round {{ latest_round }}</h3>
+  <h3>Market Share &mdash; Round {{ latest_round }}</h3>
   <div class="pie-wrap">
     <div class="pie" style="background: {{ pie_gradient }};">
       {% for slice in pie_slices %}
@@ -137,7 +137,7 @@
 </div>
 
 <div class="card">
-  <h3>Customer Segments -- Round {{ latest_round }}</h3>
+  <h3>Customer Segments &mdash; Round {{ latest_round }}</h3>
   <p class="help-text">Avg. Consumer Surplus = average (willingness-to-pay ceiling &minus; price paid) across buyers who actually purchased in this segment; buyers who couldn't afford anyone are excluded from that average but shown as Priced Out.</p>
   <div class="grid grid-3">
     {% for seg in segments %}

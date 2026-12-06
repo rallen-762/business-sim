@@ -26,6 +26,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 
 from app.auth import current_firm, current_world, is_teacher, log_in_firm, log_in_teacher, log_out_firm
 from app.avatars import AVATAR_CHOICES, BADGE_CHOICES, PRODUCT_CHOICES, available_badges
+from app.constants import TEAM_NAME_MAX_CHARS
 from app.extensions import db
 from app.models import Firm, World
 
@@ -121,7 +122,9 @@ def register(world_id, firm_id):
 
         error = None
         if not team_name or not password:
-            error = "Team name and password are both required."
+            error = "Product name and password are both required."
+        elif len(team_name) > TEAM_NAME_MAX_CHARS:
+            error = f"Product name can be at most {TEAM_NAME_MAX_CHARS} characters."
         elif avatar not in AVATAR_CHOICES:
             error = "Please pick a factory."
         elif badge not in BADGE_CHOICES:

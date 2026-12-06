@@ -759,3 +759,9 @@ def market_conditions_for_round(round_number, events_enabled=True):
         return None
     return MarketConditions(cost_multiplier_for_round(round_number, events_enabled),
                             wtp_multiplier_for_round(round_number, events_enabled))
+
+
+# The name a team types (shown as its product name). Short enough to sit under
+# its logo on a storefront and a billboard (Robert, 2026-12-05). The stored
+# field is still Firm.team_name; only the label says "product name".
+TEAM_NAME_MAX_CHARS = 24

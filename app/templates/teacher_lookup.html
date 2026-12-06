@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Team Lookup -- {{ world.name }}{% endblock %}
+{% block title %}Team Lookup &mdash; {{ world.name }}{% endblock %}
 {% block nav %}
   <a href="{{ url_for('teacher.view_world', world_id=world.id) }}">&larr; {{ world.name }}</a>
   <a href="{{ url_for('teacher.logout') }}">Log Out</a>
@@ -23,7 +23,7 @@
 {% if selected_firm %}
 <div class="card">
   <h3>{{ selected_firm.team_name }}</h3>
-  <p>Cash: {{ "${:,.0f}".format(selected_firm.cash) }} &middot; Capacity: {{ selected_firm.plant_capacity }}</p>
+  <p>Cash: {{ (selected_firm.cash)|money }} &middot; Capacity: {{ selected_firm.plant_capacity }}</p>
 
   <h4>Decision History</h4>
   <table>
@@ -53,9 +53,9 @@
       <tr>
         <td>{{ r.round_number }}</td>
         <td>{{ "{:,.0f}".format(r.units_sold_total) }}</td>
-        <td>{{ "${:,.0f}".format(r.revenue) }}</td>
-        <td class="{{ 'value negative' if r.profit < 0 else 'value positive' }}">{{ "${:,.0f}".format(r.profit) }}</td>
-        <td>{{ "${:,.0f}".format(r.cash_after) }}</td>
+        <td>{{ (r.revenue)|money }}</td>
+        <td class="{{ 'value negative' if r.profit < 0 else 'value positive' }}">{{ (r.profit)|money }}</td>
+        <td>{{ (r.cash_after)|money }}</td>
       </tr>
       {% endfor %}
     </tbody>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tier and Quality Merged</title>
+<!-- Mockup only. Tier choice and R&D merged into one control: the tier you
+     sell this round is the wide, lit card, and its quality meter IS the R&D
+     ladder (dashed = levels you can buy this round, amber = planned). The
+     other two tiers stay narrow with a read-only meter of the quality they
+     keep. One quality display per tier; R&D can only be bought on the tier
+     being sold. Scenario: Mid at Quality 3, Entry and Premium at 1; real
+     R&D prices. -->
+<link rel="stylesheet" href="../../app/static/css/style.css">
+<style>
+  body { background-image: none; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; }
+  .mock-title { font-size: 26px; margin: 0 0 4px; }
+  .mock-intro { color: var(--text-secondary); margin: 0 0 20px; }
+
+  .rule { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+  .rule b { font-size: 1.05rem; }
+  .rule span { color: var(--text-secondary); font-size: 15px; }
+
+  .tiers { display: grid; gap: 10px; grid-template-columns: var(--cols, 2.3fr 1fr 1fr);
+           transition: grid-template-columns 260ms var(--press-ease); }
+  .tcard { --tc: var(--mint); border: 1px solid var(--glass-line); background: rgba(0,0,0,.3); display: flex; flex-direction: column; min-width: 0; }
+  .t-entry { --tc: #8FA3BA; } .t-mid { --tc: #6FA8A0; } .t-premium { --tc: #C9A227; }
+  .thead { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; background: none; border: 0; text-align: left;
+           color: var(--text); font: 16px var(--font-body); cursor: pointer; touch-action: manipulation; }
+  .thead img { width: 30px; height: 30px; flex: none; }
+  .thead .nm { font-weight: 800; font-size: 1.1rem; }
+  .thead .cost { color: var(--text-secondary); font-size: 15px; }
+  .thead .tag { margin-left: auto; font-size: 15px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--glass-line);
+                padding: 2px 10px; white-space: nowrap; }
+  .thead:hover .tag { color: var(--text); border-color: var(--tc); }
+  .thead:focus-visible { outline: 3px solid var(--glow); outline-offset: -3px; }
+  .tbody { padding: 0 14px 14px; margin-top: auto; }
+  .tbody .ql { color: var(--text-secondary); font-size: 15px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .mini { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .mini i { height: 14px; background: #183A42; }
+  .mini i.on { background: var(--tc); box-shadow: 0 0 6px var(--tc); }
+  .keeps { margin: 8px 0 0; color: var(--text-secondary); font-size: 15px; }
+
+  .tcard.on { border: 2px solid var(--tc);
+              background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 20%, transparent), transparent 55%), rgba(0,0,0,.3);
+              box-shadow: 0 0 22px color-mix(in srgb, var(--tc) 30%, transparent); }
+  .tcard.on .thead { cursor: default; }
+  .tcard.on .nm { color: var(--tc); }
+  .tcard.on .tag { background: var(--tc); color: #061216; border-color: var(--tc); }
+  .tcard.on .ladder-windows { --mint: var(--tc); }
+  .tcard.on .win.have { background: var(--tc); border-color: var(--tc); box-shadow: 0 0 10px var(--tc); }
+  .tcard.on .win.can { border-color: var(--tc); color: var(--tc); }
+  /* planned levels are STRIPED amber, so they never look like quality you
+     already have -- Premium's own colour is a gold that solid amber matched */
+  .tcard.on .win.can.plan, .tcard.on .win.can.plan:hover {
+    background: repeating-linear-gradient(135deg, #F2B54A 0 8px, #9C6A16 8px 14px);
+    border: 2px solid #FFE2A6; color: #1A1200; box-shadow: 0 0 12px #F2B54A; }
+  .thead { flex-wrap: wrap; }
+  .tcard:not(.on) .thead .tag { margin-left: 0; }
+  .rd-note { margin: 8px 0 0; font-size: 15px; color: var(--text-secondary); min-height: 1.5em; }
+  .rd-note b { color: #F2B54A; }
+  .tcard:not(.on) .thead .cost { display: none; }
+
+  .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 32px; margin-top: 24px; }
+  @media (max-width: 760px) { .tiers { grid-template-columns: 1fr !important; } .foot { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="mock-title">Tier and quality, merged</h1>
+  <p class="mock-intro">The tier you sell is the wide card, and its quality meter is where you buy R&amp;D. The other two tiers stay
+    narrow, showing the quality they keep. Tap "Sell this tier" on another card to switch.</p>
+
+  <div class="card">
+    <div class="rule"><b>Tier &amp; Quality</b><span>You sell one tier per round. Each tier keeps its own quality.</span></div>
+    <div class="tiers" id="tiers">
+      <div class="tcard t-entry" data-t="Entry" data-q="1" data-cost="37.50">
+        <button type="button" class="thead"><img src="../../app/static/img/tiers/entry.png" alt=""><span><span class="nm">Entry</span><br><span class="cost">$37.50 per unit to make</span></span><span class="tag"></span></button>
+        <div class="tbody"></div>
+      </div>
+      <div class="tcard t-mid on" data-t="Mid" data-q="3" data-cost="50.00">
+        <button type="button" class="thead"><img src="../../app/static/img/tiers/mid.png" alt=""><span><span class="nm">Mid</span><br><span class="cost">$50.00 per unit to make</span></span><span class="tag"></span></button>
+        <div class="tbody"></div>
+      </div>
+      <div class="tcard t-premium" data-t="Premium" data-q="1" data-cost="70.00">
+        <button type="button" class="thead"><img src="../../app/static/img/tiers/premium.png" alt=""><span><span class="nm">Premium</span><br><span class="cost">$70.00 per unit to make</span></span><span class="tag"></span></button>
+        <div class="tbody"></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div><label>Advertising Spend</label>
+        <div class="ladder-windows"><span class="win have">1</span><button class="win can" type="button">2</button><button class="win can" type="button">3</button><button class="win can" type="button">4</button><button class="win can" type="button">5</button><button class="win can" type="button">6</button><button class="win can" type="button">7</button><button class="win can" type="button">8</button><button class="win can" type="button">9</button><button class="win can" type="button">10</button></div>
+        <p class="ladder-note">At Ad Level 1. Tap a dashed window to plan more.</p></div>
+      <div><label>Upgrade Factory</label>
+        <label class="factory-toggle"><input class="sr-only" type="checkbox"><span class="factory-switch"></span><span class="factory-text"><b>Build a Level 2 factory</b><span>+15,000 capacity, one time $200,000</span></span></label></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // the game's real R&D options from each tier's current quality
+  const RD = { Mid: [[4, 50000], [5, 100000], [6, 200000]], Entry: [[2, 50000], [3, 100000], [4, 150000]], Premium: [[2, 50000], [3, 100000], [4, 150000]] };
+  const ORDER = ["Entry", "Mid", "Premium"];
+  const money = v => "$" + v.toLocaleString("en-US");
+  const cards = [...document.querySelectorAll(".tcard")];
+  let tier = "Mid", plan = 0;
+
+  cards.forEach(c => c.querySelector(".thead").onclick = () => { if (c.dataset.t !== tier) { tier = c.dataset.t; plan = 0; draw(); } });
+
+  function draw() {
+    document.getElementById("tiers").style.setProperty("--cols", ORDER.map(t => t === tier ? "2.3fr" : "1fr").join(" "));
+    cards.forEach(c => {
+      const on = c.dataset.t === tier, have = +c.dataset.q, body = c.querySelector(".tbody");
+      c.classList.toggle("on", on);
+      c.querySelector(".tag").textContent = on ? "Selling" : "Sell this tier";
+      c.querySelector(".thead").setAttribute("aria-pressed", on ? "true" : "false");
+      if (on) {
+        body.innerHTML = '<div class="ql">Quality · R&amp;D builds ' + c.dataset.t + ' only</div><div class="ladder-windows"></div><p class="rd-note"></p>';
+        const box = body.querySelector(".ladder-windows");
+        for (let n = 1; n <= 10; n++) {
+          const opt = RD[tier].find(o => o[0] === n);
+          const w = document.createElement(opt ? "button" : "span");
+          w.className = "win" + (n <= have ? " have" : opt ? " can" + (n <= plan ? " plan" : "") : "");
+          w.textContent = n;
+          if (opt) { w.type = "button"; w.setAttribute("aria-label", "Reach " + tier + " Quality " + n + " for " + money(opt[1]));
+                     w.onclick = () => { plan = (plan === n ? 0 : n); draw(); }; }
+          box.appendChild(w);
+        }
+        const cost = plan ? RD[tier].find(o => o[0] === plan)[1] : 0;
+        body.querySelector(".rd-note").innerHTML = plan
+          ? "Reach " + tier + " Quality " + plan + " this round for <b>" + money(cost) + "</b>"
+          : tier + " is at Quality " + have + ". Tap a dashed window to buy R&amp;D.";
+      } else {
+        body.innerHTML = '<div class="ql">Quality ' + have + '</div><div class="mini">' +
+          Array.from({length: 10}, (_, i) => '<i' + (i < have ? ' class="on"' : '') + '></i>').join("") +
+          '</div><p class="keeps">Kept while you sell another tier</p>';
+      }
+    });
+  }
+  draw();
+</script>
+</body>
+</html>

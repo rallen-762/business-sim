@@ -8,25 +8,42 @@
 {% endblock %}
 {% block content %}
 <div class="card">
-  <h2>Teacher Dashboard &mdash; {{ world.name }}</h2>
-  <p>Game Code: <code>{{ world.game_code }}</code> &middot; Round {{ world.current_round }} of {{ rounds_per_world }} &middot; Status: <strong>{{ world.status }}</strong></p>
-  <a class="btn secondary" href="{{ url_for('teacher.present', world_id=world.id) }}" target="_blank" rel="noopener">Projector View</a>
-  <a class="btn secondary" href="{{ url_for('teacher.export_csv', world_id=world.id) }}">Export CSV</a>
-  <form method="post" action="{{ url_for('teacher.delete_world', world_id=world.id) }}" style="display:inline;"
-        onsubmit="return confirm('Delete this World and ALL its data? This cannot be undone.');">
-    <button class="btn" type="submit">Delete This World</button>
-  </form>
+  {# Run-the-room view: the round, who's in, and the one next action. Delete
+     lives in the Danger zone at the foot of the page, never beside these. #}
+  <div class="world-head">
+    <div>
+      <p class="crumb"><a href="{{ url_for('teacher.dashboard') }}">Teacher Dashboard</a> &rsaquo; {{ world.name }}</p>
+      <h2>{{ world.name }}</h2>
+      <p class="world-meta">Game code <code class="game-code">{{ world.game_code }}</code> &middot; Round {{ world.current_round }} of {{ rounds_per_world }} &middot; {{ world.status|capitalize }}</p>
+    </div>
+    <div class="world-tools">
+      <a class="btn secondary" href="{{ url_for('teacher.present', world_id=world.id) }}" target="_blank" rel="noopener">Projector View</a>
+      <a class="btn secondary" href="{{ url_for('teacher.export_csv', world_id=world.id) }}">Export CSV</a>
+    </div>
+  </div>
 
   {% if world.status == "collecting" %}
-    <p>{{ submitted_count }} / {{ registered_count }} registered firms have submitted for this round.</p>
+    {# Team by team, so a teacher can see at a glance who to chase. #}
+    <div class="who-in">
+      <p class="who-in-count"><b>{{ submitted_count }} of {{ registered_count }}</b> teams have submitted Round {{ world.current_round }}</p>
+      <ul class="who-in-list">
+        {% for firm in firms if firm.is_registered %}
+        {% set done = firm.id in submitted_ids or firm.bot_profile %}
+        <li class="who-chip {{ 'is-in' if done else 'is-waiting' }}{{ ' is-bot' if firm.bot_profile }}">
+          <span class="who-dot" aria-hidden="true"></span>{{ firm.team_name }}
+          <span class="who-state">{{ 'Bot' if firm.bot_profile else ('Submitted' if done else 'Waiting') }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
     <form method="post" action="{{ url_for('teacher.advance_round', world_id=world.id) }}">
-      <button class="btn" type="submit">Process Round {{ world.current_round }}</button>
+      <button class="btn round-action" type="submit">Process Round {{ world.current_round }}</button>
     </form>
   {% elif world.status == "transition" %}
     <span class="banner">Round {{ world.current_round }} Processed</span>
     <p>Students are seeing their Round Transition Notice. When ready, open the next round.</p>
     <form method="post" action="{{ url_for('teacher.advance_round', world_id=world.id) }}">
-      <button class="btn" type="submit">Open Round {{ world.current_round + 1 }}</button>
+      <button class="btn round-action" type="submit">Open Round {{ world.current_round + 1 }}</button>
     </form>
   {% else %}
     <span class="banner">Game Complete</span>
@@ -77,7 +94,7 @@
   </div>
 
   <div style="overflow-x:auto;">
-  <table class="compact">
+  <table class="compact decisions-table">
     <thead>
       <tr>
         <th>Team</th>
@@ -95,24 +112,20 @@
         <td>{{ "${:,.2f}".format(d.price) if d else "—" }}</td>
         <td>{{ d.track if d else "—" }}</td>
         <td>{{ "{:,}".format(d.production_qty) if d else "—" }}</td>
-        <td>{{ "${:,.0f}".format(d.ad_spend) if d else "—" }}</td>
-        <td>{{ "${:,.0f}".format(d.rd_spend) if d else "—" }}</td>
+        <td>{{ (d.ad_spend)|money if d else "—" }}</td>
+        <td>{{ (d.rd_spend)|money if d else "—" }}</td>
         <td>{{ ((celebrity_labels.get(d.celebrity, "Yes") if d.celebrity_on else "No") if d else "—") }}</td>
-        <td>{{ "${:,.0f}".format(d.plant_investment) if d else "—" }}</td>
+        <td>{{ (d.plant_investment)|money if d else "—" }}</td>
         <td>{{ "{:,.0f}".format(r.units_sold_total) if r else "—" }}</td>
-        <td>{{ "${:,.0f}".format(r.revenue) if r else "—" }}</td>
-        <td>{{ "${:,.0f}".format(r.total_cost) if r else "—" }}</td>
-        <td class="{{ 'value negative' if r and r.profit < 0 else 'value positive' if r else '' }}">{{ "${:,.0f}".format(r.profit) if r else "—" }}</td>
+        <td>{{ (r.revenue)|money if r else "—" }}</td>
+        <td>{{ (r.total_cost)|money if r else "—" }}</td>
+        <td class="{{ 'value negative' if r and r.profit < 0 else 'value positive' if r else '' }}">{{ (r.profit)|money if r else "—" }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
   </div>
-  <p class="help-text">"—" means this firm hasn't submitted/been processed for Round {{ selected_round }} yet.
-    <span class="value negative">Red</span> = Profit is negative.
-    Status and bot Reassign/Remove controls now live in Game Management below.
-    Cumulative Revenue/Profit/Units per firm are in the Scouting Report below.
-  </p>
+  <p class="help-text">&ldquo;&mdash;&rdquo; = not submitted or processed yet for Round {{ selected_round }}. <span class="value negative">Red</span> = a loss.</p>
 </div>
 
 <div class="card">
@@ -148,7 +161,7 @@
             </form>
             <form method="post" action="{{ url_for('teacher.remove_bot', world_id=world.id, firm_id=firm.id) }}"
                   onsubmit="return confirm('Remove this bot? The slot will become unclaimed again (its cash/history stays intact for whoever claims it next).');">
-              <button class="btn" style="padding:4px 8px;font-size:var(--fs-small);" type="submit">Remove Bot</button>
+              <button class="btn danger" style="padding:4px 8px;font-size:var(--fs-small);" type="submit">Remove Bot</button>
             </form>
           </div>
           {% elif not firm.is_registered %}
@@ -192,7 +205,7 @@
     </tbody>
   </table>
   </div>
-  <p class="help-text">"Reset Password" generates a brand new password and shows it here -- a team's ORIGINAL self-chosen password can never be recovered/shown (only ever verified, not stored in readable form). Shown passwords are only kept for this login session.</p>
+  <p class="help-text">Reset Password makes a new password and shows it here for this session only; a team's original password can never be shown.</p>
 </div>
 
 <div class="card">
@@ -200,14 +213,14 @@
   {% if not scouting_report %}
     <p class="help-text">Scouting Report will appear after Round 1 is processed.</p>
   {% else %}
-    <p class="help-text">Top firms ranked by cumulative revenue (ties broken by cumulative profit), with a plain-language breakdown of what's driving their results this round -- fully rule-based, not AI-generated. Cumulative totals below reflect rounds 1&ndash;{{ scouting_round }} only.</p>
+    <p class="help-text">Top firms ranked by cumulative revenue (ties broken by cumulative profit), with a plain-language breakdown of what's driving their results this round &mdash; fully rule-based, not AI-generated. Cumulative totals below reflect rounds 1&ndash;{{ scouting_round }} only.</p>
     <div class="grid grid-3">
       {% for entry in scouting_report %}
       <div class="stat">
-        <div class="label">#{{ entry.rank }} -- {{ entry.team_name }}</div>
-        <div class="value {{ 'negative' if entry.cum_profit < 0 else 'positive' }}" style="font-size:1.1rem;">{{ "${:,.0f}".format(entry.cum_revenue) }} revenue</div>
+        <div class="label">#{{ entry.rank }} &mdash; {{ entry.team_name }}</div>
+        <div class="value {{ 'negative' if entry.cum_profit < 0 else 'positive' }}" style="font-size:1.1rem;">{{ (entry.cum_revenue)|money }} revenue</div>
         <p style="margin:6px 0 0;font-size:var(--fs-small);color:var(--text-primary);">
-          Cum. Profit: <span class="value {{ 'negative' if entry.cum_profit < 0 else 'positive' }}" style="font-size:var(--fs-small);">{{ "${:,.0f}".format(entry.cum_profit) }}</span>
+          Cum. Profit: <span class="value {{ 'negative' if entry.cum_profit < 0 else 'positive' }}" style="font-size:var(--fs-small);">{{ (entry.cum_profit)|money }}</span>
           &middot; Cum. Units: {{ "{:,.0f}".format(entry.cum_units) }}
         </p>
         <ul style="margin:8px 0 0;padding-left:18px;font-size:var(--fs-small);">
@@ -222,7 +235,7 @@
 </div>
 
 <div class="card">
-  <h3>Average Consumer Surplus by Segment &mdash; Round {{ consumer_surplus_round }}</h3>
+  <h3>Average Consumer Surplus by Segment{% if consumer_surplus_round %} &mdash; Round {{ consumer_surplus_round }}{% endif %}</h3>
   {% if not consumer_surplus %}
     <p class="help-text">Consumer surplus will appear after Round 1 is processed.</p>
   {% else %}
@@ -241,5 +254,15 @@
       {% endfor %}
     </div>
   {% endif %}
+</div>
+
+{# Kept away from every control used while running a class. #}
+<div class="card danger-zone">
+  <h3>Danger zone</h3>
+  <form method="post" action="{{ url_for('teacher.delete_world', world_id=world.id) }}"
+        onsubmit="return confirm('Delete this World and ALL its data? This cannot be undone.');">
+    <button class="btn danger" type="submit">Delete This World</button>
+    <span class="help-text">Permanently removes this game and every team's data.</span>
+  </form>
 </div>
 {% endblock %}

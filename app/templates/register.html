@@ -2,14 +2,14 @@
 {% block title %}Create Your Team{% endblock %}
 {% block content %}
 <div class="card" style="max-width:640px;margin:24px auto;">
-  <h2>Create Your Team -- Firm {{ firm.slot_number }}</h2>
+  <h2>Create Your Team &mdash; Firm {{ firm.slot_number }}</h2>
   <form method="post">
-    <label for="team_name">Team Name</label>
-    <input type="text" id="team_name" name="team_name" maxlength="80" required>
+    <label for="team_name">Product Name</label>
+    <input type="text" id="team_name" name="team_name" maxlength="{{ team_name_max }}" required>
 
     <label for="password">Team Password</label>
     <input type="password" id="password" name="password" required>
-    <p class="help-text">Everyone on your team will use this to log back in -- write it down.</p>
+    <p class="help-text">Everyone on your team will use this to log back in &mdash; write it down.</p>
 
     {% include "_icon_picker.html" %}
 

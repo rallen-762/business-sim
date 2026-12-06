@@ -32,6 +32,24 @@ BADGE_CHOICES = [
     "logo-06.png", "logo-07.png", "logo-08.png", "logo-09.png", "logo-10.png",
 ]
 
+# Each badge's own colour (it is drawn in it -- tools/render_icons.py reads
+# this dict), so the team's name can glow in the same colour as its mark.
+# From the game palette (PIE_COLORS / SEGMENT_ACCENTS / the Market Shifts
+# violet); rust and rose are lifted tints and logo-01 is a light silver, so
+# all ten clear 3:1 contrast on a panel at 20px.
+BADGE_COLOURS = {
+    "logo-01.png": "#D8E0DF", "logo-02.png": "#8FBF8F", "logo-03.png": "#D07A3A",
+    "logo-04.png": "#6FA8A0", "logo-05.png": "#C9A227", "logo-06.png": "#9B8AC4",
+    "logo-07.png": "#8AC5BF", "logo-08.png": "#C77D99", "logo-09.png": "#7A8FA6",
+    "logo-10.png": "#D9A05B",
+}
+
+
+def badge_colour(badge):
+    """The colour a team's badge is drawn in, or None for no/unknown badge."""
+    return BADGE_COLOURS.get(badge)
+
+
 # The team's own product shot (app/static/img/products/) -- chosen at
 # signup like the factory and the logo, and shown beside them in the Firm
 # Dashboard header. Distinct from TIER_ICONS below: this is the team's

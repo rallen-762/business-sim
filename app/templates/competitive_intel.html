@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Competitive Intelligence{% endblock %}
 {% block nav %}
-  {% if session.get('is_teacher') %}
-    <a href="{{ url_for('teacher.market', world_id=world.id) }}">&larr; Market Dashboard</a>
+  {# Branch on WHICH VIEW this is (as market_dashboard.html does), not on
+     whether a teacher session exists: a teacher playing a sandbox game was
+     sent back to the teacher's market for a world they weren't in. The way
+     back is a real button, like the Market Dashboard's own. #}
+  {% if teacher_view %}
+    <a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('teacher.market', world_id=world.id) }}">&larr; Market Dashboard</a>
     <a href="{{ url_for('teacher.logout') }}">Log Out</a>
   {% else %}
-    <a href="{{ url_for('market.dashboard') }}">&larr; Market Dashboard</a>
+    <a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('market.dashboard') }}">&larr; Market Dashboard</a>
     <a href="{{ url_for('auth.logout') }}">Log Out</a>
   {% endif %}
 {% endblock %}
@@ -13,11 +17,11 @@
 <div class="card">
   <h2>Competitive Intelligence Report</h2>
   {% if latest_round is none %}
-    <p class="help-text">No rounds have been processed yet -- check back after Round 1 is processed.</p>
+    <p class="help-text">No rounds have been processed yet &mdash; check back after Round 1 is processed.</p>
   {% else %}
   <p class="help-text">
     Round {{ latest_round }} snapshot. Every firm's price, tier, quality, advertising, units sold, and market
-    share are visible here -- but not their cash position, plant capacity, or R&amp;D spend.
+    share are visible here &mdash; but not their cash position, plant capacity, or R&amp;D spend.
   </p>
   <div style="overflow-x:auto;">
   <table>
@@ -34,7 +38,7 @@
         <td>{{ "${:,.2f}".format(row.price) if row.price is not none else "—" }}</td>
         <td>{{ row.track or "—" }}</td>
         <td>{{ row.quality_level }}</td>
-        <td>{{ "${:,.0f}".format(row.ad_spend) if row.ad_spend is not none else "—" }}</td>
+        <td>{{ (row.ad_spend)|money if row.ad_spend is not none else "—" }}</td>
         <td>{{ "{:,.0f}".format(row.units_sold) }}</td>
         <td>{{ "%.1f"|format(row.market_share_pct) }}%</td>
         <td>{% if row.carrying_debt %}<span class="badge bankrupt">Carrying Debt</span>{% else %}<span class="badge ok">None</span>{% endif %}</td>
@@ -58,6 +62,10 @@
     <span class="price-chart-key"><i style="background: {{ item.color }};"></i>{{ item.track }}</span>
     {% endfor %}
   </div>
+  {# Tap a company to bring its line forward and fade the rest, so one
+     history can be followed through the crossings. Built by the script
+     below; without it the chart is unchanged. #}
+  <div class="price-chart-firms" id="price-chart-firms" hidden><span>Follow a company:</span></div>
   <div class="price-chart-wrap">
     <svg class="price-chart" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img"
          aria-label="Line chart of each company's price by round, coloured by tier, through round {{ c.latest_round }}">
@@ -71,7 +79,7 @@
       <text class="axis-title" x="{{ (c.plot.left + c.plot.right) / 2 }}" y="{{ c.height - 4 }}" text-anchor="middle">Round</text>
 
       {% for s in c.series %}
-      <g class="price-line{{ ' mine' if s.mine }}">
+      <g class="price-line{{ ' mine' if s.mine }}" data-name="{{ s.name }}">
         {% for seg in s.segments %}
         <line x1="{{ '%.1f'|format(seg.x1) }}" y1="{{ '%.1f'|format(seg.y1) }}" x2="{{ '%.1f'|format(seg.x2) }}" y2="{{ '%.1f'|format(seg.y2) }}" stroke="{{ seg.color }}"/>
         {% endfor %}
@@ -84,5 +92,32 @@
     </svg>
   </div>
 </div>
+<script>
+  (function () {
+    var svg = document.querySelector(".price-chart"), bar = document.getElementById("price-chart-firms");
+    if (!svg || !bar) return;
+    var lines = Array.prototype.slice.call(svg.querySelectorAll(".price-line")), chips = [], current = null;
+    function focus(g) {
+      current = current === g ? null : g;
+      svg.classList.toggle("has-focus", !!current);
+      lines.forEach(function (l) { l.classList.toggle("is-focus", l === current); });
+      if (current) current.parentNode.appendChild(current);   // drawn last = on top
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", c._line === current ? "true" : "false"); });
+    }
+    lines.slice().sort(function (a, b) { return a.dataset.name.localeCompare(b.dataset.name); }).forEach(function (g) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "price-chart-firm" + (g.classList.contains("mine") ? " is-mine" : "");
+      b.textContent = g.dataset.name;
+      b.setAttribute("aria-pressed", "false");
+      b._line = g;
+      b.addEventListener("click", function () { focus(g); });
+      bar.appendChild(b);
+      chips.push(b);
+      g.addEventListener("click", function () { focus(g); });
+    });
+    bar.hidden = false;
+  })();
+</script>
 {% endif %}
 {% endblock %}

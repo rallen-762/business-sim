@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending Row Proposals</title>
+<!-- Three replacements for the Tier / R&D / Advertising / Upgrade Factory
+     dropdown row on the Firm Dashboard. Mockup only, in Skyline. Real
+     options for a team on Mid tier, Quality Level 1, Ad Level 1, a Level 1
+     factory: R&D buys up to 3 levels a round ($50k / $100k / $150k), ads go
+     all the way to Level 10 (nine choices), the factory is none-or-one.
+     In the game each would stay radio buttons / selects underneath, so the
+     form posts exactly what it does today. -->
+<style>
+  :root {
+    --night: #0B1B21; --glass: rgba(12, 32, 40, .82); --glass-line: rgba(138, 197, 191, .35);
+    --mint: #8AC5BF; --glow: #BFF3EA; --text: #EAF4F2; --dim: #93AFAB; --amber: #F2B54A;
+    --entry: #8FA3BA; --mid: #6FA8A0; --premium: #C9A227;
+    --press-ease: cubic-bezier(.15, 1.4, .24, 1); --press-ms: 160ms;
+    --font: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--text); font: 16px/1.5 var(--font); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .intro { color: var(--dim); margin: 0 0 24px; }
+  .prop { background: var(--glass); border: 1px solid var(--glass-line); padding: 22px 24px; margin-bottom: 28px;
+          box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+  .prop > h2 { margin: 0; font-size: 22px; }
+  .prop > h2 span { color: var(--mint); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; margin-right: 10px; }
+  .why { color: var(--dim); margin: 4px 0 18px; }
+  .g-label { font-weight: 700; margin: 0 0 8px; display: flex; justify-content: space-between; gap: 12px; }
+  .g-label small { color: var(--dim); font-weight: 400; font-size: 15px; }
+  .total { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--glass-line); display: flex; justify-content: space-between; color: var(--dim); }
+  .total b { color: var(--glow); font-size: 20px; text-shadow: 0 0 10px rgba(138,197,191,.5); }
+  input.sr { position: absolute; opacity: 0; width: 0; height: 0; }
+
+  /* ===== A: choice tiles ===== */
+  .a-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 26px; }
+  .a-full { grid-column: 1 / -1; }
+  .tiles { display: grid; gap: 10px; }
+  .tile { position: relative; cursor: pointer; display: block; }
+  .tile .face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px;
+                padding: 10px 8px; text-align: center; background: var(--glass); border: 1px solid var(--glass-line);
+                box-shadow: 4px 4px 0 #061216; transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease); }
+  .tile:hover .face { border-color: var(--mint); }
+  .tile:active .face { transform: translate(4px, 4px); box-shadow: none; }
+  .tile .big { font-weight: 800; font-size: 18px; }
+  .tile .sub { color: var(--dim); font-size: 15px; }
+  .tile input:checked + .face { --c: var(--glow); border-color: var(--c); transform: translate(2px, 2px);
+      box-shadow: 0 0 0 1px var(--c), 0 0 20px color-mix(in srgb, var(--c) 35%, transparent);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%), var(--glass); }
+  .tile input:checked + .face .big { color: var(--c); }
+  .tile input:focus-visible + .face { outline: 3px solid var(--glow); outline-offset: 3px; }
+  .tierface img { width: 40px; height: 40px; }
+  .t-entry { --c: var(--entry) !important; } .t-mid { --c: var(--mid) !important; } .t-premium { --c: var(--premium) !important; }
+  .tile .tierface { border-top: 4px solid var(--tc); min-height: 112px; }
+
+  /* ===== B: lit-window level ladders ===== */
+  .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 30px; }
+  .switch3 { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--glass-line); background: rgba(0,0,0,.35); padding: 4px; gap: 4px; }
+  .switch3 label { cursor: pointer; }
+  .switch3 .face { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; font-weight: 800; color: var(--dim);
+                   transition: background 120ms, color 120ms, box-shadow 120ms; }
+  .switch3 img { width: 30px; height: 30px; opacity: .6; }
+  .switch3 input:checked + .face { color: #061216; background: var(--tc); box-shadow: 0 0 18px color-mix(in srgb, var(--tc) 55%, transparent); }
+  .switch3 input:checked + .face img { opacity: 1; filter: brightness(.25); }
+  .ladder { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+  .win { position: relative; height: 52px; border: 1px solid #24515A; background: #0F2328; cursor: default;
+         display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px; font: 700 15px var(--font); color: #4B7A80; }
+  .win.have { background: var(--mint); border-color: var(--mint); color: #061216; box-shadow: 0 0 10px var(--mint); }
+  .win.can { cursor: pointer; border-color: var(--mint); color: var(--mint); border-style: dashed; }
+  .win.can:hover { background: rgba(138,197,191,.15); }
+  .win.plan { background: var(--amber); border-color: var(--amber); border-style: solid; color: #1A1200; box-shadow: 0 0 12px var(--amber); }
+  .ladder-note { margin-top: 8px; color: var(--dim); font-size: 15px; min-height: 24px; }
+  .ladder-note b { color: var(--amber); }
+  .clear { font: 600 15px var(--font); color: var(--dim); background: none; border: 1px solid var(--glass-line); padding: 2px 10px; cursor: pointer; }
+  .toggle { display: flex; align-items: center; gap: 16px; cursor: pointer; padding: 12px 14px; border: 1px solid var(--glass-line); background: rgba(0,0,0,.3); }
+  .toggle .sw { flex: none; width: 66px; height: 34px; background: #183A42; border: 1px solid #24515A; position: relative; transition: background 140ms; }
+  .toggle .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; background: var(--dim);
+                       transition: transform var(--press-ms) var(--press-ease), background 140ms; }
+  .toggle input:checked + .sw { background: color-mix(in srgb, var(--amber) 35%, #183A42); }
+  .toggle input:checked + .sw::after { transform: translateX(32px); background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .toggle .txt b { display: block; }
+  .toggle .txt span { color: var(--dim); font-size: 15px; }
+
+  /* ===== C: selector knobs ===== */
+  .c-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .sel { text-align: center; }
+  .sel .ring { position: relative; width: 190px; height: 190px; margin: 4px auto 0; }
+  .sel .opt { position: absolute; transform: translate(-50%, -50%); font: 700 15px var(--font); color: var(--dim); cursor: pointer; white-space: nowrap; padding: 2px 4px; }
+  .sel .opt.on { color: var(--glow); text-shadow: 0 0 8px rgba(138,197,191,.7); }
+  .sel .knob { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; cursor: pointer;
+               box-shadow: 0 7px 0 #04090B, 0 10px 18px rgba(0,0,0,.5); transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease); }
+  .sel .knob:active { transform: translateY(5px); box-shadow: 0 2px 0 #04090B; }
+  .sel .cap { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #2C3B40, #182327 62%, #0F181B);
+              box-shadow: inset 0 3px 2px rgba(255,255,255,.12), inset 0 -5px 8px rgba(0,0,0,.6); transition: transform 220ms var(--press-ease); }
+  .sel .cap::after { content: ""; position: absolute; left: 50%; top: 7px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+                     background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+  .sel .read { margin-top: 6px; font-weight: 800; color: var(--glow); }
+  .sel .read small { display: block; color: var(--dim); font-weight: 400; font-size: 15px; }
+  @media (max-width: 900px) { .a-grid, .b-grid { grid-template-columns: 1fr; } .c-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The spending row: three proposals</h1>
+  <p class="intro">Replacing the four dropdowns (Tier, R&amp;D, Advertising, Upgrade Factory). Every option shown is a real one for a
+    Mid-tier team at Quality 1, Ad Level 1, with a Level 1 factory. Click around: the total at the bottom of each updates.</p>
+
+  <!-- ================= A ================= -->
+  <section class="prop" id="A">
+    <h2><span>Proposal A</span>Choice Tiles</h2>
+    <p class="why">Every option is a tile you tap, like the celebrity picker: nothing hidden in a dropdown, biggest targets for a
+      touchscreen. Tiers wear their tier colours. Advertising's nine levels fit as a compact grid.</p>
+    <div class="a-grid">
+      <div class="a-full">
+        <div class="g-label">Tier <small>Cost per unit you make</small></div>
+        <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+          <label class="tile"><input class="sr" type="radio" name="a-tier" value="0"><span class="face tierface t-entry" style="--tc:var(--entry)"><img src="../../app/static/img/tiers/entry.png" alt=""><span class="big">Entry</span><span class="sub">$37.50 / unit · Quality 1</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-tier" value="0" checked><span class="face tierface t-mid" style="--tc:var(--mid)"><img src="../../app/static/img/tiers/mid.png" alt=""><span class="big">Mid</span><span class="sub">$50.00 / unit · Quality 1</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-tier" value="0"><span class="face tierface t-premium" style="--tc:var(--premium)"><img src="../../app/static/img/tiers/premium.png" alt=""><span class="big">Premium</span><span class="sub">$70.00 / unit · Quality 1</span></span></label>
+        </div>
+      </div>
+      <div>
+        <div class="g-label">R&amp;D <small>builds Mid quality · max 3 levels a round</small></div>
+        <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
+          <label class="tile"><input class="sr" type="radio" name="a-rd" value="0" checked><span class="face"><span class="big">None</span><span class="sub">$0</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-rd" value="50000"><span class="face"><span class="big">Level 2</span><span class="sub">$50k</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-rd" value="100000"><span class="face"><span class="big">Level 3</span><span class="sub">$100k</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-rd" value="150000"><span class="face"><span class="big">Level 4</span><span class="sub">$150k</span></span></label>
+        </div>
+      </div>
+      <div>
+        <div class="g-label">Upgrade Factory <small>one-time cost</small></div>
+        <div class="tiles" style="grid-template-columns:1fr 2fr">
+          <label class="tile"><input class="sr" type="radio" name="a-plant" value="0" checked><span class="face"><span class="big">No</span><span class="sub">$0</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-plant" value="200000"><span class="face"><span class="big">Build Level 2</span><span class="sub">+15,000 capacity · $200k</span></span></label>
+        </div>
+      </div>
+      <div class="a-full">
+        <div class="g-label">Advertising <small>you're at Ad Level 1 · pick the level to reach</small></div>
+        <div class="tiles" style="grid-template-columns:repeat(10,1fr)">
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="0" checked><span class="face"><span class="big">None</span><span class="sub">$0</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="125000"><span class="face"><span class="big">Lv 2</span><span class="sub">$125k</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="225000"><span class="face"><span class="big">Lv 3</span><span class="sub">$225k</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="350000"><span class="face"><span class="big">Lv 4</span><span class="sub">$350k</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="500000"><span class="face"><span class="big">Lv 5</span><span class="sub">$500k</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="675000"><span class="face"><span class="big">Lv 6</span><span class="sub">$675k</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="875000"><span class="face"><span class="big">Lv 7</span><span class="sub">$875k</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="1100000"><span class="face"><span class="big">Lv 8</span><span class="sub">$1.1M</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="1350000"><span class="face"><span class="big">Lv 9</span><span class="sub">$1.35M</span></span></label>
+          <label class="tile"><input class="sr" type="radio" name="a-ad" value="1625000"><span class="face"><span class="big">Lv 10</span><span class="sub">$1.63M</span></span></label>
+        </div>
+      </div>
+    </div>
+    <div class="total">Spending this round (R&amp;D + ads + factory) <b data-total></b></div>
+  </section>
+
+  <!-- ================= B ================= -->
+  <section class="prop" id="B">
+    <h2><span>Proposal B</span>Level Ladders</h2>
+    <p class="why">R&amp;D and Advertising become a row of ten windows: lit = the level you already have, dashed = levels you can
+      buy this round. Tap a window to plan up to it and it lights amber with the price. Students see how far they are from
+      Level 10. Tier is a three-way switch; the factory is a toggle.</p>
+    <div class="b-grid">
+      <div>
+        <div class="g-label">Tier</div>
+        <div class="switch3">
+          <label style="--tc:var(--entry)"><input class="sr" type="radio" name="b-tier"><span class="face"><img src="../../app/static/img/tiers/entry.png" alt="">Entry</span></label>
+          <label style="--tc:var(--mid)"><input class="sr" type="radio" name="b-tier" checked><span class="face"><img src="../../app/static/img/tiers/mid.png" alt="">Mid</span></label>
+          <label style="--tc:var(--premium)"><input class="sr" type="radio" name="b-tier"><span class="face"><img src="../../app/static/img/tiers/premium.png" alt="">Premium</span></label>
+        </div>
+        <div class="ladder-note">$50.00 per unit · Quality 1 in this tier</div>
+      </div>
+      <div>
+        <div class="g-label">Upgrade Factory</div>
+        <label class="toggle"><input class="sr" type="checkbox" data-cost="200000"><span class="sw"></span>
+          <span class="txt"><b>Build a Level 2 factory</b><span>+15,000 capacity, one time $200,000</span></span></label>
+      </div>
+      <div>
+        <div class="g-label">R&amp;D Quality (Mid) <button class="clear" data-clear="rd">None</button></div>
+        <div class="ladder" data-ladder="rd" data-have="1" data-reach="3" data-costs="50000,100000,150000"></div>
+        <div class="ladder-note" data-note="rd"></div>
+      </div>
+      <div>
+        <div class="g-label">Ad Level <button class="clear" data-clear="ad">None</button></div>
+        <div class="ladder" data-ladder="ad" data-have="1" data-reach="9" data-costs="125000,225000,350000,500000,675000,875000,1100000,1350000,1625000"></div>
+        <div class="ladder-note" data-note="ad"></div>
+      </div>
+    </div>
+    <div class="total">Spending this round (R&amp;D + ads + factory) <b data-total></b></div>
+  </section>
+
+  <!-- ================= C ================= -->
+  <section class="prop" id="C">
+    <h2><span>Proposal C</span>Selector Knobs</h2>
+    <p class="why">Four small amp knobs from the same family as the price knob. Tap an option round the edge (or the knob itself to
+      step to the next one) and the knob clicks to it. The most consistent with the price knob, but advertising's ten
+      positions get crowded.</p>
+    <div class="c-grid">
+      <div class="sel" data-sel="tier" data-opts="Entry|Mid|Premium" data-costs="0,0,0" data-subs="$37.50/unit|$50.00/unit|$70.00/unit" data-start="1"><div class="g-label" style="justify-content:center">Tier</div></div>
+      <div class="sel" data-sel="rd" data-opts="None|Lv 2|Lv 3|Lv 4" data-costs="0,50000,100000,150000" data-start="0"><div class="g-label" style="justify-content:center">R&amp;D</div></div>
+      <div class="sel" data-sel="ad" data-opts="None|2|3|4|5|6|7|8|9|10" data-costs="0,125000,225000,350000,500000,675000,875000,1100000,1350000,1625000" data-start="0"><div class="g-label" style="justify-content:center">Ad Level</div></div>
+      <div class="sel" data-sel="plant" data-opts="No|Build L2" data-costs="0,200000" data-start="0"><div class="g-label" style="justify-content:center">Upgrade Factory</div></div>
+    </div>
+    <div class="total">Spending this round (R&amp;D + ads + factory) <b data-total></b></div>
+  </section>
+</div>
+
+<script>
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+const short = v => v >= 1e6 ? "$" + (v/1e6).toFixed(v % 1e6 ? 2 : 0).replace(/\.?0+$/, "") + "M" : "$" + (v/1000) + "k";
+
+/* A */
+(function () {
+  const root = document.getElementById("A");
+  const upd = () => { let t = 0; root.querySelectorAll("input:checked").forEach(i => t += +i.value || 0); root.querySelector("[data-total]").textContent = money(t); };
+  root.addEventListener("change", upd); upd();
+})();
+
+/* B */
+(function () {
+  const root = document.getElementById("B"), plan = {rd: 0, ad: 0}, costs = {};
+  root.querySelectorAll("[data-ladder]").forEach(l => {
+    const key = l.dataset.ladder, have = +l.dataset.have, reach = +l.dataset.reach;
+    costs[key] = l.dataset.costs.split(",").map(Number);
+    for (let n = 1; n <= 10; n++) {
+      const w = document.createElement("div"); w.className = "win"; w.textContent = n; w.dataset.n = n;
+      if (n <= have) w.classList.add("have"); else if (n <= have + reach) { w.classList.add("can"); w.tabIndex = 0; w.setAttribute("role", "button"); }
+      l.appendChild(w);
+    }
+    l.addEventListener("click", e => { const w = e.target.closest(".can"); if (!w) return; const n = +w.dataset.n; plan[key] = (plan[key] === n ? 0 : n); draw(); });
+  });
+  root.querySelectorAll("[data-clear]").forEach(b => b.onclick = () => { plan[b.dataset.clear] = 0; draw(); });
+  root.querySelector(".toggle input").addEventListener("change", draw);
+  function draw() {
+    let total = 0;
+    root.querySelectorAll("[data-ladder]").forEach(l => {
+      const key = l.dataset.ladder, have = +l.dataset.have, to = plan[key];
+      l.querySelectorAll(".win").forEach(w => w.classList.toggle("plan", to && +w.dataset.n > have && +w.dataset.n <= to));
+      const cost = to ? costs[key][to - have - 1] : 0; total += cost;
+      root.querySelector(`[data-note="${key}"]`).innerHTML = to ? `Reach Level ${to} this round for <b>${money(cost)}</b>` : `At Level ${have}. Tap a dashed window to plan more.`;
+    });
+    const plant = root.querySelector(".toggle input"); if (plant.checked) total += +plant.dataset.cost;
+    root.querySelector("[data-total]").textContent = money(total);
+  }
+  draw();
+})();
+
+/* C */
+(function () {
+  const root = document.getElementById("C"), chosen = {};
+  root.querySelectorAll("[data-sel]").forEach(s => {
+    const opts = s.dataset.opts.split("|"), costs = s.dataset.costs.split(",").map(Number), subs = (s.dataset.subs || "").split("|");
+    const n = opts.length, span = n > 4 ? 270 : 180, start = -span/2, R = 78;
+    const ring = document.createElement("div"); ring.className = "ring";
+    ring.innerHTML = '<div class="knob"><div class="cap"></div></div>';
+    const angOf = i => n === 1 ? 0 : start + span * i / (n - 1);
+    opts.forEach((o, i) => { const a = angOf(i) * Math.PI/180, el = document.createElement("span");
+      el.className = "opt"; el.textContent = o; el.style.left = (95 + (R + 4) * Math.sin(a)) + "px"; el.style.top = (95 - (R + 4) * Math.cos(a)) + "px";
+      el.onclick = () => pick(i); ring.appendChild(el); });
+    const read = document.createElement("div"); read.className = "read";
+    s.appendChild(ring); s.appendChild(read);
+    const cap = ring.querySelector(".cap");
+    function pick(i) { chosen[s.dataset.sel] = costs[i];
+      cap.style.transform = `rotate(${angOf(i)}deg)`;
+      ring.querySelectorAll(".opt").forEach((el, k) => el.classList.toggle("on", k === i));
+      read.innerHTML = opts[i] + `<small>${subs[i] || (costs[i] ? money(costs[i]) : "$0")}</small>`; s.dataset.cur = i; total(); }
+    ring.querySelector(".knob").onclick = () => pick(((+s.dataset.cur || 0) + 1) % n);
+    pick(+s.dataset.start);
+  });
+  function total() { let t = 0; for (const k in chosen) if (k !== "tier") t += chosen[k]; root.querySelector("[data-total]").textContent = money(t); }
+})();
+</script>
+</body>
+</html>

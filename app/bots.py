@@ -157,6 +157,12 @@ def decide(
 
 
 # --------------------------------------------------------------------------- #
+def _whole_dollars(price):
+    """Bots post whole-dollar prices, as a person would (Robert, 2026-12-05):
+    $57.34 on the standings read as machine noise next to the teams' own."""
+    return float(round(price))
+
+
 # Underbidder -- price-only, reactive to its own last round's profit.
 # --------------------------------------------------------------------------- #
 
@@ -186,7 +192,7 @@ def _decide_underbidder(cash, capacity, last_price, last_profit, rng):
     else:
         base_price = last_price * (1 + UNDERBIDDER_PRICE_STEP)
 
-    price = max(UNDERBIDDER_PRICE_FLOOR, round(_noise(rng, base_price), 2))
+    price = max(UNDERBIDDER_PRICE_FLOOR, _whole_dollars(_noise(rng, base_price)))
     production_qty = _affordable_production_qty(cash, UNDERBIDDER_TRACK, capacity)
 
     return dict(
@@ -235,7 +241,7 @@ def _decide_marketing(cash, capacity, cumulative_ad_spend, loan_outstanding, rng
         and (cash - ad_spend) >= MARKETING_CELEBRITY_CASH_THRESHOLD
     )
 
-    price = max(1.0, round(_noise(rng, MARKETING_PRICE_BASE), 2))
+    price = max(1.0, _whole_dollars(_noise(rng, MARKETING_PRICE_BASE)))
 
     remaining_cash = cash - ad_spend - (CELEBRITY_COST_PER_ROUND if celebrity_on else 0)
 
@@ -300,7 +306,7 @@ def _decide_elite(round_number, cash, capacity, rd_spend_by_track, loan_outstand
         and (cash - rd_spend) >= ELITE_CELEBRITY_CASH_THRESHOLD
     )
 
-    price = max(1.0, round(_noise(rng, BOOTSTRAP_DEFAULT_PRICE * ELITE_PRICE_PREMIUM), 2))
+    price = max(1.0, _whole_dollars(_noise(rng, BOOTSTRAP_DEFAULT_PRICE * ELITE_PRICE_PREMIUM)))
 
     remaining_cash = cash - rd_spend - (CELEBRITY_COST_PER_ROUND if celebrity_on else 0)
     production_qty = _affordable_production_qty(remaining_cash, track, capacity)
@@ -323,7 +329,7 @@ RANDOM_SPEND_MAX_FRACTION = 0.15                  # up to ~15% of current cash o
 
 def _decide_random(cash, capacity, rng):
     track = rng.choice(TRACKS)
-    price = round(rng.uniform(RANDOM_PRICE_MIN, RANDOM_PRICE_MAX), 2)
+    price = _whole_dollars(rng.uniform(RANDOM_PRICE_MIN, RANDOM_PRICE_MAX))
     rd_spend = round(rng.uniform(0, max(0.0, cash) * RANDOM_SPEND_MAX_FRACTION), 2)
     ad_spend = round(rng.uniform(0, max(0.0, cash) * RANDOM_SPEND_MAX_FRACTION), 2)
     celebrity_on = rng.random() < 0.5

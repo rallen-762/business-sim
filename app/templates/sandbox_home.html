@@ -17,13 +17,12 @@
   <div class="sandbox-panels">
 <div class="card">
   <h2>{{ 'New Market Shifts Game' if market_shifts else 'New Single-Player Game' }}</h2>
-  <p class="help-text">Sandbox games run on the same market model, formulas and bot logic as a classroom
-    game &mdash; nothing about the math changes. They never appear on the Teacher Dashboard.</p>
-  {% if market_shifts %}<p class="help-text">Same market, same bots &mdash; but the world moves under you.
-  Four news events strike during the game. Some change what it costs you to build; others change what
-  customers are willing to pay. Read the news, watch your own numbers, and adjust.</p>{% endif %}
-  <p class="help-text">You run one company against the bots. No teacher, no waiting &mdash; you submit
-    your decision and process the round yourself. {{ default_rounds }} rounds.</p>
+  {# Kept to a line or two so the art can be a real band above and the
+     name and pickers still start on the first screen of a Chromebook. #}
+  <p class="help-text">One company against the bots, {{ default_rounds }} rounds, at your own pace &mdash; the same
+    market and math as a classroom game, and it never shows on the Teacher Dashboard.</p>
+  {% if market_shifts %}<p class="help-text">Four news events strike during the game: some change what it costs
+    you to build, others what customers will pay. Read the news and adjust.</p>{% endif %}
   <form method="post" action="{{ url_for('sandbox.market_shifts_new_game') if market_shifts else url_for('sandbox.new_game') }}">
     {# No password field here on purpose. Creating the game signs you
        straight in, so a per-game password was never used for anything --
@@ -31,8 +30,8 @@
        to a fresh URL on a shared *.onrender.com domain is a phishing
        signature, and Safe Browsing flagged this page as deceptive because
        of it. There is no sandbox password at the door any more either. #}
-    <label for="team_name">Your company name</label>
-    <input type="text" id="team_name" name="team_name" value="My Company" maxlength="60">
+    <label for="team_name">Your product name</label>
+    <input type="text" id="team_name" name="team_name" value="My Product" maxlength="{{ team_name_max }}">
 
     {% include "_icon_picker.html" %}
 

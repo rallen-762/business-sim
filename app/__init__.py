@@ -85,6 +85,23 @@ def create_app(config_overrides=None):
         # Imports from teacher.py, so it must register after it.
         app.register_blueprint(sandbox.bp)
 
+    from app.avatars import badge_colour
+    from app.market_data import MALL_TIMING, mall_per_row
+    app.jinja_env.globals["badge_colour"] = badge_colour
+    # One source for the walk-in's timing, read by present.html's four routes
+    # alike (LESSONS_LEARNED #17), so none of them can run a different clock.
+    app.jinja_env.globals["mall_timing"] = MALL_TIMING
+    app.jinja_env.globals["mall_per_row"] = mall_per_row
+    from app.constants import TEAM_NAME_MAX_CHARS
+    app.jinja_env.globals["team_name_max"] = TEAM_NAME_MAX_CHARS
+
+    def money(value):
+        """Whole dollars with the sign in front of the $: -$13,121, not
+        $-13,121 (which is what "${:,.0f}".format gives a loss)."""
+        whole = round(value)
+        return ("-" if whole < 0 else "") + "${:,.0f}".format(abs(whole))
+    app.jinja_env.filters["money"] = money
+
     @app.after_request
     def _no_store_dynamic_pages(response):
         """Stop browsers caching logged-in pages.

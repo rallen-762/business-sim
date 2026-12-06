@@ -1235,18 +1235,8 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   }
 }
 
-/* --- Mall scene: one bay per firm, with proportional foot traffic ---
-   The strip mall is built at runtime from a SINGLE bay unit
-   (img/mall-bay.png, 379x317) repeated once per firm, so it fits any class
-   size seamlessly -- the bay was chosen for edge continuity precisely so
-   repeats join without a visible seam. Each bay's blank sign carries that
-   firm's badge, positioned by percentage of the bay so it tracks any scale.
-
-   Shoppers walk in after a round resolves. The COUNT is the message: it is
-   scaled against the round's best seller (see market_data.mall_scene), so a
-   busy store is obviously busier at a glance rather than by a few pixels.
-   Everything is CSS keyframes on a sprite strip -- no JS, no library, which
-   matters on the school Chromebooks this runs on. --- */
+/* --- Mall scene: the storefront walk-in. Its layout, signs and winner
+   glow are in the "Storefront walk-in" block near the end of this file. --- */
 /* --- The mall interstitial ---
    The mall is the round's story: the shopping happened, then we score it.
    It plays first, full height, and collapses out; the standings are held
@@ -1257,10 +1247,12 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
   overflow: hidden;
   animation: mall-stage var(--mall-intro, 6s) ease-in forwards;
 }
+/* 90% is MALL_FADE_AT in market_data.py -- the scene's length is derived
+   from it, so change both together. max-height fits the two-row mall. */
 @keyframes mall-stage {
-  0%        { opacity: 0; max-height: 60vh; transform: translateY(8px); }
-  6%        { opacity: 1; transform: translateY(0); }
-  84%       { opacity: 1; max-height: 60vh; }
+  0%        { opacity: 0; max-height: 120vh; transform: translateY(8px); }
+  4%        { opacity: 1; transform: translateY(0); }
+  90%       { opacity: 1; max-height: 120vh; }
   100%      { opacity: 0; max-height: 0; margin: 0; padding: 0; }
 }
 .mall-caption {
@@ -1276,8 +1268,10 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
    delay. An earlier version also drove `visibility` from a step-end
    animation here, which stuck on hidden and left the board permanently
    blank -- the rows were never the thing that needed hiding. */
+/* The rows start rising as the mall folds (at MALL_FADE_AT of it), so
+   there is no blank board between the two. */
 .present-rows-after-mall > .present-row {
-  animation-delay: calc(var(--mall-intro, 6s) + var(--row-delay, 0ms)) !important;
+  animation-delay: calc(var(--mall-intro, 6s) * 0.9 + var(--row-delay, 0ms)) !important;
 }
 
 /* Reduced motion: no interstitial at all. A six-second hold that cannot
@@ -1285,156 +1279,6 @@ input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, se
 @media (prefers-reduced-motion: reduce) {
   .present-stage { animation: none; }
   .present-rows-after-mall > .present-row { animation-delay: var(--row-delay, 0ms) !important; }
-}
-
-.mall {
-  display: flex;
-  justify-content: center;
-  overflow-x: auto;
-  margin: 2vh 0 0;
-  padding-bottom: 6px;
-}
-.mall-strip { display: flex; flex-wrap: nowrap; }
-
-.mall-bay {
-  position: relative;
-  flex: 0 0 auto;
-  width: var(--bay-w, 379px);
-  aspect-ratio: 379 / 317;
-  background-image: url("/static/img/mall-bay.png");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-/* Measured off mall-bay.png: the blank sign panel. */
-.mall-sign {
-  position: absolute;
-  left: 23.48%;
-  top: 26.50%;
-  width: 52.51%;
-  height: 23.66%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.mall-sign img {
-  max-width: 78%;
-  max-height: 74%;
-  object-fit: contain;
-}
-.mall-name {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: 2%;
-  text-align: center;
-  font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(0.4rem, 0.72vw, 0.72rem);
-  color: var(--text-primary);
-  text-shadow: 0 0 6px #000, 0 0 3px #000;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* --- Shoppers -----------------------------------------------------------
-   Straight-rear art: the figure walks directly away from the camera, into
-   the shopfront. Each bay is a wide glass frontage rather than one narrow
-   door, so a shopper anywhere along it walks straight in -- no turn, and no
-   converging on a centre point. That is why the straight-rear set is used
-   rather than the angled ones.
-
-   SPRITE MATHS, which is what made the first version flicker. A percentage
-   background-position resolves against (container - image), not against the
-   image: with background-size 700%, `P%` moves the strip by P x (W - 7W) =
-   -6WP. So frame k sits at P = k/6, i.e. 0%, 16.67% ... 100% -- and the
-   original `-700%` resolved to +42W, shoving the strip entirely off-screen.
-   The cycle ran from "frame 1" to "nothing", which is the flicker.
-
-   `jump-none` matters for the same reason. Plain steps(7) emits 0, 1/7,
-   2/7 ... 6/7 -- none of which line up with k/6 after the first, so every
-   frame showed slivers of two. steps(7, jump-none) emits exactly 0, 1/6,
-   2/6 ... 6/6: the frame positions. ------------------------------------- */
-.mall-shoppers {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  /* The doorway occupies the bottom 43% of the bay, with its head 43% up,
-     so this is the zone a shopper can actually be in. It used to be 56%
-     starting 2% up, which let figures climb past the door head and into
-     the signage -- they read as floating up the building rather than
-     walking into it. */
-  height: 46%;
-  overflow: hidden;
-}
-.shopper {
-  position: absolute;
-  bottom: 0;
-  left: var(--start-x, 50%);
-  /* 92% of a 46% box is ~42% of the bay -- just under the 43% door head, so
-     a shopper reads as a person who could walk through that door. At 92% of
-     the old 56% box they were 51% of the bay: half again taller than the
-     doorway, which is what made them look like ghosts over the building. */
-  height: 92%;
-  aspect-ratio: var(--cell-w) / var(--cell-h);
-  transform-origin: bottom center;
-  background-image: var(--strip);
-  background-repeat: no-repeat;
-  /* 7 frames: one source frame per group is a merged pair and is dropped
-     rather than cut through a body -- see the slicing note in
-     docs/LESSONS_LEARNED.md #16. */
-  background-size: 700% 100%;
-  animation:
-    shopper-walk 0.66s steps(7, jump-none) infinite,
-    shopper-approach var(--walk-secs, 3.6s) ease-in var(--delay, 0s) 1 both;
-  opacity: 0;
-}
-@keyframes shopper-walk {
-  from { background-position: 0% 0; }
-  to   { background-position: 100% 0; }
-}
-/* A funnel. Shoppers start spread right across the kerb nearest the camera
-   and converge on the doorway as they walk in, shrinking with distance --
-   so a busy store reads broad at the front and narrow at the shop, which is
-   what makes the crowd size legible at a glance.
-
-   The door end keeps a little spread rather than collapsing to one point,
-   or the whole queue stacks into a single silhouette on arrival. */
-@keyframes shopper-approach {
-  /* Mostly SIDEWAYS, into the doorway. The art is a near-frontal elevation
-     with almost no ground plane, and the door sits at the same level the
-     shoppers start on, so there is very little depth to walk into: a large
-     vertical rise reads as floating, not as distance. The travel is a
-     convergence on the door with a small lift and a modest shrink. */
-  0%   { bottom: 0;   left: var(--start-x, 50%); transform: translateX(-50%) scale(1);    opacity: 0; }
-  14%  { opacity: 1; }
-  76%  { opacity: 1; }
-  100% { bottom: 15%; left: var(--end-x, 50%);   transform: translateX(-50%) scale(0.72); opacity: 0; }
-}
-.shopper-01 { --strip: url("/static/img/shoppers/shopper-01.png"); --cell-w: 69; --cell-h: 160; }
-.shopper-02 { --strip: url("/static/img/shoppers/shopper-02.png"); --cell-w: 74; --cell-h: 171; }
-.shopper-03 { --strip: url("/static/img/shoppers/shopper-03.png"); --cell-w: 68; --cell-h: 166; }
-.shopper-04 { --strip: url("/static/img/shoppers/shopper-04.png"); --cell-w: 81; --cell-h: 167; }
-
-.mall-empty {
-  position: absolute;
-  left: 0; right: 0; bottom: 16%;
-  text-align: center;
-  font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(0.35rem, 0.6vw, 0.6rem);
-  color: var(--accent-danger);
-  text-shadow: 0 0 6px #000;
-}
-
-/* Respect a reduced-motion preference: the crowd still shows, it just
-   stands still rather than marching. The COUNT is the information here, so
-   nothing is lost by holding it still. */
-@media (prefers-reduced-motion: reduce) {
-  .shopper {
-    animation: none;
-    opacity: 1;
-    left: var(--rest, 20%);
-  }
 }
 
 /* --- End-of-game finale ---
@@ -1843,6 +1687,11 @@ tr.bankrupt { opacity: 0.55; }
   box-shadow: var(--shadow-hard);
 }
 .slot-item .slot-name { font-weight: 700; }
+/* Skyline: lit glass like every other panel, icon level with the name. */
+.slot-item { background: var(--panel); border: 1px solid var(--glass-line); text-decoration: none; color: inherit; }
+a.slot-item:hover { border-color: var(--accent-primary); }
+.slot-item.is-bot { opacity: 0.75; }
+.slot-item .slot-name { display: flex; align-items: center; gap: 12px; }
 .slot-item .slot-empty { color: var(--text-secondary); font-style: italic; }
 
 /* --- Market Shifts event banner + chip ------------------------------------
@@ -1938,3 +1787,692 @@ tr.bankrupt { opacity: 0.55; }
 /* Two stacked actions in one card: a gap between them, and the pair shares
    the single alignment spacer the block already provides. */
 .login-panel-action-pair { gap: 10px; }
+
+/* =====================================================================
+   SKYLINE (Robert, 2026-12-04; mockup docs/mockups/firm-skyline.html)
+   The banner's world carried through the whole game: night city behind
+   every page, panels as lit glass over it, hero numbers glowing like
+   signage, and each customer group's colour lit up in its card. Square
+   corners stay; the hard offset shadow stays on BUTTONS (the press), while
+   panels float on a soft night shadow, which is what glass over a city
+   needs. One block, last in the file, so it overrides cleanly and can be
+   reviewed or reverted as a unit.
+   ===================================================================== */
+:root {
+  --bg-base: #0B1B21;                 /* the banner's night */
+  --panel: rgba(12, 32, 40, 0.82);    /* lit glass */
+  --panel-alt: #24464E;
+  --panel-alt-dark: #10262C;
+  --text-secondary: #93AFAB;
+  --glass-line: rgba(138, 197, 191, 0.35);
+  --glow: #BFF3EA;
+  --mint: #8AC5BF;
+  --shadow-hard: inset 0 1px 0 rgba(191, 243, 234, 0.12), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* The city behind every page. Scaled to the window and shifted up so the
+   artwork's own title sits behind the top bar (which already names the
+   game) and the skyline sits behind the first panels, fading to night. */
+body {
+  background-color: var(--bg-base);
+  background-image:
+    linear-gradient(to bottom, rgba(11, 27, 33, 0.35) 0, rgba(11, 27, 33, 0.9) 22vw, var(--bg-base) 34vw),
+    url("/static/img/headphone-market-banner.png");
+  background-size: 100% auto, 100% auto;
+  background-position: top center, center -12.5vw;
+  background-repeat: no-repeat;
+}
+
+.topbar {
+  background: rgba(6, 18, 22, 0.85);
+  border-bottom: 1px solid var(--glass-line);
+  backdrop-filter: blur(6px);
+}
+.topbar .brand { color: var(--mint); }
+
+/* Glass panels. Login cards keep their coloured frames. */
+.card:not(.login-panel), .stat {
+  background: var(--panel);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-hard);
+  backdrop-filter: blur(6px);
+}
+.login-panel { background: var(--panel); backdrop-filter: blur(6px); }
+
+/* Labels read as signage captions; hero numbers glow. */
+.stat .label { letter-spacing: 0.12em; }
+.stat .value { color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.55); }
+
+input[type=text], input[type=password], input[type=number], select, textarea {
+  background: rgba(0, 0, 0, 0.45);
+  border-color: var(--glass-line);
+}
+
+/* Customer groups: each card lit in its own colour (SEGMENT_ACCENTS, set
+   inline as --segment-accent), lifted toward white so rust and rose read on
+   dark glass. Top edge, a wash at the top, the name, the lit-window meters
+   and the size bar all take it. */
+.segment-card {
+  --seg-lit: color-mix(in srgb, var(--segment-accent, var(--mint)) 78%, white);
+  border-left: 1px solid var(--glass-line);
+  border-top: 4px solid var(--seg-lit);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--segment-accent, var(--mint)) 24%, transparent), transparent 55%),
+    var(--panel);
+}
+.segment-name { color: var(--seg-lit); }
+.segment-trait-dots { gap: 4px; }
+.segment-trait-dots .dot {
+  width: 12px; height: 14px; border-radius: 0;
+  background: #183A42; border: 1px solid #24515A; opacity: 1;
+}
+.segment-trait-dots .dot.filled {
+  background: var(--seg-lit); border-color: var(--seg-lit);
+  box-shadow: 0 0 8px var(--seg-lit);
+}
+.segment-bar { background: rgba(0, 0, 0, 0.45); border-color: transparent; }
+.segment-bar-fill { background: var(--seg-lit); box-shadow: 0 0 8px var(--seg-lit); }
+
+/* The company name glows in its own badge's colour (BADGE_COLOURS in
+   app/avatars.py, set inline as --team), tinted toward white so it stays
+   readable; a firm with no badge keeps the mint glow. */
+.firm-hero-name {
+  color: color-mix(in srgb, var(--team, var(--mint)) 30%, white);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--team, var(--mint)) 80%, transparent);
+}
+
+/* Section markers ("Round 1 Results", "Round 4 Submitted", "Game Complete"):
+   a lit sign label, not a filled ribbon -- the old slab with a hard shadow
+   read as a button. Bankrupt keeps the danger colour through --banner. */
+.banner {
+  --banner: var(--mint);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--banner) 24%, transparent), transparent 85%);
+  color: color-mix(in srgb, var(--banner) 35%, white);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--banner) 70%, transparent);
+  border-left: 4px solid var(--banner);
+  box-shadow: none;
+  padding: 8px 40px 8px 14px;
+}
+.banner-danger { --banner: var(--accent-danger); }
+
+/* A results block inside a panel: lit from the top edge, not a grey slab. */
+.card.recap {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mint) 14%, transparent), transparent 45%), var(--panel);
+  border: 1px solid var(--glass-line);
+  border-top: 3px solid var(--mint);
+  margin-bottom: 16px;
+}
+
+/* The teacher-still-signed-in warning is a SECURITY notice on a shared
+   device: it must stay amber and impossible to miss, not blend into the
+   glass. */
+.card.teacher-also-signed-in {
+  --warn: #FFB020;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--warn) 18%, transparent), transparent 70%), var(--panel);
+  border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent);
+  border-left: 6px solid var(--warn);
+}
+.card.teacher-also-signed-in strong { color: #FFD27A; }
+.card.teacher-also-signed-in .btn { background: var(--warn); color: #1A1200; --press-shadow: #7A4E00; }
+
+/* Link-buttons never underline (Sign Out of Teacher, View Report). */
+.btn, a.btn:hover { text-decoration: none; }
+
+/* --- Skyline: the decision half of the Firm Dashboard ------------------- */
+.section-title {
+  border-bottom: 1px solid var(--glass-line);
+  box-shadow: inset 0 -3px 0 -1px transparent;
+  background: linear-gradient(90deg, var(--mint) 0 72px, transparent 72px) bottom left / 100% 3px no-repeat;
+  padding-bottom: 12px;
+  font-size: 1.35rem;
+}
+
+/* Price: the biggest lever reads like a lit price sign. */
+.price-inputs input[type=number] {
+  width: 9.5rem;
+  font-size: 1.6rem; font-weight: 800; text-align: right;
+  color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.55);
+  padding: 6px 12px;
+}
+.price-inputs input[type=range] { accent-color: var(--mint); }
+.reach-bar { background: rgba(0, 0, 0, 0.45); border-color: transparent; }
+
+/* Production: glass lit from the top edge, numbers glowing. */
+.production-panel {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mint) 14%, transparent), transparent 45%), var(--panel);
+  border: 1px solid var(--glass-line);
+  border-top: 3px solid var(--mint);
+  box-shadow: var(--shadow-hard);
+}
+.production-units, #production-revenue { color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.55); }
+.production-units { font-size: 2rem; }
+.production-bar { background: rgba(0, 0, 0, 0.45); border-color: transparent; }
+.production-bar-fill { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+.production-revenue { background: rgba(0, 0, 0, 0.3); border-left-color: var(--mint); }
+.production-panel .production-revenue .label { color: var(--mint); letter-spacing: 0.1em; }
+
+/* The four spending choices sit in one row, like one control strip. */
+.decision-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; margin-top: 8px; }
+@media (max-width: 900px) { .decision-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .decision-fields { grid-template-columns: 1fr; } }
+
+/* Celebrity tiles: glass, and the pick glows instead of turning solid. */
+.celeb-face {
+  background: var(--panel);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--press-lift) var(--press-lift) 0 #061216;
+}
+.celeb-choice:hover .celeb-face { border-color: var(--mint); box-shadow: 2px 2px 0 #061216; }
+.celeb-choice input:checked + .celeb-face {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--glow) 16%, transparent), transparent 70%), var(--panel);
+  border-color: var(--glow);
+  box-shadow: 0 0 0 1px var(--glow), 0 0 22px rgba(191, 243, 234, 0.28);
+}
+.celeb-choice input:checked + .celeb-face .celeb-name,
+.celeb-choice input:checked + .celeb-face .celeb-nomark { color: var(--glow); }
+
+/* Totals: one glass strip split into four readouts, not boxes in a box. */
+.card.ledger { margin-top: 18px; padding: 0; }
+.ledger .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+.ledger .stat { background: none; border: 0; border-right: 1px solid var(--glass-line); box-shadow: none; backdrop-filter: none; padding: 16px 18px; }
+.ledger .stat:last-child { border-right: 0; }
+.ledger .stat .label { letter-spacing: 0.06em; }
+.ledger .stat .value { font-size: 1.45rem; }
+.ledger #overspend-message { padding: 0 18px 14px; }
+@media (max-width: 760px) {
+  .ledger .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ledger .stat:nth-child(2) { border-right: 0; }
+}
+
+/* Small ghost button, not a slab. */
+.tour-replay {
+  background: transparent;
+  border: 1px solid var(--glass-line);
+  box-shadow: none;
+  color: var(--text-secondary);
+}
+.tour-replay:hover { border-color: var(--mint); color: var(--text); }
+.tour-replay .info-note-icon { background: transparent; color: var(--mint); border: 1px solid var(--mint); }
+
+/* The submit button glows like the mockup, keeping its press. */
+#submit-btn { background: var(--mint); box-shadow: var(--press-lift) var(--press-lift) 0 var(--accent-primary-dark), 0 0 26px rgba(138, 197, 191, 0.35); }
+
+/* Customer cards: text that fits. The cards are ~190px wide on a
+   Chromebook, too narrow for name + meter + level word on one line (the
+   word spilled past the edge and every name wrapped). Where narrow, the
+   lit windows carry the level on their own; the word stays for screen
+   readers (aria-label on the meter) and returns on wider cards. Labels
+   drop the wide signage tracking that made them wrap. */
+.segment-card { container-type: inline-size; }
+.segment-card .label { letter-spacing: 0.05em; }
+.segment-trait-name { white-space: nowrap; }
+@container (max-width: 250px) {
+  .segment-trait { grid-template-columns: 1fr auto; }
+  .segment-trait-level { display: none; }
+}
+.firm-segments { margin-bottom: 40px; }
+
+/* The price box says it is dollars. */
+.price-field { position: relative; display: inline-flex; flex: none; }
+.price-dollar {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 1.6rem; font-weight: 800; color: var(--glow); pointer-events: none;
+  text-shadow: 0 0 12px rgba(138, 197, 191, 0.55);
+}
+.price-field input[type=number] { padding-left: 34px; }
+
+/* --- The price knob (static/js/price-knob.js): a solid soft-touch amp knob
+   on a lit scale. It presses into its base while held, on the buttons'
+   spring, and its cap turns with the price. Red on the scale = below this
+   tier's unit cost. ---------------------------------------------------- */
+.price-knob { display: flex; justify-content: center; margin: 18px 0 6px; }
+.pk-dial { position: relative; width: 300px; height: 300px; margin: 14px 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pk-dial:focus { outline: none; }
+.pk-dial:focus-visible { outline: 3px solid var(--glow); outline-offset: 22px; }
+.pk-scale { position: absolute; inset: 0; overflow: visible; }
+.pk-track { stroke: #183A42; stroke-width: 10; fill: none; }
+.pk-fill { stroke: var(--mint); stroke-width: 10; fill: none; filter: drop-shadow(0 0 6px var(--mint)); }
+.pk-loss { stroke: #C2344B; stroke-width: 10; fill: none; }
+.pk-tick { stroke: rgba(191, 243, 234, 0.35); stroke-width: 2; }
+.pk-tick.major { stroke: var(--glow); stroke-width: 3; }
+.pk-jump { fill: var(--text-secondary); font: 600 15px var(--font-body); text-anchor: middle; dominant-baseline: middle; cursor: pointer; }
+.pk-jump:hover { fill: var(--glow); }
+.pk-knob {
+  position: absolute; left: 50%; top: 50%; width: 156px; height: 156px; margin: -78px 0 0 -78px;
+  border-radius: 50%;   /* a knob is round: the one deliberate circle, like the pie chart */
+  cursor: grab;
+  box-shadow: 0 10px 0 #04090B, 0 14px 24px rgba(0, 0, 0, 0.55);
+  transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease);
+}
+.pk-knob.is-down { cursor: grabbing; transform: translateY(7px); box-shadow: 0 3px 0 #04090B, 0 5px 10px rgba(0, 0, 0, 0.5); }
+.pk-cap { position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #2C3B40, #182327 62%, #0F181B);
+  box-shadow: inset 0 3px 2px rgba(255, 255, 255, 0.12), inset 0 -6px 10px rgba(0, 0, 0, 0.6); }
+.pk-cap::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(0, 0, 0, 0.55) 0deg 4deg, transparent 4deg 15deg);
+  -webkit-mask: radial-gradient(circle, transparent 66%, #000 67%); mask: radial-gradient(circle, transparent 66%, #000 67%); }
+.pk-face { position: absolute; inset: 24px; border-radius: 50%;
+  background: radial-gradient(circle at 45% 35%, #33454B, #1A262A 70%);
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.pk-dot { position: absolute; left: 50%; top: 10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: var(--glow); box-shadow: 0 0 10px var(--glow), 0 0 22px var(--mint); }
+.pk-price { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  font-weight: 800; font-size: 1.75rem; color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.6); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .pk-knob { transition: none; } }
+
+.price-inputs { justify-content: center; }
+.price-type-label { color: var(--text-secondary); font-size: var(--fs-small); }
+.price-steps { display: flex; gap: 8px; margin-top: 12px; }
+.price-steps .btn { flex: 1; padding: 9px 0; }
+/* No browser spinner on the typed price: the knob and step buttons do that. */
+.price-field input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.price-field input[type=number]::-webkit-inner-spin-button,
+.price-field input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.price-panel .reach-readout { margin-top: 16px; }
+
+/* Price section, two balanced columns: knob + who-can-afford on the left;
+   exact entry, steps and what the price produces on the right. Neither
+   column stretches to the other's height. */
+.price-panel { align-items: start; }
+.price-side .price-inputs { justify-content: space-between; margin-top: 30px; }
+.price-side .production-panel { margin-top: 18px; }
+.price-panel > div:first-child > .reach-readout { margin-top: 4px; }
+
+/* Fine-tune strip: dark rubber keys from the same family as the price knob,
+   either side of the typed box; they sink on press like the knob does. */
+.price-tune { margin-top: 30px; }
+.price-tune .price-type-label { display: block; margin-bottom: 8px; }
+.price-tune-row { display: flex; align-items: stretch; gap: 8px; }
+.price-tune-row .price-field { flex: 1; }
+.price-tune-row .price-field input[type=number] { width: 100%; height: 100%; }
+.tune-key {
+  min-width: 58px; min-height: 50px; padding: 0 10px;
+  font: 800 1.1rem var(--font-body); color: var(--glow);
+  background: radial-gradient(circle at 50% 30%, #2C3B40, #182327 70%);
+  border: 1px solid rgba(138, 197, 191, 0.25);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.1), 0 5px 0 #04090B;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease);
+}
+.tune-key:hover { border-color: var(--mint); }
+.tune-key:active { transform: translateY(4px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 1px 0 #04090B; }
+.tune-key:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+.price-side .price-tune ~ .production-panel { margin-top: 22px; }
+.price-tune-row .price-field input[type=number] {
+  font-size: 1.6rem; font-weight: 800; text-align: right; padding: 6px 14px 6px 34px;
+  color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.55);
+}
+
+/* --- Spending row as Level Ladders (static/js/spend-ladders.js) ---------
+   Two by two: Tier | Upgrade Factory, then R&D | Advertising. The original
+   selects stay in the form, visually hidden, as the fields that post. */
+.sr-only, .enhanced-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important;
+  margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; border: 0 !important;
+}
+.decision-fields.is-enhanced { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; }
+.decision-fields.is-enhanced [data-field="tier"] { order: 1; }
+.decision-fields.is-enhanced [data-field="plant"] { order: 2; }
+.decision-fields.is-enhanced [data-field="rd"] { order: 3; }
+.decision-fields.is-enhanced [data-field="ad"] { order: 4; }
+@media (max-width: 760px) { .decision-fields.is-enhanced { grid-template-columns: 1fr; } }
+
+.ladder-note { margin: 8px 0 0; color: var(--text-secondary); font-size: var(--fs-small); min-height: 1.5em; }
+.ladder-note b { color: #F2B54A; }
+
+/* Tier: a three-way switch in the tier colours (TIER_ACCENTS) */
+.tier-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+  background: rgba(0, 0, 0, 0.35); border: 1px solid var(--glass-line); }
+.tier-switch-key { --tc: var(--mint); display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px;
+  background: transparent; border: 0; color: var(--text-secondary); font: 800 1rem var(--font-body); cursor: pointer;
+  touch-action: manipulation; transition: background 120ms linear, color 120ms linear, box-shadow 120ms linear; }
+.tier-switch-key img { width: 28px; height: 28px; opacity: 0.6; }
+.tier-switch-key:hover { color: var(--text); }
+.tier-switch-key:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+.tier-switch-key.t-entry { --tc: #8FA3BA; } .tier-switch-key.t-mid { --tc: #6FA8A0; } .tier-switch-key.t-premium { --tc: #C9A227; }
+.tier-switch-key.is-on { background: var(--tc); color: #061216; box-shadow: 0 0 18px color-mix(in srgb, var(--tc) 55%, transparent); }
+.tier-switch-key.is-on img { opacity: 1; filter: brightness(0.25); }
+
+/* R&D and Ads: ten windows. Lit = have, dashed = can buy, amber = planned */
+.level-ladder { position: relative; }
+.ladder-head { position: absolute; right: 0; top: -34px; }
+.ladder-clear { font: 600 var(--fs-small) var(--font-body); color: var(--text-secondary); background: none;
+  border: 1px solid var(--glass-line); padding: 2px 12px; cursor: pointer; }
+.ladder-clear:hover { color: var(--text); border-color: var(--mint); }
+.ladder-windows { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.win { height: 52px; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 3px;
+  border: 1px solid #24515A; background: #0F2328; color: #4B7A80; font: 700 var(--fs-small) var(--font-body); }
+.win.have { background: var(--mint); border-color: var(--mint); color: #061216; box-shadow: 0 0 10px var(--mint); }
+button.win { cursor: pointer; touch-action: manipulation; }
+.win.can { border: 1px dashed var(--mint); color: var(--mint); background: #0F2328; }
+.win.can:hover { background: rgba(138, 197, 191, 0.15); }
+.win.can:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+.win.plan { background: #F2B54A; border: 1px solid #F2B54A; color: #1A1200; box-shadow: 0 0 12px #F2B54A; }
+
+/* Upgrade Factory: a toggle */
+.factory-toggle { display: flex; align-items: center; gap: 16px; padding: 12px 14px; cursor: pointer; margin: 0;
+  border: 1px solid var(--glass-line); background: rgba(0, 0, 0, 0.3); font-weight: 400; }
+.factory-toggle.is-disabled { opacity: 0.5; cursor: not-allowed; }
+.factory-switch { flex: none; position: relative; width: 66px; height: 34px; background: #183A42; border: 1px solid #24515A; }
+.factory-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; background: var(--text-secondary);
+  transition: transform var(--press-ms) var(--press-ease), background 140ms linear; }
+.factory-toggle input:checked + .factory-switch { background: color-mix(in srgb, #F2B54A 35%, #183A42); }
+.factory-toggle input:checked + .factory-switch::after { transform: translateX(32px); background: #F2B54A; box-shadow: 0 0 10px #F2B54A; }
+.factory-toggle input:focus-visible + .factory-switch { outline: 3px solid var(--glow); outline-offset: 2px; }
+.factory-text b { display: block; }
+.factory-text span { color: var(--text-secondary); font-size: var(--fs-small); }
+@media (prefers-reduced-motion: reduce) { .factory-switch::after { transition: none; } }
+.win.can.plan, .win.can.plan:hover { background: #F2B54A; border: 1px solid #F2B54A; color: #1A1200; box-shadow: 0 0 12px #F2B54A; }
+
+/* Tutorial spotlight vs glass. backdrop-filter makes a panel its own
+   stacking context, which trapped the tour's lifted element UNDER the
+   dimmer (z-index can't escape it) -- so nothing looked highlighted after
+   Skyline. Any glass that contains the spotlit element drops its blur while
+   the tour is on it, and the spotlit block gets a solid face so it reads
+   clearly above the dim. */
+.card:has(.tour-highlight), .stat:has(.tour-highlight), .login-panel:has(.tour-highlight),
+.card.tour-highlight, .stat.tour-highlight { backdrop-filter: none; }
+.tour-highlight { background: #0F252D; }
+
+/* Sandbox setup: the decisions come first. The full 2.13:1 banner was ~640px
+   tall on a 1366x768 Chromebook, so the name and pickers started below the
+   fold. Now a short strip of the skyline (anchored on the buildings, the
+   empty yard cropped away) with the form lifted just onto its lower edge. */
+.sandbox-hero { aspect-ratio: auto; height: clamp(120px, 18vh, 190px); background-position: center 30%; }
+.sandbox-panels { margin-top: -36px; }
+@media (max-width: 620px) {
+  .sandbox-hero { aspect-ratio: auto; height: 110px; }
+  .sandbox-panels { margin-top: -24px; }
+}
+
+/* The knob in the red or in the black. Dark red = below cost per unit;
+   lighter red = below break-even on all of this round's spending. The fill
+   and the price turn red while the price sits in either. */
+.price-knob { flex-direction: column; align-items: center; }
+.pk-under { stroke: #E06A78; stroke-opacity: 0.55; stroke-width: 10; fill: none; }
+.price-knob.is-losing .pk-fill { stroke: #FF5A6E; filter: drop-shadow(0 0 6px #FF3355); }
+.price-knob.is-losing .pk-price { color: #FF8C9A; text-shadow: 0 0 12px rgba(255, 51, 85, 0.6); }
+.pk-legend { margin: 6px 0 0; max-width: 460px; text-align: center; color: var(--text-secondary); font-size: var(--fs-small); line-height: 1.6; }
+.pk-legend b { color: var(--text); }
+.pk-key { display: inline-block; width: 14px; height: 10px; margin: 0 6px 0 10px; vertical-align: 0; }
+.pk-key-cost { background: #C2344B; margin-left: 0; }
+.pk-key-under { background: rgba(224, 106, 120, 0.55); }
+.production-profit { margin: 0 0 8px; padding: 10px 12px; background: rgba(0, 0, 0, 0.3); border-left: 4px solid var(--accent-positive); }
+.production-profit .label { display: block; color: var(--text-secondary); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+#production-profit { font-weight: 800; font-size: 1.3rem; color: var(--accent-positive); }
+.production-profit.is-loss { border-left-color: var(--accent-danger); }
+.production-profit.is-loss #production-profit { color: var(--accent-danger); }
+
+/* --- Restructure (Robert, 2026-12-05): no stat boxes ---------------------
+   Cash in the round header; the emergency loan as one line (a red strip
+   only while repaying); capacity in the production box; tier quality in
+   the tier cards below. */
+.round-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 12px; border-bottom: 1px solid var(--glass-line); margin-bottom: 12px; }
+.round-head h2 { margin: 0; }
+.round-cash { display: flex; align-items: baseline; gap: 12px; }
+.round-cash-label { color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--fs-small); }
+.round-cash-value { font-size: 2rem; font-weight: 800; color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.55); }
+.safety-net { margin: 0 0 22px; color: var(--text-secondary); font-size: var(--fs-small); }
+.safety-net::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--mint); vertical-align: 0; }
+.safety-net.is-used { color: #FFB020; }
+.safety-net.is-used::before { background: #FFB020; }
+.loan-strip { margin: 0 0 22px; padding: 10px 14px; border-left: 5px solid var(--accent-danger);
+  background: linear-gradient(90deg, rgba(255, 51, 85, 0.2), transparent 70%), var(--panel); }
+.loan-strip strong { color: #FF8C9A; margin-right: 6px; }
+.loan-strip span { color: var(--text-secondary); font-size: var(--fs-small); }
+
+/* Tier & Quality: the producing tier is the wide card; its meter is the R&D ladder */
+.decision-fields.is-enhanced [data-field="tier"] { grid-column: 1 / -1; order: 1; }
+.decision-fields.is-enhanced [data-field="ad"] { order: 2; }
+.decision-fields.is-enhanced [data-field="plant"] { order: 3; }
+.decision-fields.is-enhanced [data-field="rd"].is-merged { display: none; }
+.tier-rule { margin: -2px 0 10px; color: var(--text-secondary); font-size: var(--fs-small); }
+.tier-rule b { color: var(--text); }
+.tier-deck { display: grid; gap: 10px; grid-template-columns: var(--tier-cols, 2.3fr 1fr 1fr);
+  transition: grid-template-columns 260ms var(--press-ease); }
+.tier-card { --tc: var(--mint); display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--glass-line); background: rgba(0, 0, 0, 0.3); }
+.tier-card.t-entry { --tc: #8FA3BA; } .tier-card.t-mid { --tc: #6FA8A0; } .tier-card.t-premium { --tc: #C9A227; }
+.tier-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; padding: 12px 14px;
+  background: none; border: 0; text-align: left; color: var(--text); font: 16px var(--font-body); cursor: pointer;
+  text-transform: none; letter-spacing: 0; touch-action: manipulation; }
+.tier-card-head img { width: 30px; height: 30px; flex: none; }
+.tier-card-name b { display: block; font-size: 1.1rem; }
+.tier-card-cost { color: var(--text-secondary); font-size: var(--fs-small); }
+.tier-card-tag { font-size: var(--fs-small); font-weight: 700; color: var(--text-secondary); border: 1px solid var(--glass-line); padding: 2px 10px; white-space: nowrap; }
+.tier-card-head:hover .tier-card-tag { color: var(--text); border-color: var(--tc); }
+.tier-card-head:focus-visible { outline: 3px solid var(--glow); outline-offset: -3px; }
+.tier-card:not(.is-on) .tier-card-cost { display: none; }
+.tier-card-body { padding: 0 14px 14px; margin-top: auto; }
+.tier-card-ql { color: var(--text-secondary); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.tier-card-mini { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.tier-card-mini i { height: 14px; background: #183A42; }
+.tier-card-mini i.on { background: var(--tc); box-shadow: 0 0 6px var(--tc); }
+.tier-card-keeps { margin: 8px 0 0; color: var(--text-secondary); font-size: var(--fs-small); }
+.tier-card.is-on { border: 2px solid var(--tc);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 20%, transparent), transparent 55%), rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--tc) 30%, transparent); }
+.tier-card.is-on .tier-card-head { cursor: default; }
+.tier-card.is-on .tier-card-name b { color: var(--tc); }
+.tier-card.is-on .tier-card-tag { background: var(--tc); color: #061216; border-color: var(--tc); }
+.tier-card.is-on .win.have { background: var(--tc); border-color: var(--tc); box-shadow: 0 0 10px var(--tc); }
+.tier-card.is-on .win.can { border-color: var(--tc); color: var(--tc); }
+.tier-card:not(.is-on) .tier-card-tag { margin-left: 0; }
+.tier-card.is-on .tier-card-tag { margin-left: auto; }
+@media (max-width: 760px) { .tier-deck { grid-template-columns: 1fr !important; } }
+
+/* Planned levels: solid amber (Robert rejected stripes, 2026-12-05), told
+   apart from a level you already have by a thin light border -- Premium's
+   own gold is close to amber. The number stays dark and readable, inside a
+   tier card too (its tier-coloured .win.can text rule outranked this). */
+.win.can.plan, .win.can.plan:hover,
+.tier-card.is-on .win.can.plan, .tier-card.is-on .win.can.plan:hover {
+  background: #F2B54A; border: 2px solid #FFE9BF; color: #1A1200; box-shadow: 0 0 12px #F2B54A; }
+
+/* Every tier card says what goes into it and what it costs, so the step
+   between lanes is side by side. */
+.tier-card:not(.is-on) .tier-card-cost { display: block; }
+.tier-card-parts { display: block; color: var(--text); font-size: var(--fs-small); }
+.tier-card-cost { display: block; }
+
+/* Production panel as a small profit-and-loss: revenue, minus production
+   cost, minus committed spend (with what it's made of), equals profit. */
+.pnl { margin: 0 0 8px; padding: 0; }
+.pnl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 12px;
+  border-left: 4px solid rgba(255, 51, 85, 0.45); background: rgba(0, 0, 0, 0.22); margin-bottom: 4px; }
+.pnl dt { margin: 0; color: var(--text-secondary); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.pnl dt span { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-secondary); }
+.pnl dd { margin: 0; font-weight: 800; font-size: 1.15rem; color: #FF8C9A; white-space: nowrap; }
+.overspend-message { color: var(--accent-danger); font-weight: 700; margin-top: 16px; }
+
+/* Prices Over Time: follow one company. The chosen line comes to the front,
+   thick and glowing; the rest fade back. */
+.price-chart-firms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.price-chart-firms > span { color: var(--text-secondary); font-size: var(--fs-small); margin-right: 4px; }
+.price-chart-firm { font: 600 var(--fs-small) var(--font-body); color: var(--text-secondary); background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--glass-line); padding: 6px 12px; min-height: 40px; cursor: pointer; touch-action: manipulation; }
+.price-chart-firm.is-mine { color: var(--text); font-weight: 800; }
+.price-chart-firm:hover { border-color: var(--mint); color: var(--text); }
+.price-chart-firm[aria-pressed="true"] { color: #061216; background: var(--mint); border-color: var(--mint); box-shadow: 0 0 14px rgba(138, 197, 191, 0.45); }
+.price-chart .price-line { cursor: pointer; transition: opacity 160ms linear; }
+.price-chart.has-focus .price-line { opacity: 0.14; }
+.price-chart.has-focus .price-line.is-focus { opacity: 1; }
+.price-chart .price-line.is-focus line { stroke-width: 6; filter: drop-shadow(0 0 5px rgba(191, 243, 234, 0.6)); }
+.price-chart .price-line.is-focus circle { r: 6; }
+.price-chart .price-line.is-focus .line-label { fill: var(--glow); font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .price-chart .price-line { transition: none; } }
+/* Sandbox setup, rebalanced: the art is a real band again (about a third of
+   the screen, framed on the lit headphone sign and loading bays), the form
+   lifted onto its lower edge, and the intro cut to a line so the pickers
+   still start on the first screen. */
+.sandbox-hero { height: clamp(200px, 34vh, 330px); background-position: center 28%; }
+.sandbox-panels { margin-top: -70px; }
+@media (max-width: 620px) { .sandbox-hero { height: 170px; } .sandbox-panels { margin-top: -30px; } }
+
+/* --- Finale, centred (Robert, 2026-12-05) -------------------------------
+   The whole finale is centred on the screen, with the winner as a big
+   glowing headline over the skyline. It drops in just after the winning
+   board lights (boards light 3rd, 2nd, 1st), the winning board keeps a slow
+   pulse, and 2nd and 3rd follow underneath. Pure CSS keyframes, timed off
+   the server's --finale-at like the rest of the sequence. */
+.finale { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 84vh; }
+.finale-headline { text-align: center; margin: 0 auto 1.6vh; max-width: 92vw;
+  opacity: 0; animation: finale-headline 0.9s cubic-bezier(.2, 1.5, .3, 1) calc(var(--finale-at, 14s) + 3.1s) forwards; }
+.finale-headline .finale-winner { display: block; font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.6rem, 4.6vw, 5rem); line-height: 1.1; color: var(--glow); overflow-wrap: anywhere;
+  text-shadow: 0 0 18px rgba(138, 197, 191, 0.75), 0 0 46px rgba(138, 197, 191, 0.45); }
+.finale-wins { display: block; margin-top: 0.4vh; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4em;
+  font-size: clamp(0.9rem, 1.7vw, 1.8rem); color: #F2B54A; text-shadow: 0 0 14px rgba(242, 181, 74, 0.6); }
+@keyframes finale-headline {
+  from { opacity: 0; transform: translateY(-2.5vh) scale(0.85); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.finale-caption { opacity: 0; animation: finale-headline 0.7s ease-out calc(var(--finale-at, 14s) + 3.6s) forwards; }
+.finale-podium { display: flex; justify-content: center; gap: 3vw; flex-wrap: wrap;
+  font-size: clamp(0.95rem, 1.5vw, 1.6rem); color: var(--text); }
+.finale-podium b { color: var(--text-secondary); margin-right: 0.5em; font-weight: 700; }
+.finale-caption .finale-world { margin-top: 1vh; font-family: var(--font-body); font-weight: 600; }
+.skyline-board-1 { animation: board-light 0.7s ease-out var(--light-at, 0s) forwards,
+                              board-pulse 2.4s ease-in-out calc(var(--light-at, 0s) + 0.8s) infinite; }
+@keyframes board-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(191, 243, 234, 0)); }
+  50%      { filter: brightness(1.15) drop-shadow(0 0 14px rgba(191, 243, 234, 0.8)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finale-headline, .finale-caption { animation: none; opacity: 1; }
+  .skyline-board-1 { animation: none; opacity: 1; }
+}
+.preview-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.preview-form label { margin: 0 0 6px; width: 100%; }
+.preview-form select { width: auto; min-width: 90px; }
+
+/* --- Teacher pages (2026-12-05) -----------------------------------------
+   Destructive actions are quiet and red, never the loudest button: a bright
+   "Delete This World" sat beside Projector View mid-class. */
+.btn.danger { background: transparent; color: #FF8C9A; border: 1px solid rgba(255, 51, 85, 0.6); --press-shadow: #3A0D15; }
+.btn.danger:hover:not(:disabled) { background: rgba(255, 51, 85, 0.12); color: #FFB3BD; }
+.danger-zone { border-color: rgba(255, 51, 85, 0.35) !important; }
+.danger-zone h3 { color: #FF8C9A; }
+.danger-zone form { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+.world-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.world-head h2 { margin: 0; }
+.world-meta { margin: 6px 0 0; color: var(--text-secondary); }
+.game-code { font-size: 1.15rem; font-weight: 800; color: var(--glow); letter-spacing: 0.08em; }
+.world-tools { display: flex; gap: 10px; flex-wrap: wrap; }
+.round-action { min-width: 240px; padding: 14px 26px; font-size: 1.05rem; }
+
+/* Who's in this round, team by team */
+.who-in { margin: 6px 0 16px; padding: 12px 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--glass-line); }
+.who-in-count { margin: 0 0 10px; }
+.who-in-count b { color: var(--glow); }
+.who-in-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.who-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--glass-line); background: rgba(0, 0, 0, 0.3); font-size: var(--fs-small); }
+.who-dot { width: 10px; height: 10px; background: var(--text-secondary); flex: none; }
+.who-state { color: var(--text-secondary); }
+.who-chip.is-in { border-color: rgba(57, 255, 20, 0.45); }
+.who-chip.is-in .who-dot { background: var(--accent-positive); box-shadow: 0 0 6px var(--accent-positive); }
+.who-chip.is-waiting { border-color: rgba(255, 176, 32, 0.6); }
+.who-chip.is-waiting .who-dot { background: #FFB020; box-shadow: 0 0 6px #FFB020; }
+.who-chip.is-waiting .who-state { color: #FFD27A; font-weight: 700; }
+.who-chip.is-bot { opacity: 0.7; }
+
+/* Decisions table fits a Chromebook: headings may wrap, team names too */
+.decisions-table th { white-space: normal; vertical-align: bottom; }
+.decisions-table td:first-child { white-space: normal; min-width: 150px; }
+.tools-title { margin: 34px 0 12px; font-size: 1.3rem; color: var(--text-secondary); }
+.tool-card summary { cursor: pointer; list-style: none; }
+.tool-card summary::-webkit-details-marker { display: none; }
+.tool-card summary h3 { display: inline; margin: 0; }
+.tool-card summary h3::after { content: "  +"; color: var(--mint); }
+.tool-card[open] summary h3::after { content: "  −"; }
+.tool-card summary .help-text { display: block; margin-top: 6px; }
+.tool-card[open] summary { margin-bottom: 14px; }
+.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.tool-grid > .card { margin-bottom: 0; }
+@media (max-width: 860px) { .tool-grid { grid-template-columns: 1fr; } }
+.crumb { margin: 0 0 4px; font-size: var(--fs-small); color: var(--text-secondary); }
+.crumb a { color: var(--mint); text-decoration: none; }
+table.compact.decisions-table th { white-space: normal; vertical-align: bottom; line-height: 1.2; }
+table.compact.decisions-table td:first-child { white-space: normal; min-width: 140px; }
+table.compact.decisions-table th, table.compact.decisions-table td { padding: 6px 6px; }
+
+/* --- Storefront walk-in (2026-12-05) --------------------------------------
+   One tiled storefront per company (img/storefront/bay.jpg, 941 x 1382,
+   from tools/prepare_storefront.py), its logo and name on its own sign, and
+   a transparent canvas over each row where static/js/storefront.js draws
+   the people and the doors. Up to five shops a row, six or more in two
+   (bay width from market_data.mall_bay_width_css). With scripts or motion
+   off, the street and the signs still show; there are just no people. */
+.mall { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; margin: 1.5vh 0 0; }
+.mall-strip { position: relative; display: flex; flex-wrap: nowrap; justify-content: center; }
+.mall-bay { position: relative; flex: 0 0 auto; width: var(--bay-w, 300px); aspect-ratio: 941 / 1382;
+  background: url("/static/img/storefront/bay.jpg") center / 100% 100% no-repeat;
+  container-type: inline-size; }
+.mall-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* The sign panel, measured off bay.jpg: (149,173)-(792,430). Logo above,
+   name under it in the badges' dark ink, sized to its shop (cqw) and
+   allowed two lines -- product names are at most 24 characters. */
+.mall-sign { position: absolute; left: 15.83%; top: 12.52%; width: 68.33%; height: 18.6%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3%; padding: 4% 5%; }
+.mall-sign img { max-height: 44%; max-width: 72%; min-height: 0; flex: 0 1 auto; object-fit: contain; }
+.mall-sign-name { max-width: 100%; text-align: center; font-weight: 800; color: #0B1B21;
+  font-size: clamp(0.6rem, 5cqw, 1.2rem); line-height: 1.2; white-space: normal; flex: 0 0 auto;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mall-empty { position: absolute; left: 50%; top: 60%; transform: translateX(-50%); white-space: nowrap;
+  padding: 0.15em 0.6em; background: rgba(3, 10, 16, 0.82); border: 1px solid var(--accent-danger);
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(0.85rem, 1.1vw, 1.3rem);
+  color: var(--accent-danger); text-shadow: 0 0 6px #000, 0 0 3px #000; }
+
+/* The round's top seller(s): the sign lights amber once the traffic is in,
+   and the rest dim. Timed off --winner-at (MALL_TIMING) like the people.
+   Ties light every joint winner; a round with no sales lights none. */
+.mall-sign.is-winner { animation: sign-win 1s ease-out var(--winner-at, 6s) forwards; }
+@keyframes sign-win {
+  to { background: rgba(255, 196, 90, 0.92); box-shadow: 0 0 0 4px #FFD17A, 0 0 34px 8px rgba(255, 176, 68, 0.75); }
+}
+.mall:has(.mall-sign.is-winner) .mall-sign:not(.is-winner) { animation: sign-dim 1s ease-out var(--winner-at, 6s) forwards; }
+@keyframes sign-dim { to { background: rgba(3, 14, 24, 0.42); } }
+@media (prefers-reduced-motion: reduce) {
+  .mall-sign.is-winner { animation: none; background: rgba(255, 196, 90, 0.92); box-shadow: 0 0 0 4px #FFD17A; }
+  .mall:has(.mall-sign.is-winner) .mall-sign:not(.is-winner) { animation: none; background: rgba(3, 14, 24, 0.42); }
+}
+
+/* Round results recap (audit, 2026-12-05): six stats read as two even rows
+   of three, not five and an orphan; the sold-out callout is lit glass with
+   its red edge, like the loan strip, not an opaque grey box. */
+.grid.recap-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px) { .grid.recap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.soldout { background: var(--panel); border: 1px solid var(--accent-danger); border-left-width: 4px;
+  box-shadow: var(--shadow-hard); }
+.section-title + .decision-hint { margin: -6px 0 14px; }
+
+/* Finale fit (2026-12-05). The skyline was sized by width alone, so on a
+   wide, short screen the headline + billboards + podium were taller than the
+   window, and scrolling the finale to its CENTRE pushed the winner's name off
+   the top. Now the billboards are capped by height so the whole finale fits
+   one screen, and present.html scrolls it to its top (scroll-margin keeps a
+   little air above the headline). */
+.finale { scroll-margin-top: 2vh; min-height: 0; }
+.finale .skyline { width: min(100%, 175vh); margin-left: auto; margin-right: auto; }
+.finale-headline .finale-winner { font-size: clamp(1.6rem, min(4.6vw, 8.5vh), 5rem); }
+
+/* Billboard contents are sized from the board itself (cqw = the board's
+   width), so all three read the same: logo and name in proportion, the name
+   big enough to read, a clear gap between them. The side boards' names used
+   to be a fixed 0.82vw under an oversized logo, and crowded into it. */
+.skyline-board { container-type: inline-size; gap: 4px; padding: 6px 8px; }
+.skyline-board img, .skyline-board-1 img { max-height: 46%; max-width: 60%; }
+.skyline-board-name, .skyline-board-1 .skyline-board-name { font-size: clamp(0.7rem, 7.5cqw, 2.2rem);
+  line-height: 1.15; max-width: 94%; -webkit-line-clamp: 2; }
+
+/* Shop-sign names stay readable when the standings board is on a student's
+   screen (sandbox, or the teacher's show-standings setting): never below
+   0.8rem; the logo gives way first (see .mall-sign img). */
+.mall-sign-name { font-size: clamp(0.8rem, 5.6cqw, 1.25rem); }
+/* ...but never down to a dot: the logo keeps at least 16px, and the sign's
+   padding (a % of the shop's width) is trimmed to make the room. */
+.mall-sign { padding: 2% 4%; gap: 2%; }
+.mall-sign img { min-height: 16px; }

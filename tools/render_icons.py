@@ -23,16 +23,14 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from app.avatars import BADGE_COLOURS as _BY_FILE  # noqa: E402  -- the one source
 TOOLS = ROOT / "tools"
 OUT = ROOT / "app" / "static" / "img"
 
-# One colour per badge, from the game's palette (PIE_COLORS / SEGMENT_ACCENTS
-# / the Market Shifts violet). Rust and rose are lifted tints of their hue and
-# 1 is a light silver, so all ten clear 3:1 contrast on --panel at 20px.
-BADGE_COLOURS = {
-    1: "#D8E0DF", 2: "#8FBF8F", 3: "#D07A3A", 4: "#6FA8A0", 5: "#C9A227",
-    6: "#9B8AC4", 7: "#8AC5BF", 8: "#C77D99", 9: "#7A8FA6", 10: "#D9A05B",
-}
+# One colour per badge, defined in app/avatars.py so the team's name on the
+# Firm Dashboard glows in the same colour its badge is drawn in.
+BADGE_COLOURS = {int(name[5:7]): colour for name, colour in _BY_FILE.items()}
 INK = "#0B1B21"   # the banner's near-black
 MINT = "#8AC5BF"  # the banner's pale mint
 # Must match TIER_ACCENTS in app/market_data.py.

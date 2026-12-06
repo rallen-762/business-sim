@@ -377,8 +377,8 @@ def test_dashboard_shows_committed_spend_and_cash_as_separate_stats(client):
     register_firm(client, world_id, 1, "Nike")
     resp = client.get("/firm")
     body = resp.data.decode()
-    assert "Committed Spend" in body
-    assert "Cash on Hand" in body
+    assert 'id="committed-spend-display"' in body   # in the production panel now
+    assert 'id="stat-cash"' in body                  # cash sits in the round header
     assert "$1,000,000" in body  # starting cash, rendered server-side now
 
 
@@ -406,7 +406,7 @@ def test_dashboard_disables_plant_and_celebrity_when_indebted(app, client):
     body = resp.data.decode()
     assert 'id="plant_investment" name="plant_investment" onchange="recalc()" disabled' in body
     # Celebrity is four radio buttons now; every one of them must be disabled.
-    celeb_block = body[body.index('class="celeb-grid"'):body.index('Committed Spend')]
+    celeb_block = body[body.index('class="celeb-grid"'):body.index('id="submit-btn"')]
     assert celeb_block.count('type="radio" name="celebrity"') == 5, "four endorsers plus a None option"
     assert celeb_block.count("disabled") == 5, "every endorsement choice must be disabled under debt"
 
@@ -441,7 +441,7 @@ def test_non_submission_shows_in_universe_status_card(client):
     client.post(f"/login/{world_id}/1", data={"password": "secret123"})
     client.get("/firm/standings")  # standings board comes first after processing
     resp = client.get("/firm")
-    assert b"Emergency Production Directive Issued" in resp.data
+    assert b"You didn&#39;t submit this round" in resp.data or b"You didn't submit this round" in resp.data
 
 
 # --------------------------------------------------------------------------- #
@@ -1057,7 +1057,7 @@ def test_scouting_report_shows_top_firm_after_a_round(client):
     resp = client.get(f"/teacher/worlds/{world_id}")
     body = resp.data.decode()
     assert "Scouting Report" in body
-    assert "#1 -- Nike" in body
+    assert "#1 &mdash; Nike" in body
     assert "not AI-generated" in body
 
 
@@ -1546,15 +1546,21 @@ def test_intel_report_has_the_price_chart_for_teams_and_teacher(client):
     assert 'class="price-line mine"' not in teacher
 
 
-def test_price_has_a_slider_and_keeps_its_number_box(client):
+def test_price_has_a_knob_and_keeps_its_number_box(client):
     world_id = create_world(client, slots=1)
     register_firm(client, world_id, 1, "Nike")
     body = client.get("/firm").data.decode("utf-8")
-    assert '<input type="range" id="price-slider"' in body
+    # The knob is built by script into a hidden host, so without JavaScript
+    # the typed box is the whole control.
+    assert '<div class="price-knob" id="price-knob" hidden></div>' in body
+    assert "js/price-knob.js" in body
     assert 'id="price" name="price"' in body
-    # The slider has no name: only the box posts, so exact prices survive.
-    slider = body[body.index('id="price-slider"'):]
-    assert "name=" not in slider[:slider.index(">")]
+    # Only the box posts, so exact prices survive: the step keys are plain
+    # buttons that never submit and carry no field name.
+    import re
+    keys = re.findall(r'<button[^>]*data-step=[^>]*>', body)
+    assert len(keys) == 4
+    assert all('type="button"' in k and "name=" not in k for k in keys)
     # Production is featured, and still posts as a form field.
     assert 'id="production-display"' in body and 'id="production-revenue"' in body
     assert 'type="hidden" id="production_qty" name="production_qty"' in body
@@ -1616,7 +1622,7 @@ def test_only_one_endorser_can_be_chosen(client):
     world_id = create_world(client, slots=1)
     register_firm(client, world_id, 1, "Nike")
     body = client.get("/firm").data.decode("utf-8")
-    block = body[body.index('class="celeb-grid"'):body.index("Committed Spend")]
+    block = body[body.index('class="celeb-grid"'):body.index('id="submit-btn"')]
     assert block.count('type="radio" name="celebrity"') == 5
 
     submit_decision(client, celebrity="star")
@@ -1654,9 +1660,9 @@ def test_the_multipliers_never_reach_the_browser(client):
     register_firm(client, world_id, 1, "Nike")
     body = client.get("/firm").data.decode("utf-8")
 
-    assert "1.5" not in body.split('class="celeb-grid"')[1].split("Committed Spend")[0]
+    assert "1.5" not in body.split('class="celeb-grid"')[1].split('id="submit-btn"')[0]
     for seg in ("Athletes", "Wealthy", "Low Income", "NBA Fans"):
-        assert seg not in body.split('class="celeb-grid"')[1].split("Committed Spend")[0]
+        assert seg not in body.split('class="celeb-grid"')[1].split('id="submit-btn"')[0]
 
 
 def test_the_form_explains_what_an_endorsement_does_without_naming_a_fit(client):
@@ -1945,10 +1951,25 @@ def test_mall_has_exactly_one_bay_per_firm(app, client):
 
     body = client.get(f"/teacher/worlds/{world_id}/present").data.decode()
     assert body.count('class="mall-bay"') == 6
-    # built by repeating one unit, not from ten pre-branded files
-    assert body.count("mall-bay.png") <= 1 or "mall-bay.png" in body
+    # built by repeating one storefront, not from ten pre-branded files
+    assert body.count("img/storefront/bay.jpg") == 1
     for slot in range(1, 7):
         assert f"badges-ink/logo-{slot:02d}.png" in body
+
+
+def test_an_unclaimed_slot_gets_no_shop(app, client):
+    # An empty seat is not a company: the standings leave it out, so the
+    # mall above them must too (it used to show an "Open slot" shop).
+    world_id = create_world(client, slots=3)
+    for slot in (1, 2):
+        register_firm(client, world_id, slot, f"Team{slot}", badge=f"logo-{slot:02d}.png")
+        submit_decision(client, price="80", production_qty="8000")
+        client.get("/logout")
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")
+    body = client.get(f"/teacher/worlds/{world_id}/present").data.decode()
+    assert body.count('class="mall-bay"') == 2
+    assert "Open slot" not in body
 
 
 def test_shopper_counts_are_proportional_to_units_sold(app, client):
@@ -2005,12 +2026,17 @@ def test_a_firm_that_sold_nothing_gets_an_empty_shopfront(app, client):
     assert "No sales" in body
 
 
-def test_every_shopper_strip_exists_on_disk():
+def test_the_storefront_assets_exist_and_are_real_cut_outs():
+    # The canvas walk-in needs the tiled storefront and two walker atlases
+    # (4 frames x 3 angles of 94 x 166), made by tools/prepare_storefront.py.
     from pathlib import Path
-    root = Path(__file__).resolve().parent.parent / "app" / "static" / "img" / "shoppers"
-    missing = [f"shopper-{n:02d}.png" for n in range(1, 5)
-               if not (root / f"shopper-{n:02d}.png").is_file()]
-    assert not missing, missing
+    from PIL import Image
+    root = Path(__file__).resolve().parent.parent / "app" / "static" / "img" / "storefront"
+    assert Image.open(root / "bay.jpg").size == (941, 1382)
+    for name in ("walker-1.png", "walker-2.png"):
+        im = Image.open(root / name)
+        assert im.mode == "RGBA" and im.size == (4 * 94, 3 * 166), name
+        assert im.getchannel("A").tobytes().count(0) / (im.width * im.height) > 0.3, name
 
 
 # --------------------------------------------------------------------------- #
@@ -2200,31 +2226,20 @@ def test_the_hero_runs_product_then_name_then_factory(app, client):
     assert 'class="firm-hero-art firm-hero-factory"' in body
 
 
-def test_the_shopper_sprite_maths_stays_correct():
-    """Pins the frame-stepping maths, which nothing functional can reach.
-
-    A percentage background-position resolves against (container - image),
-    so with background-size 700% the strip moves by P x (W - 7W) = -6WP and
-    frame k sits at P = k/6. Two ways to get this wrong, both of which
-    shipped once and both of which look like flicker rather than an error:
-
-      * animating to a NEGATIVE percentage (-700% resolves to +42W, shoving
-        the strip off-screen -- the cycle ran from frame 1 to nothing);
-      * plain steps(7), which emits k/7 and never lands on k/6 after the
-        first frame, showing slivers of two frames at once.
-    """
-    from pathlib import Path
-    css = (Path(__file__).resolve().parent.parent
-           / "app" / "static" / "css" / "style.css").read_text(encoding="utf-8")
-    block = css[css.index(".shopper {"):css.index(".shopper-01")]
-    assert "background-size: 700% 100%" in block
-    assert "steps(7, jump-none)" in block
-
-    cycle = css[css.index("@keyframes shopper-walk"):]
-    cycle = cycle[:cycle.index("}", cycle.index("to"))]
-    assert "0% 0" in cycle and "100% 0" in cycle
-    assert "-700%" not in cycle, "negative percentage pushes the strip off-screen"
-
+def test_the_walk_in_script_is_loaded_and_fed_by_the_server(app, client):
+    # The projector page carries the scene's timing and each shop's count
+    # and walkers as data; storefront.js only draws them.
+    world_id = create_world(client, slots=2)
+    for slot in (1, 2):
+        register_firm(client, world_id, slot, f"T{slot}", badge=f"logo-{slot:02d}.png")
+        submit_decision(client, price="80", production_qty="8000")
+        client.get("/logout")
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")
+    body = client.get(f"/teacher/worlds/{world_id}/present").data.decode()
+    assert "js/storefront.js" in body and 'class="mall-canvas"' in body
+    assert "data-timing=" in body and 'data-shoppers="' in body
+    assert "img/storefront/bay.jpg" in body
 
 def test_the_finale_only_appears_once_the_game_is_complete(app, client):
     world_id = create_world(client, slots=3)
@@ -2303,8 +2318,11 @@ def test_billboard_names_wrap_rather_than_truncate(app, client):
 
 def test_a_long_team_name_reaches_the_billboard_intact(app, client):
     # End to end: the full name is in the markup, not pre-truncated server
-    # side. Uses the longest name the register form permits.
-    long_name = "The Extremely Ambitious Headphone Company Of Greater Portland"[:60]
+    # side. Uses the longest name the register form permits (24 since
+    # 2026-12-05, so it fits under a logo on a sign).
+    from app.constants import TEAM_NAME_MAX_CHARS
+    long_name = "Portland Headphone Works"   # exactly TEAM_NAME_MAX_CHARS
+    assert len(long_name) == TEAM_NAME_MAX_CHARS
     world_id = create_world(client, slots=2)
     register_firm(client, world_id, 1, long_name, badge="logo-01.png")
     submit_decision(client, price="80", production_qty="8000")
@@ -2351,13 +2369,28 @@ def test_a_busy_storefront_gets_a_mix_of_shopper_types(app, client):
 
 
 def test_the_finale_does_not_sit_behind_a_long_dead_wait(app, client):
-    # It previously fired at 13.3s with nothing moving beforehand, so it read
-    # as never happening at all. The final round runs a shorter mall and a
-    # beat rather than a reading break.
+    # It once fired at 13.3s with nothing moving beforehand, so it read as
+    # never happening at all. The bound was 9s until 2026-12-05, when the
+    # final round's walk-in was being cut off mid-walk to meet it (Robert):
+    # the wait is now full of motion -- walk-in, then the scoreboard rising
+    # straight out of it -- so the ceiling is 11s, still well short of 13.3.
     from app.market_data import finale_delay_seconds
-    for firms in (2, 5, 8):
-        assert finale_delay_seconds(firms, mall_intro=True) < 9.0, firms
+    # Raised to 13s with the storefront walk-in (Robert approved an ~8s
+    # walk-in, 2026-12-05): the scene is never still, end to end.
+    for firms in (2, 5, 8, 10):
+        assert finale_delay_seconds(firms, mall_intro=True) < 13.0, firms
 
+
+def test_every_shopper_is_through_the_door_before_the_mall_folds():
+    # The scene's length is derived from the LAST possible arrival (ten shops,
+    # the top seller's full crowd, the slowest pace), on every round -- the
+    # final round used to fold while shoppers were still outside.
+    from app.market_data import (MALL_ARRIVAL_SPREAD, MALL_FADE_AT, MALL_INTRO_SECONDS,
+                                 MALL_STORE_LAG, MALL_WALK_SECONDS, MALL_WALK_SPREAD,
+                                 MALL_WINNER_SECONDS)
+    last_arrival = (MALL_STORE_LAG * 9 + MALL_ARRIVAL_SPREAD
+                    + MALL_WALK_SECONDS + 2 * MALL_WALK_SPREAD)
+    assert last_arrival + MALL_WINNER_SECONDS < MALL_INTRO_SECONDS * MALL_FADE_AT
 
 def test_the_replay_button_exists_only_on_the_finale(app, client):
     # The projector is deliberately inert -- it goes on a wall in front of a
@@ -2415,3 +2448,40 @@ def test_the_skewed_billboards_skew_their_contents():
            / "app" / "static" / "css" / "style.css").read_text(encoding="utf-8")
     assert "skewY(var(--skew" in css
     assert "--skew:  9.8deg" in css and "--skew: -7.8deg" in css
+
+
+def test_the_company_name_glows_in_its_own_badge_colour(app, client):
+    # The name and the badge are one identity, so the name takes the colour
+    # the badge is drawn in -- from the same dict the icon renderer uses.
+    from app.avatars import BADGE_CHOICES, BADGE_COLOURS
+    assert set(BADGE_COLOURS) == set(BADGE_CHOICES), "every badge needs a colour"
+
+    world_id = create_world(client)
+    register_firm(client, world_id, 1, "Copper Co", badge="logo-03.png")
+    body = client.get("/firm").data.decode()
+    name = body[body.index('class="firm-hero-name"'):][:80]
+    assert "--team: #D07A3A" in name
+
+
+def test_intel_back_link_is_a_button_and_follows_the_view_not_the_session(app, client):
+    # A teacher signed in while playing as a team must get the TEAM's way
+    # back, not the teacher's market for a different view.
+    world_id = create_world(client)
+    register_firm(client, world_id, 1, "Viewer")
+    body = client.get("/market/intel").data.decode()
+    nav = body[body.index("<nav"):body.index("</nav>")]
+    assert 'class="btn secondary"' in nav and 'href="/market"' in nav
+    assert "/teacher/" not in nav.split("Log Out")[0]
+
+
+def test_a_product_name_over_the_limit_is_refused(app, client):
+    from app.constants import TEAM_NAME_MAX_CHARS
+    world_id = create_world(client, slots=1)
+    with app.app_context():
+        firm_id = Firm.query.filter_by(world_id=world_id, slot_number=1).first().id
+    resp = client.post(f"/register/{world_id}/{firm_id}", data={
+        "team_name": "x" * (TEAM_NAME_MAX_CHARS + 1), "password": "secret123",
+        "avatar": "factory-01.png", "badge": "logo-01.png", "product_icon": "headphone-01.png"})
+    assert f"at most {TEAM_NAME_MAX_CHARS} characters" in resp.data.decode()
+    with app.app_context():
+        assert not db.session.get(Firm, firm_id).is_registered

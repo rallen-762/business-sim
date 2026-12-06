@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ firm.team_name }} -- Dashboard{% endblock %}
+{% block title %}{{ firm.team_name }} &mdash; Dashboard{% endblock %}
 {% block head %}
 {# A classroom team that has submitted is just waiting on the teacher, and
    nothing else on this page updates itself -- without this they'd sit on
@@ -88,7 +88,8 @@
 
   <div class="firm-hero-text">
     <div class="firm-hero-label">{{ world.name }} &middot; Round {{ world.current_round }} of {{ rounds_per_world }}</div>
-    <h2 class="firm-hero-name">{{ firm.team_name }}</h2>
+    {% set team_colour = badge_colour(firm.badge) %}
+    <h2 class="firm-hero-name"{% if team_colour %} style="--team: {{ team_colour }};"{% endif %}>{{ firm.team_name }}</h2>
     {% if firm.badge %}
     <img class="firm-hero-badge" src="{{ url_for('static', filename='img/badges/' ~ firm.badge) }}" alt="Brand logo">
     {% endif %}
@@ -138,7 +139,7 @@
 
 {% if firm.bankrupt %}
 <div class="card">
-  <span class="banner" style="background:var(--danger);box-shadow:4px 4px 0 var(--accent-danger-dark);">Bankrupt</span>
+  <span class="banner banner-danger">Bankrupt</span>
   <p>{{ firm.team_name }} is out of the game. Your dashboard is frozen, but you'll stay listed on the standings.</p>
 </div>
 
@@ -151,19 +152,19 @@
 {% elif world.status == "transition" %}
 <div class="card">
   {% if last_result.is_auto %}
-  <div class="card" style="background:var(--panel-alt);border-color:var(--accent-primary);margin-bottom:16px;">
-    <strong>Emergency Production Directive Issued</strong>
-    <p style="margin-bottom:0;">Command was unreachable last cycle. All available capital was redirected to production.</p>
+  <div class="card recap">
+    <strong>You didn't submit this round</strong>
+    <p style="margin-bottom:0;">So the game decided for you: same price and tier as last round, as many units as your cash and factory allowed, and nothing spent on R&amp;D, advertising, a factory upgrade or a celebrity.</p>
   </div>
   {% endif %}
 
   <span class="banner">Round {{ world.current_round }} Results</span>
-  <div class="grid grid-3">
+  <div class="grid grid-3 recap-stats">
     <div class="stat"><div class="label">Units Sold</div><div class="value">{{ "{:,.0f}".format(last_result.units_sold_total) }}</div></div>
-    <div class="stat"><div class="label">Revenue</div><div class="value">{{ "${:,.0f}".format(last_result.revenue) }}</div></div>
-    <div class="stat"><div class="label">Profit</div><div class="value {{ 'negative' if last_result.profit < 0 else 'positive' }}">{{ "${:,.0f}".format(last_result.profit) }}</div></div>
+    <div class="stat"><div class="label">Revenue</div><div class="value">{{ (last_result.revenue)|money }}</div></div>
+    <div class="stat"><div class="label">Profit</div><div class="value {{ 'negative' if last_result.profit < 0 else 'positive' }}">{{ (last_result.profit)|money }}</div></div>
     <div class="stat" id="stat-cash-hero" data-cash-before="{{ last_result.cash_before }}" data-cash-after="{{ last_result.cash_after }}">
-      <div class="label">Cash</div><div class="value" id="stat-cash-value">{{ "${:,.0f}".format(last_result.cash_before) }}</div>
+      <div class="label">Cash</div><div class="value" id="stat-cash-value">{{ (last_result.cash_before)|money }}</div>
     </div>
     <div class="stat"><div class="label">Quality Level{% if last_result_track %} ({{ last_result_track }}){% endif %}</div><div class="value">{{ last_result.quality_level }}</div></div>
     <div class="stat"><div class="label">Ad Level</div><div class="value">{{ last_result.ad_level }}</div></div>
@@ -216,7 +217,7 @@
     <tbody>
       {% for row in affordability %}
       <tr>
-        <td>{{ row.name }}</td>
+        <td>{{ row.display_name }}</td>
         <td class="{{ 'value positive' if row.reachable_pct >= 50 else '' }}">{{ "%.0f"|format(row.reachable_pct) }}%</td>
         <td class="{{ 'value negative' if row.priced_out_pct >= 50 else '' }}">{{ "%.0f"|format(row.priced_out_pct) }}%</td>
         <td>{{ "{:,.0f}".format(row.units_sold) }}</td>
@@ -237,16 +238,16 @@
     <div class="soldout-lost">{{ "{:,.0f}".format(last_result.units_lost_to_capacity) }} more customers wanted to buy</div>
     <p>Your factory made its maximum {{ "{:,.0f}".format(last_result.plant_capacity) }} units and they all sold.
       {{ "{:,.0f}".format(last_result.units_lost_to_capacity) }} more shoppers came looking and left empty-handed
-      {% if last_result_price %}&mdash; about {{ "${:,.0f}".format(last_result.units_lost_to_capacity * last_result_price) }} of sales you couldn't fill{% endif %}.</p>
-    <p class="help-text">Expanding your plant raises the ceiling, but it takes a round to build and adds fixed cost every round after &mdash; so it only pays if you expect the demand to keep coming.</p>
+      {% if last_result_price %}&mdash; about {{ (last_result.units_lost_to_capacity * last_result_price)|money }} of sales you couldn't fill{% endif %}.</p>
+    <p class="help-text">A bigger factory raises the ceiling. It's a one-time cost and the extra capacity arrives next round, so it pays off if you expect the demand to keep coming.</p>
   </div>
   {% endif %}
 
   <h3 style="margin-top:20px;">Cumulative Totals (Through Round {{ world.current_round }})</h3>
   <div class="grid grid-3">
-    <div class="stat"><div class="label">Cumulative Revenue</div><div class="value">{{ "${:,.0f}".format(cumulative.cum_revenue or 0) }}</div></div>
-    <div class="stat"><div class="label">Cumulative Cost</div><div class="value">{{ "${:,.0f}".format(cumulative.cum_cost or 0) }}</div></div>
-    <div class="stat"><div class="label">Cumulative Profit</div><div class="value {{ 'negative' if (cumulative.cum_profit or 0) < 0 else 'positive' }}">{{ "${:,.0f}".format(cumulative.cum_profit or 0) }}</div></div>
+    <div class="stat"><div class="label">Cumulative Revenue</div><div class="value">{{ (cumulative.cum_revenue or 0)|money }}</div></div>
+    <div class="stat"><div class="label">Cumulative Cost</div><div class="value">{{ (cumulative.cum_cost or 0)|money }}</div></div>
+    <div class="stat"><div class="label">Cumulative Profit</div><div class="value {{ 'negative' if (cumulative.cum_profit or 0) < 0 else 'positive' }}">{{ (cumulative.cum_profit or 0)|money }}</div></div>
   </div>
 
   {% if last_result.loan_taken_this_round %}<p class="help-text">A $500,000 emergency loan was issued this round.</p>{% endif %}
@@ -261,7 +262,7 @@
 {% elif world.status == "complete" %}
 <div class="card">
   <span class="banner">Game Complete</span>
-  <p>Final cash: {{ "${:,.0f}".format(firm.cash) }}</p>
+  <p>Final cash: {{ (firm.cash)|money }}</p>
   {% if standings_available %}
   <a class="btn secondary" href="{{ url_for('firm.standings') }}">View Final Standings</a>
   {% endif %}
@@ -282,22 +283,28 @@
   </form>
   <script>document.getElementById('finish-round').submit();</script>
   {% else %}
-  <p>You've submitted your decision for this round. Decisions can't be edited once submitted -- check back once the teacher processes the round.</p>
+  <p>You've submitted your decision for this round. Decisions can't be edited once submitted &mdash; check back once the teacher processes the round.</p>
   {% endif %}
 </div>
 
 {% else %}
 <div class="card">
-  <h2>Round {{ world.current_round }} of {{ rounds_per_world }}</h2>
+  {# Cash sits in the round header: it is the budget every choice below
+     draws on, so it is in view before any of them (Robert, 2026-12-05 --
+     the three stat boxes that held it are gone). #}
+  <div class="round-head">
+    <h2>Round {{ world.current_round }} of {{ rounds_per_world }}</h2>
+    <div class="round-cash"><span class="round-cash-label">Cash</span><span class="round-cash-value" id="stat-cash">{{ (firm.cash)|money }}</span></div>
+  </div>
   {% if recap_result %}
   {# Sandbox only: the round they just played, recapped here because this
      mode skips the transition screen where these normally live. #}
-  <div class="card" style="background:var(--panel-alt);margin-bottom:16px;">
+  <div class="card recap">
     <span class="banner">Round {{ recap_round }} Results</span>
     <div class="grid grid-3">
       <div class="stat"><div class="label">Units Sold</div><div class="value">{{ "{:,.0f}".format(recap_result.units_sold_total) }}</div></div>
-      <div class="stat"><div class="label">Revenue</div><div class="value">{{ "${:,.0f}".format(recap_result.revenue) }}</div></div>
-      <div class="stat"><div class="label">Profit</div><div class="value {{ 'negative' if recap_result.profit < 0 else 'positive' }}">{{ "${:,.0f}".format(recap_result.profit) }}</div></div>
+      <div class="stat"><div class="label">Revenue</div><div class="value">{{ (recap_result.revenue)|money }}</div></div>
+      <div class="stat"><div class="label">Profit</div><div class="value {{ 'negative' if recap_result.profit < 0 else 'positive' }}">{{ (recap_result.profit)|money }}</div></div>
     </div>
 
     {% if recap_result.units_lost_to_capacity and recap_result.units_lost_to_capacity >= 1 %}
@@ -306,8 +313,8 @@
       <div class="soldout-lost">{{ "{:,.0f}".format(recap_result.units_lost_to_capacity) }} more customers wanted to buy</div>
       <p>Your factory made its maximum {{ "{:,.0f}".format(recap_result.plant_capacity) }} units and they all sold.
         {{ "{:,.0f}".format(recap_result.units_lost_to_capacity) }} more shoppers came looking and left empty-handed
-        {% if recap_price %}&mdash; about {{ "${:,.0f}".format(recap_result.units_lost_to_capacity * recap_price) }} of sales you couldn't fill{% endif %}.</p>
-      <p class="help-text">Expanding your plant raises the ceiling, but it takes a round to build and adds fixed cost every round after.</p>
+        {% if recap_price %}&mdash; about {{ (recap_result.units_lost_to_capacity * recap_price)|money }} of sales you couldn't fill{% endif %}.</p>
+      <p class="help-text">A bigger factory raises the ceiling. It's a one-time cost and the extra capacity arrives next round.</p>
     </div>
     {% endif %}
 
@@ -318,7 +325,7 @@
       <tbody>
         {% for row in recap_affordability %}
         <tr>
-          <td>{{ row.name }}</td>
+          <td>{{ row.display_name }}</td>
           <td class="{{ 'value positive' if row.reachable_pct >= 50 else '' }}">{{ "%.0f"|format(row.reachable_pct) }}%</td>
           <td class="{{ 'value negative' if row.priced_out_pct >= 50 else '' }}">{{ "%.0f"|format(row.priced_out_pct) }}%</td>
           <td>{{ "{:,.0f}".format(row.units_sold) }}</td>
@@ -344,29 +351,23 @@
     </p>
   </div>
   {% endif %}
-  {# Three tiles, each a related pair, so no tile stretches to match the
-     tier chart's height with empty space. The middle tile follows the Tier
-     select (see onTierChange): quality is tier-bound, so tier and quality
-     are one fact, not two. #}
-  <div class="grid grid-3" style="margin-bottom:16px;">
-    <div class="stat">
-      <div class="label">Cash</div><div class="value" id="stat-cash">{{ "${:,.0f}".format(firm.cash) }}</div>
-      <div class="label stat-pair">Plant Capacity</div><div class="value">{{ "{:,}".format(firm.effective_capacity) }}</div>
-    </div>
-    <div class="stat">
-      <div class="label">Tier &amp; Quality</div>
-      <div class="value">
-        <img id="stat-tier-icon" src="{{ url_for('static', filename='img/tiers/' ~ tier_icons[form_track]) }}" alt="" style="width:20px;height:20px;object-fit:contain;vertical-align:-4px;margin-right:4px;">
-        <span id="stat-quality-tier">{{ form_track }}</span>
-      </div>
-      <div class="stat-note" id="stat-quality">Level {{ quality_level }} &mdash; {{ quality_label }}</div>
-      {% with active_tier = form_track %}{% include "_tier_quality_chart.html" %}{% endwith %}
-    </div>
-    <div class="stat">
-      <div class="label">Loan Outstanding</div><div class="value">{{ "${:,.0f}".format(firm.loan_outstanding) }}</div>
-      <div class="label stat-pair">Interest This Round</div><div class="value">{{ "${:,.0f}".format(projected_loan_interest) }}</div>
-    </div>
+  {# The loan only shows while there is one -- then it matters: it charges
+     interest next round and blocks factory upgrades. Most teams never
+     borrow, so it no longer takes a box every round. Plant capacity now
+     lives in the production box; tier quality in the spending row. #}
+  {# The safety net is always stated (master-variable-table: the loan is
+     shown from Round 1 and says when no further loan is available), but as
+     one line, not a box; the red strip is for while a loan is being repaid. #}
+  {% if firm.loan_outstanding > 0 %}
+  <div class="loan-strip">
+    <strong>You're repaying a {{ (firm.loan_outstanding)|money }} emergency loan.</strong>
+    <span>It charges {{ (projected_loan_interest)|money }} interest this round, and factory upgrades and celebrity deals are blocked until it's paid off. If your cash runs out again, you go bankrupt.</span>
   </div>
+  {% elif firm.loan_used_ever %}
+  <p class="safety-net is-used">Emergency loan used. If your cash runs out again, you go bankrupt.</p>
+  {% else %}
+  <p class="safety-net">Safety net: one {{ (loan_amount)|money }} emergency loan if your cash runs out.</p>
+  {% endif %}
 
   {# Who the customers are -- the static half of the Market Dashboard's
      segment cards (same partial), for reference while deciding. #}
@@ -387,6 +388,7 @@
      down the page; this makes the switch from "results" to "your move"
      unmistakable. #}
   <h2 class="section-title" id="decision-title">This Round: Price &amp; Investment</h2>
+  <p class="help-text decision-hint">Turn the dial to set your price (or type it in the box), then choose what to invest in below.</p>
 
   <form method="post" action="{{ url_for('firm.submit_decision') }}" id="decision-form">
     {# Price gets its own full-width row: it's the biggest lever in the game,
@@ -397,12 +399,12 @@
        quantity together and moves as the slider does. #}
     <div class="price-panel">
       <div>
-        <label for="price">Price ($)</label>
-        <div class="price-inputs">
-          <input type="range" id="price-slider" min="0" max="300" step="1" value="{{ firm.last_price|round|int }}"
-                 aria-label="Price slider" oninput="priceFromSlider()">
-          <input type="number" step="0.01" min="0" id="price" name="price" value="{{ firm.last_price }}" required oninput="priceFromBox()">
-        </div>
+        <label for="price">Price</label>
+        {# The amp knob (static/js/price-knob.js) is built here and shown only
+           when JavaScript runs. It writes to the typed box below, which is the
+           one field that posts -- so exact prices survive and the form still
+           works without scripts. #}
+        <div class="price-knob" id="price-knob" hidden></div>
         {# Live reach readout. Price is by far the biggest lever in this game
            and the buyer budgets are hidden, so without this a team only
            learns they overpriced AFTER the round is scored. #}
@@ -420,31 +422,65 @@
           <span class="info-note-icon" aria-hidden="true">?</span> Rewatch the Page Intro
         </button>
       </div>
-      <div class="production-panel">
-        <div class="label">Production Quantity <span class="help-text" style="text-transform:none;">(auto-calculated)</span></div>
-        <div class="production-units"><span id="production-display">0</span> <small>units</small></div>
-        <div class="production-bar" aria-hidden="true"><div class="production-bar-fill" id="production-bar-fill"></div></div>
-        <p class="help-text" id="production-limit" style="margin-top:6px;"></p>
-        <div class="production-revenue">
-          <span class="label">Revenue if every unit sells</span>
-          <span id="production-revenue">$0</span>
+      {# Exact entry beside the knob, above what the price produces: the two
+         columns stay level instead of the production panel stretching to
+         the knob's height with an empty bottom half. #}
+      <div class="price-side">
+        {# One strip: fine-tune keys either side of the typed box. The keys
+           are hidden until price-knob.js runs; the box always works. #}
+        <div class="price-tune">
+          <span class="price-type-label">Fine-tune or type a price</span>
+          <div class="price-tune-row" id="price-steps">
+            <button type="button" class="tune-key" data-step="-5" hidden>&minus;5</button>
+            <button type="button" class="tune-key" data-step="-1" hidden>&minus;1</button>
+            <span class="price-field"><span class="price-dollar" aria-hidden="true">$</span><input type="number" step="0.01" min="0" id="price" name="price" value="{% if firm.last_price is not none %}{% if firm.last_price == firm.last_price|int %}{{ firm.last_price|int }}{% else %}{{ "%.2f"|format(firm.last_price) }}{% endif %}{% endif %}" required oninput="priceFromBox()"></span>
+            <button type="button" class="tune-key" data-step="1" hidden>+1</button>
+            <button type="button" class="tune-key" data-step="5" hidden>+5</button>
+          </div>
         </div>
-        <input type="hidden" id="production_qty" name="production_qty" value="0">
-        <p class="help-text" style="margin-bottom:0;">Capacity this round: {{ "{:,}".format(firm.effective_capacity) }}{% if firm.pending_capacity_increase %} &mdash; includes the +{{ "{:,}".format(firm.pending_capacity_increase) }} expansion you built, now online{% endif %}</p>
+        <div class="production-panel">
+          <div class="label">Production Quantity <span class="help-text" style="text-transform:none;">(auto-calculated)</span></div>
+          <div class="production-units"><span id="production-display">0</span> <small>of {{ "{:,}".format(firm.effective_capacity) }} capacity</small></div>
+          <div class="production-bar" aria-hidden="true"><div class="production-bar-fill" id="production-bar-fill"></div></div>
+          <p class="help-text" id="production-limit" style="margin-top:6px;"></p>
+          <div class="production-revenue">
+            <span class="label">Revenue if every unit sells</span>
+            <span id="production-revenue">$0</span>
+          </div>
+          {# A small profit-and-loss: revenue, minus production cost, minus
+             everything else committed this round (and fixed cost, 0 while
+             rent is off) -- the engine's own formula. The knob shows the
+             matching break-even price. #}
+          <dl class="pnl">
+            <div><dt>Production cost <span id="production-cost-detail"></span></dt><dd id="production-cost-display">$0</dd></div>
+            <div><dt>Committed spend <span id="spend-breakdown"></span></dt><dd id="committed-spend-display">$0</dd></div>
+          </dl>
+          <div class="production-profit" id="production-profit-box">
+            <span class="label">Profit if every unit sells</span>
+            <span id="production-profit">$0</span>
+          </div>
+          <input type="hidden" id="production_qty" name="production_qty" value="0">
+          <p class="help-text" style="margin-bottom:0;">Factory Level {{ factory_level }}: {{ "{:,}".format(firm.effective_capacity) }} units a round{% if firm.pending_capacity_increase %} &mdash; includes the +{{ "{:,}".format(firm.pending_capacity_increase) }} expansion you built, now online{% endif %}</p>
+        </div>
       </div>
     </div>
 
-    <div class="grid grid-2">
-      <div>
-        <label for="track">Tier</label>
+    <div class="grid grid-2 decision-fields">
+      <div data-field="tier">
+        <label for="track">Tier &amp; Quality</label>
         <select id="track" name="track" required onchange="onTierChange()">
           {% for t in tracks %}
           <option value="{{ t }}" {% if firm.last_track == t %}selected{% endif %}>{{ t }} (${{ "%.2f"|format(track_unit_costs[t]) }}/unit)</option>
           {% endfor %}
         </select>
+        {# Every tier's quality, for the no-JavaScript page; the tier cards
+           (static/js/spend-ladders.js) replace it. #}
+        <div class="tier-quality-fallback">
+          {% with active_tier = form_track %}{% include "_tier_quality_chart.html" %}{% endwith %}
+        </div>
       </div>
 
-      <div>
+      <div data-field="rd">
         {# Quality is tier-bound, so these options belong to the tier chosen
            above. Both states are always rendered and onTierChange() shows
            one: a tier with levels left to buy gets the dropdown, a tier
@@ -462,11 +498,11 @@
           <select id="rd_spend" name="rd_spend" onchange="recalc()"{% if not rd_presets %} disabled{% endif %}>
             <option value="0">No R&amp;D this round ($0)</option>
             {% for level, amount in rd_presets %}
-            <option value="{{ amount|round|int }}">${{ "{:,.0f}".format(amount) }} -- reach Quality Level {{ level }}</option>
+            <option value="{{ amount|round|int }}" data-level="{{ level }}">${{ "{:,.0f}".format(amount) }} &mdash; reach Quality Level {{ level }}</option>
             {% endfor %}
           </select>
           <p class="help-text">Max {{ max_quality_gain }} Quality Levels per round &mdash;
-            up to <strong id="rd-cap">{{ "${:,.0f}".format(rd_cap) if rd_cap is not none else "$0" }}</strong> this round.</p>
+            up to <strong id="rd-cap">{{ (rd_cap)|money if rd_cap is not none else "$0" }}</strong> this round.</p>
         </div>
         <div id="rd-maxed"{% if rd_presets %} hidden{% endif %}>
           {# Quality 10 is the ceiling -- further R&D buys literally nothing but
@@ -474,38 +510,38 @@
              number into a field that can only waste money, so the whole control
              is locked once there's nothing left to reach in this tier. #}
           <label for="rd_spend_locked">R&amp;D Maxed Out in <span class="rd-tier-name">{{ form_track }}</span> (Level 10)</label>
-          <input type="text" id="rd_spend_locked" value="$0 -- nothing left to unlock" disabled
+          <input type="text" id="rd_spend_locked" value="$0 &mdash; nothing left to unlock" disabled
                  style="background:var(--panel-alt);color:var(--text-secondary);cursor:not-allowed;">
           <input type="hidden" id="rd_spend_zero" name="rd_spend" value="0"{% if rd_presets %} disabled{% endif %}>
           <p class="help-text">Quality Level 10 is the maximum in this tier &mdash; more R&amp;D here has no effect. Spend it elsewhere.</p>
         </div>
       </div>
-      <div>
+      <div data-field="ad">
         <label for="ad_spend">Advertising Spend</label>
         {% if ad_presets %}
         {# Same as R&D above: dropdown only, no free-entry box. #}
         <select id="ad_spend" name="ad_spend" onchange="recalc()">
-          <option value="0">No advertising this round ($0)</option>
+          <option value="0">No advertising ($0)</option>
           {% for level, amount in ad_presets %}
-          <option value="{{ amount|round|int }}">${{ "{:,.0f}".format(amount) }} -- reach Ad Level {{ level }}</option>
+          <option value="{{ amount|round|int }}" data-level="{{ level }}">${{ "{:,.0f}".format(amount) }} &mdash; reach Ad Level {{ level }}</option>
           {% endfor %}
         </select>
         {% else %}
         {# Max level reached -- nothing left to buy. Hidden field keeps the
            form posting ad_spend=0 and keeps recalc()'s lookup working. #}
-        <input type="text" value="$0 -- already at max Ad Level (10)" disabled
+        <input type="text" value="$0 &mdash; already at max Ad Level (10)" disabled
                style="background:var(--panel-alt);color:var(--text-secondary);cursor:not-allowed;">
         <input type="hidden" id="ad_spend" name="ad_spend" value="0">
         <p class="help-text">Ad Level 10 is the maximum &mdash; more advertising has no effect.</p>
         {% endif %}
       </div>
 
-      <div>
+      <div data-field="plant">
         <label for="plant_investment">Upgrade Factory (Plant Investment)</label>
         {% if upgrade_cost %}
         <select id="plant_investment" name="plant_investment" onchange="recalc()" {% if firm.loan_outstanding > 0 %}disabled{% endif %}>
           <option value="0">None ($0)</option>
-          <option value="{{ upgrade_cost|round|int }}">Upgrade to Level {{ firm.factory_level + 1 }} &mdash; +{{ "{:,}".format(plant_capacity_gain) }} capacity for {{ "${:,.0f}".format(upgrade_cost) }}, one time</option>
+          <option value="{{ upgrade_cost|round|int }}" data-level="{{ firm.factory_level + 1 }}" data-gain="{{ plant_capacity_gain }}">Upgrade to Level {{ firm.factory_level + 1 }} &mdash; +{{ "{:,}".format(plant_capacity_gain) }} capacity for {{ (upgrade_cost)|money }}, one time</option>
         </select>
         {# Upgrades are one-time purchases now. The old option carried a
            "+$15,000/round" tail, which simulation showed could turn a
@@ -520,7 +556,7 @@
         {# At the cap: no upgrade to offer. Hidden field keeps the form
            posting plant_investment=0 and keeps recalc()'s lookup working,
            the same way the maxed-out Ad Level branch above does. #}
-        <input type="text" value="Level 3 -- largest factory built" disabled
+        <input type="text" value="Level 3 &mdash; largest factory built" disabled
                style="background:var(--panel-alt);color:var(--text-secondary);cursor:not-allowed;">
         <input type="hidden" id="plant_investment" name="plant_investment" value="0">
         <p class="help-text">Your factory is fully upgraded at {{ "{:,}".format(firm.effective_capacity) }} units.</p>
@@ -533,7 +569,7 @@
        without JS. Who each one reaches is deliberately unsaid -- that's the
        thing worth discovering by playing. #}
     <label style="margin-top:18px;display:block;">Celebrity Endorsement
-      <span class="help-text" style="font-weight:400;">&mdash; {{ "${:,.0f}".format(celebrity_cost) }}/round, pick one</span>
+      <span class="help-text" style="font-weight:400;">&mdash; {{ (celebrity_cost)|money }}/round, pick one</span>
     </label>
     <div class="celeb-grid" role="radiogroup" aria-label="Celebrity endorsement">
       {% for key in celebrities %}
@@ -567,26 +603,24 @@
     <p class="help-text" id="celeb-hint" style="margin-top:4px;"></p>
     {% endif %}
 
-    <div class="card" style="margin-top:18px;background:var(--bg);">
-      <div class="grid grid-3">
-        <div class="stat"><div class="label">Cost Per Unit</div><div class="value" id="unit-cost-display">$0.00</div></div>
-        <div class="stat"><div class="label">Total Production Cost</div><div class="value" id="production-cost-display">$0</div></div>
-        <div class="stat"><div class="label">Committed Spend (R&amp;D + Ad + Plant + Celeb.)</div><div class="value" id="committed-spend-display">$0</div></div>
-        <div class="stat"><div class="label">Cash on Hand</div><div class="value">{{ "${:,.0f}".format(firm.cash) }}</div></div>
-      </div>
-      <p class="help-text" id="overspend-message" hidden style="color:var(--danger);font-weight:700;">Reduce spending to submit -- planned spend exceeds available cash.</p>
-    </div>
+    {# The old totals strip (cost per unit, production cost, committed spend,
+       cash) is gone: each now lives where it's used -- the tier cards, the
+       production panel's profit-and-loss lines, the round header. #}
+    <p class="help-text overspend-message" id="overspend-message" hidden>Reduce spending to submit &mdash; planned spend exceeds available cash.</p>
 
     <button class="btn full" style="margin-top:20px;" type="submit" id="submit-btn">Submit Decision</button>
     <p class="help-text" style="text-align:center;">You cannot edit this after submitting.</p>
   </form>
 </div>
 
+<script src="{{ url_for('static', filename='js/price-knob.js') }}"></script>
 <script>
   const FIRM_CASH = {{ firm.cash|tojson }};
   const PLANT_CAPACITY = {{ firm.effective_capacity|tojson }};
   const TRACK_UNIT_COSTS = {{ track_unit_costs|tojson }};
   const CELEBRITY_COST = {{ celebrity_cost|tojson }};
+  const ROUND_FIXED_COST = {{ round_fixed_cost|tojson }};
+  const TIER_DESCRIPTIONS = {{ tier_descriptions|tojson }};
   // {tier: {level, label, presets: [[level, amount]], cap}} -- quality is
   // tier-bound, so the R&D choices change with the Tier select.
   const RD_BY_TIER = {{ rd_by_tier|tojson }};
@@ -611,15 +645,14 @@
       select.innerHTML = '';
       select.add(new Option('No R&D this round ($0)', '0'));
       info.presets.forEach(function (p) {
-        select.add(new Option('$' + p[1].toLocaleString('en-US') + ' -- reach Quality Level ' + p[0], String(p[1])));
+        const opt = new Option('$' + p[1].toLocaleString('en-US') + ' -- reach Quality Level ' + p[0], String(p[1]));
+        opt.dataset.level = p[0];  // read by the R&D level ladder (static/js/spend-ladders.js)
+        select.add(opt);
       });
       select.value = '0';
       document.getElementById('rd-cap').textContent = '$' + Math.round(info.cap || 0).toLocaleString('en-US');
 
       document.querySelectorAll('.rd-tier-name').forEach(function (el) { el.textContent = tier; });
-      document.getElementById('stat-quality-tier').textContent = tier;
-      document.getElementById('stat-quality').textContent = 'Level ' + info.level + ' — ' + info.label;
-      document.getElementById('stat-tier-icon').src = TIER_ICON_URLS[tier];
       document.querySelectorAll('.tier-quality-row').forEach(function (row) {
         row.classList.toggle('is-active', row.dataset.tier === tier);
       });
@@ -627,16 +660,13 @@
     recalc();
   }
 
-  // Slider and number box are one control: either one moves the other.
-  // The box stays free entry, so a price above the slider's range is fine --
-  // the slider just sits at its end.
-  function priceFromSlider() {
-    document.getElementById('price').value = document.getElementById('price-slider').value;
-    recalc();
-  }
+  // The knob and the number box are one control: the knob writes to the box
+  // (see static/js/price-knob.js), and the box moves the knob. The box stays
+  // free entry, so a price above the knob's $300 top is fine -- the knob
+  // just points at its end.
   function priceFromBox() {
     const v = parseFloat(document.getElementById('price').value);
-    if (isFinite(v)) document.getElementById('price-slider').value = Math.round(v);
+    if (window.priceKnob && isFinite(v)) window.priceKnob.show(v);
     recalc();
   }
 
@@ -701,9 +731,25 @@
 
     productionEl.value = production;
     updateProductionPanel(production, leftover, unitCost);
-    document.getElementById('unit-cost-display').textContent = '$' + unitCost.toFixed(2);
-    document.getElementById('production-cost-display').textContent = '$' + Math.round(productionCost).toLocaleString();
-    document.getElementById('committed-spend-display').textContent = '$' + Math.round(committed).toLocaleString();
+
+    // In the red or in the black: profit if every unit made sells, and the
+    // price that breaks even on ALL of this round's spending.
+    const price = parseFloat(document.getElementById('price').value) || 0;
+    const allCosts = productionCost + committed + ROUND_FIXED_COST;
+    const profit = price * production - allCosts;
+    const breakEven = production > 0 ? allCosts / production : null;
+    const profitEl = document.getElementById('production-profit');
+    profitEl.textContent = (profit < 0 ? '-$' : '$') + Math.abs(Math.round(profit)).toLocaleString('en-US');
+    document.getElementById('production-profit-box').classList.toggle('is-loss', profit < 0);
+    if (window.priceKnob) window.priceKnob.setMarks(unitCost, breakEven);
+    document.getElementById('production-cost-display').textContent = '-$' + Math.round(productionCost).toLocaleString('en-US');
+    document.getElementById('production-cost-detail').textContent =
+      production.toLocaleString('en-US') + ' × $' + unitCost.toFixed(2);
+    document.getElementById('committed-spend-display').textContent = '-$' + Math.round(committed).toLocaleString('en-US');
+    const parts = [['R&D', rd], ['Ads', ad], ['Factory', plant], ['Celebrity', celeb]]
+      .filter(function (p) { return p[1] > 0; })
+      .map(function (p) { return p[0] + ' $' + Math.round(p[1]).toLocaleString('en-US'); });
+    document.getElementById('spend-breakdown').textContent = parts.length ? parts.join(' · ') : 'none planned';
 
     if (committed > FIRM_CASH) {
       overspendMsg.hidden = false;
@@ -785,6 +831,7 @@
 
   recalc();
 </script>
+<script src="{{ url_for('static', filename='js/spend-ladders.js') }}"></script>
 
 {# First-visit tour: three short boxes, one at a time. Only on the decision
    screen, where the segments graphic it points at exists. #}
@@ -793,7 +840,7 @@
    "text": "You run a headphone company. Your goal: earn the most total profit over " ~ rounds_per_world ~ " rounds."},
   {"target": "#firm-segments", "title": "Know your customers",
    "text": "These are your buyers. Pay special attention to Price Sensitivity when you set your price, and to Quality Focus and Brand Pull when you make other investment decisions."},
-  {"target": "#decision-title", "title": "Learn by doing",
+  {"target": ".decision-fields", "title": "Learn by doing",
    "text": "Careful: Round 2 is paid for by what you earn selling in Round 1. Invest in quality and ads — but don't overspend now."},
 ] %}
 {# Sandbox: every practice game, whenever its Round 1 decision screen loads

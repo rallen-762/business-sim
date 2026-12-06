@@ -25,20 +25,41 @@
     <button class="btn" style="margin-top:18px;" type="submit">Create World</button>
   </form>
 
-  {# Sandbox sits beside world creation because it's the other way to start
-     a game. It has no gate of its own any more -- the shared sandbox
-     password is gone, and sandbox capacity is bounded by MAX_SANDBOX_WORLDS
-     instead. #}
 </div>
 
 <div class="card">
-  <h3>Play a Single-Player Game</h3>
+  <h3>Your Worlds</h3>
+  {% if not worlds %}
+    <p class="help-text">No worlds yet &mdash; create one above.</p>
+  {% else %}
+  <table>
+    <thead><tr><th>Name</th><th>Game Code</th><th>Round</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for world in worlds %}
+      <tr>
+        <td>{{ world.name }}</td>
+        <td><code>{{ world.game_code }}</code></td>
+        <td>{{ world.current_round }}</td>
+        <td>{{ world.status|capitalize }}</td>
+        <td><a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('teacher.view_world', world_id=world.id) }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+{# Everyday first: making a class and opening one. The tools below are
+   occasional, so they sit underneath and the single-player setup is folded. #}
+<h2 class="tools-title">Tools</h2>
+<details class="card tool-card">
+  <summary><h3>Play a Single-Player Game</h3><span class="help-text">One company against the bots, at your own pace. Open to set it up.</span></summary>
   <p class="help-text">Try the sim yourself: one company against the bots, all {{ rounds_per_world }} rounds,
     no class and no waiting &mdash; you run each round when you're ready. Same market model the students use.
     These never appear in Your Worlds.</p>
   <form method="post" action="{{ url_for('sandbox.new_game_from_teacher') }}">
-    <label for="sp_team_name">Your company name</label>
-    <input type="text" id="sp_team_name" name="team_name" value="My Company" maxlength="60">
+    <label for="sp_team_name">Your product name</label>
+    <input type="text" id="sp_team_name" name="team_name" value="My Product" maxlength="{{ team_name_max }}">
 
     {% include "_icon_picker.html" %}
 
@@ -54,6 +75,22 @@
   <p class="help-text" style="margin-top:10px;">
     You'll stay signed in as Teacher, so you can come back here any time.
   </p>
+</details>
+
+<div class="tool-grid">
+<div class="card">
+  <h3>Animation Preview</h3>
+  <p class="help-text">Watch the projector animations without playing a game: a quick bots-only game
+    is played behind the scenes and the board opens on it. Reload that page to replay. Each preview
+    replaces the last one.</p>
+  <form method="post" action="{{ url_for('sandbox.preview_animation') }}" class="preview-form">
+    <label for="preview_firms">Companies</label>
+    <select id="preview_firms" name="firms">
+      {% for n in range(2, 11) %}<option value="{{ n }}"{% if n == 6 %} selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+    <button class="btn secondary" type="submit" name="which" value="round">Preview a normal round</button>
+    <button class="btn" type="submit" name="which" value="final">Preview the final round</button>
+  </form>
 </div>
 
 <div class="card">
@@ -92,26 +129,6 @@
   </div>
   {% endif %}
 </div>
-
-<div class="card">
-  <h3>Your Worlds</h3>
-  {% if not worlds %}
-    <p class="help-text">No worlds yet -- create one above.</p>
-  {% else %}
-  <table>
-    <thead><tr><th>Name</th><th>Game Code</th><th>Round</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-      {% for world in worlds %}
-      <tr>
-        <td>{{ world.name }}</td>
-        <td><code>{{ world.game_code }}</code></td>
-        <td>{{ world.current_round }}</td>
-        <td>{{ world.status }}</td>
-        <td><a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('teacher.view_world', world_id=world.id) }}">Open</a></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
 </div>
+
 {% endblock %}

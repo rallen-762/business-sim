@@ -64,7 +64,7 @@ def build_app(db_path):
 SHOOT_PW = "shoot-pw"
 
 
-def seed_finished_world(app, firms=4, long_names=False, stop_after=None):
+def seed_finished_world(app, firms=4, long_names=False, stop_after=None, zero_sales=False):
     """A bots-only world played to its last round, so the finale fires.
 
     `long_names` swaps in 40-character team names -- the worst case the
@@ -110,6 +110,16 @@ def seed_finished_world(app, firms=4, long_names=False, stop_after=None):
                 _process_current_round(world)
                 if world.status != "complete":
                     _open_next_round(world)
+        if zero_sales:
+            # The last company sold nothing in the round on show: its shop
+            # must read "No sales", get no people, and never light up.
+            from app.market_data import latest_processed_round
+            from app.models import RoundResult
+            last = RoundResult.query.filter_by(
+                firm_id=in_game[-1].id, round_number=latest_processed_round(world)).first()
+            if last is not None:
+                last.units_sold_total = 0
+                db.session.commit()
         return world.id, in_game[0].id
 
 
@@ -138,6 +148,8 @@ def main():
                          "(0 = round 1, nothing played yet)")
     ap.add_argument("--long-names", action="store_true",
                     help="give every firm a 40-character name (worst case)")
+    ap.add_argument("--zero-sales", action="store_true",
+                    help="the last company sold nothing in the round shown")
     ap.add_argument("--width", type=int, default=1536)
     ap.add_argument("--height", type=int, default=864)
     ap.add_argument("--port", type=int, default=5057)
@@ -168,7 +180,7 @@ def main():
         path = args.target
     else:
         world_id, firm_id = seed_finished_world(
-            app, args.firms, args.long_names, args.stop_after)
+            app, args.firms, args.long_names, args.stop_after, args.zero_sales)
         path = (f"/login/{world_id}/{firm_id}" if args.what == "firm"
                 else f"/teacher/worlds/{world_id}/present")
 

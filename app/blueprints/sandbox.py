@@ -50,6 +50,7 @@ from app.avatars import AVATAR_CHOICES, BADGE_CHOICES, PRODUCT_CHOICES, pick_unu
 from app.blueprints.teacher import _generate_game_code, _open_next_round, _process_current_round
 from app.bots import BOT_PROFILES
 from app.constants import (
+    TEAM_NAME_MAX_CHARS,
     BOOTSTRAP_DEFAULT_PRICE,
     BOOTSTRAP_DEFAULT_TRACK,
     MAX_SANDBOX_WORLDS,
@@ -216,7 +217,7 @@ def _create_single_player_game(team_name, profiles, icons=None, events_enabled=F
     every sandbox game used to get -- a fixed identity nobody chose."""
     icons = icons or {}
     world = World(
-        name=f"{'Market Shifts' if events_enabled else 'Sandbox'} -- {team_name}",
+        name=f"{'Market Shifts' if events_enabled else 'Sandbox'} — {team_name}",
         game_code=_generate_game_code(),
         planned_firm_slots=1 + len(profiles),
         mode="sandbox",
@@ -280,7 +281,7 @@ def market_shifts_new_game():
     """Start a Market Shifts game: a sandbox world with scripted events on."""
     _evict_oldest_sandbox_worlds()
     player = _create_single_player_game(
-        request.form.get("team_name", "").strip() or "My Company",
+        (request.form.get("team_name", "").strip() or "My Product")[:TEAM_NAME_MAX_CHARS],
         _requested_profiles(request.form),
         _picked_icons(request.form),
         events_enabled=True,
@@ -294,7 +295,7 @@ def new_game():
     """Start a single-player game from the student-side sandbox page."""
     _evict_oldest_sandbox_worlds()
     player = _create_single_player_game(
-        request.form.get("team_name", "").strip() or "My Company",
+        (request.form.get("team_name", "").strip() or "My Product")[:TEAM_NAME_MAX_CHARS],
         _requested_profiles(request.form),
         _picked_icons(request.form),
     )
@@ -316,7 +317,7 @@ def new_game_from_teacher():
     makes that state visible rather than silent.
     """
     player = _create_single_player_game(
-        request.form.get("team_name", "").strip() or "My Company",
+        (request.form.get("team_name", "").strip() or "My Product")[:TEAM_NAME_MAX_CHARS],
         _requested_profiles(request.form),
         _picked_icons(request.form),
     )
@@ -451,6 +452,56 @@ def run_bots_only():
         "Use Export CSV below for the full round-by-round data."
     )
     return redirect(url_for("teacher.view_world", world_id=world.id))
+
+
+ANIMATION_PREVIEW_NAME = "Animation Preview"
+
+
+@bp.route("/preview-animation", methods=["POST"])
+@teacher_login_required
+def preview_animation():
+    """Play a quick bots-only game and open the projector board on it, so
+    the walk-in, the scoreboard and the finale can be watched (and replayed
+    with a reload) without playing ten rounds by hand. Robert, 2026-12-05,
+    for iterating on the animations.
+
+    "round" stops after round 3 (a normal round's board); "final" plays to
+    the end so the finale runs. 2-10 companies, to check every shop layout.
+    Each new preview replaces the last, so they never pile up; they are also
+    kept out of the Balance Runs list.
+    """
+    try:
+        firms = int(request.form.get("firms", 6))
+    except ValueError:
+        firms = 6
+    firms = max(2, min(10, firms))
+    final = request.form.get("which") == "final"
+
+    for old in World.query.filter_by(name=ANIMATION_PREVIEW_NAME, mode="bots_only").all():
+        db.session.delete(old)
+    world = World(
+        name=ANIMATION_PREVIEW_NAME,
+        game_code=_generate_game_code(),
+        planned_firm_slots=firms,
+        mode="bots_only",
+        rounds=ROUNDS_PER_WORLD,
+    )
+    db.session.add(world)
+    db.session.flush()
+    in_game = []
+    for slot in range(1, firms + 1):
+        bot = _make_bot_firm(world, slot, BOT_ORDER[(slot - 1) % len(BOT_ORDER)], in_game)
+        in_game.append(bot)
+        db.session.add(bot)
+    db.session.commit()
+
+    if final:
+        run_to_completion(world)
+    else:
+        for _ in range(3):
+            _process_current_round(world)
+            _open_next_round(world)
+    return redirect(url_for("teacher.present", world_id=world.id))
 
 
 def run_to_completion(world, rng=None):

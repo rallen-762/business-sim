@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firm Dashboard: Skyline</title>
+<!-- Direction 1, "Night skyline office". Mockup only. The banner's world
+     extended into the game: the dashboard is a desk by a window at night.
+     Panels are lit glass over the city, numbers glow like signage, and every
+     meter is a row of lit windows. -->
+<style>
+  @font-face { font-family: "Press Start 2P"; src: url("../../app/static/fonts/PressStart2P.ttf") format("truetype"); }
+  :root {
+    --night: #0B1B21; --night-2: #0F252D; --deep: #205259; --teal: #6FA8A0; --mint: #8AC5BF;
+    --glow: #BFF3EA; --glass: rgba(12, 32, 40, .78); --glass-line: rgba(138, 197, 191, .35);
+    --text: #EAF4F2; --dim: #93AFAB; --up: #39FF14; --down: #FF3355;
+    --font: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); font: 16px/1.5 var(--font); background: var(--night);
+         background-image: linear-gradient(to bottom, rgba(11,27,33,.15) 0, rgba(11,27,33,.9) 420px, var(--night) 640px),
+                           url("../../app/static/img/headphone-market-banner.png");
+         background-repeat: no-repeat; background-size: 100% auto, 1600px auto; background-position: top center; }
+  .bar { display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: rgba(6,18,22,.85);
+         border-bottom: 1px solid var(--glass-line); }
+  .brand { font-family: "Press Start 2P", monospace; font-size: 13px; color: var(--mint); }
+  .bar .sp { margin-left: auto; color: var(--dim); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 48px; }
+  .glass { background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(6px);
+           box-shadow: inset 0 1px 0 rgba(191,243,234,.12), 0 18px 40px rgba(0,0,0,.35); }
+  .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 15px; color: var(--dim); }
+  .sign { color: var(--glow); text-shadow: 0 0 12px rgba(138,197,191,.55); font-weight: 800; }
+
+  /* hero: the company's sign in the window */
+  .hero { display: grid; grid-template-columns: 220px 1fr 260px; gap: 18px; align-items: stretch; margin-top: 196px; }
+  .hero .glass { padding: 18px; text-align: center; }
+  .hero img { max-width: 100%; height: 120px; object-fit: contain; }
+  .hero .name { font-size: 34px; line-height: 1.1; margin: 6px 0 10px; }
+  .hero .badge { width: 72px; height: 72px; }
+  .tier-chip { display: inline-block; margin-top: 10px; padding: 4px 12px; border: 1px solid var(--mint); color: var(--mint);
+               letter-spacing: .12em; text-transform: uppercase; font-size: 15px; }
+
+  .round { display: flex; align-items: baseline; gap: 14px; margin: 34px 0 14px; }
+  .round h1 { margin: 0; font-size: 28px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { padding: 16px 18px; }
+  .stat .v { font-size: 30px; margin-top: 4px; }
+  .stat .note { color: var(--dim); font-size: 15px; }
+
+  /* meters as lit windows */
+  .windows { display: inline-flex; gap: 4px; vertical-align: middle; }
+  .windows i { width: 12px; height: 14px; background: #183A42; border: 1px solid #24515A; }
+  .windows i.on { background: var(--glow); border-color: var(--glow); box-shadow: 0 0 8px rgba(191,243,234,.6); }
+
+  h2 { font-size: 22px; margin: 34px 0 6px; }
+  .lead { color: var(--dim); margin: 0 0 14px; }
+  .segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  /* Each customer group keeps its colour from the live game (SEGMENT_ACCENTS;
+     rust and rose lifted to read on dark glass). It tints the card's top
+     edge, a wash at the top of the glass, the title, the lit windows and the
+     market-size bar. */
+  .seg { --c: var(--mint); padding: 14px; border-top: 4px solid var(--c);
+         background: linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, transparent), transparent 55%), var(--glass); }
+  .seg h3 { margin: 0 0 10px; font-size: 17px; color: var(--c); display: flex; gap: 8px; align-items: flex-start; }
+  .seg .windows i.on { background: var(--c); border-color: var(--c); box-shadow: 0 0 8px var(--c); }
+  .s-budget { --c: #8FA3BA; } .s-music { --c: #D07A3A; } .s-fit { --c: #8FBF8F; } .s-wealthy { --c: #C9A227; } .s-style { --c: #C77D99; }
+  .sizebar { height: 8px; background: rgba(0,0,0,.45); margin-top: 6px; }
+  .sizebar i { display: block; height: 100%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+  /* tier colours (TIER_ACCENTS) */
+  .t-entry { --t: #8FA3BA; }
+  .tier-chip.t-entry { color: var(--t); border-color: var(--t); background: color-mix(in srgb, var(--t) 14%, transparent); }
+  .windows.t-entry i.on { background: var(--t); border-color: var(--t); box-shadow: 0 0 8px var(--t); }
+  /* money: the live game's semantic green / red */
+  .up, .stat .note.up { color: var(--up); } .down, .stat .note.down { color: var(--down); }
+  /* the team's own badge colour on its name */
+  .name.sign { color: #FFE3CC; text-shadow: 0 0 14px rgba(208,122,58,.75); }
+  .trait { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; font-size: 15px; color: var(--dim); }
+  .share { margin-top: 10px; font-size: 15px; color: var(--dim); }
+  .share b { color: var(--text); font-size: 20px; }
+
+  .decide { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  .decide .glass { padding: 20px; }
+  label { display: block; font-weight: 700; margin: 0 0 8px; }
+  .price { display: flex; gap: 14px; align-items: center; }
+  .price input[type=range] { flex: 1; accent-color: var(--mint); }
+  .price output { min-width: 120px; padding: 8px 12px; border: 1px solid var(--glass-line); background: rgba(0,0,0,.35);
+                  font-size: 24px; text-align: right; }
+  .reach { margin-top: 10px; color: var(--dim); }
+  .reach b { color: var(--mint); }
+  .units { font-size: 40px; }
+  .rev { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--mint); background: rgba(0,0,0,.3); }
+  .rev .v { font-size: 26px; }
+  .selects { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+  select { width: 100%; font: inherit; color: var(--text); background: rgba(0,0,0,.45); border: 1px solid var(--glass-line);
+           padding: 10px 12px; min-height: 46px; }
+  .celebs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 8px; }
+  .celeb { padding: 12px; text-align: center; cursor: pointer; text-transform: uppercase; letter-spacing: .08em; font-size: 15px; color: var(--dim); }
+  .celeb img { width: 52px; height: 52px; display: block; margin: 0 auto 8px; }
+  .celeb.on { border-color: var(--glow); color: var(--glow); box-shadow: 0 0 0 1px var(--glow), 0 0 22px rgba(191,243,234,.25); }
+  .celeb .x { height: 52px; display: grid; place-items: center; font-size: 30px; margin-bottom: 8px; }
+  .ledger { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 22px; }
+  .ledger > div { padding: 14px 18px; border-right: 1px solid var(--glass-line); }
+  .ledger > div:last-child { border-right: 0; }
+  .ledger .v { font-size: 24px; }
+  .submit { display: block; width: 100%; margin-top: 22px; padding: 16px; font: 800 18px var(--font); letter-spacing: .14em;
+            text-transform: uppercase; color: var(--night); background: var(--mint); border: 0; cursor: pointer;
+            box-shadow: 0 0 0 1px var(--glow), 0 0 28px rgba(138,197,191,.45); }
+  .fine { text-align: center; color: var(--dim); font-size: 15px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="bar"><span class="brand">Headphone Market Simulator</span><span class="sp">Market Dashboard · Log out</span></div>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="glass"><div class="eyebrow">Product</div><img src="../../app/static/img/products-q/headphone-01-Q1.png" alt=""><div>Quality 1 · Low</div></div>
+    <div class="glass">
+      <div class="eyebrow">Period 3 · Round 4 of 10</div>
+      <div class="name sign">Soundwave Audio</div>
+      <img class="badge" src="../../app/static/img/badges/logo-03.png" alt="">
+      <div><span class="tier-chip t-entry">Entry tier</span></div>
+    </div>
+    <div class="glass"><div class="eyebrow">Factory</div><img src="../../app/static/img/factories/factory-02-L1.png" alt=""><div>Level 1 · 30,000 units</div></div>
+  </div>
+
+  <div class="round"><h1>Round 4 of 10</h1><span class="eyebrow">Decisions due when your teacher advances</span></div>
+  <div class="stats">
+    <div class="stat glass"><div class="eyebrow">Cash</div><div class="v sign">$3,212,548</div><div class="note up">▲ $412,300 last round</div></div>
+    <div class="stat glass"><div class="eyebrow">Plant capacity</div><div class="v sign">30,000</div><div class="note">units per round</div></div>
+    <div class="stat glass"><div class="eyebrow">Quality · Entry</div><div class="v"><span class="windows t-entry"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="note">Level 1 of 10</div></div>
+    <div class="stat glass"><div class="eyebrow">Loan</div><div class="v sign">$0</div><div class="note">No interest this round</div></div>
+  </div>
+
+  <h2>Your Customers</h2>
+  <p class="lead">Five kinds of buyers. Lit windows show how much each one cares.</p>
+  <div class="segs">
+    <div class="seg glass s-budget"><h3><span>🪙</span>Budget Shoppers</h3>
+      <div class="trait">Price <span class="windows"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+      <div class="trait">Quality <span class="windows"><i class="on"></i><i></i><i></i></span></div>
+      <div class="trait">Brand <span class="windows"><i class="on"></i><i></i><i></i></span></div>
+      <div class="share">Market size <b>31%</b><div class="sizebar"><i style="width:31%"></i></div></div></div>
+    <div class="seg glass s-music"><h3><span>🎵</span>Music Enthusiasts</h3>
+      <div class="trait">Price <span class="windows"><i class="on"></i><i></i><i></i></span></div>
+      <div class="trait">Quality <span class="windows"><i class="on"></i><i class="on"></i><i></i></span></div>
+      <div class="trait">Brand <span class="windows"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+      <div class="share">Market size <b>19%</b><div class="sizebar"><i style="width:19%"></i></div></div></div>
+    <div class="seg glass s-fit"><h3><span>💪</span>Fitness / Active</h3>
+      <div class="trait">Price <span class="windows"><i class="on"></i><i class="on"></i><i></i></span></div>
+      <div class="trait">Quality <span class="windows"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+      <div class="trait">Brand <span class="windows"><i class="on"></i><i></i><i></i></span></div>
+      <div class="share">Market size <b>12%</b><div class="sizebar"><i style="width:12%"></i></div></div></div>
+    <div class="seg glass s-wealthy"><h3><span>👑</span>Wealthy</h3>
+      <div class="trait">Price <span class="windows"><i class="on"></i><i></i><i></i></span></div>
+      <div class="trait">Quality <span class="windows"><i class="on"></i><i class="on"></i><i></i></span></div>
+      <div class="trait">Brand <span class="windows"><i class="on"></i><i class="on"></i><i></i></span></div>
+      <div class="share">Market size <b>10%</b><div class="sizebar"><i style="width:10%"></i></div></div></div>
+    <div class="seg glass s-style"><h3><span>🕶️</span>Style-Conscious</h3>
+      <div class="trait">Price <span class="windows"><i class="on"></i><i class="on"></i><i></i></span></div>
+      <div class="trait">Quality <span class="windows"><i class="on"></i><i></i><i></i></span></div>
+      <div class="trait">Brand <span class="windows"><i class="on"></i><i></i><i></i></span></div>
+      <div class="share">Market size <b>28%</b><div class="sizebar"><i style="width:28%"></i></div></div></div>
+  </div>
+
+  <h2>This Round: Price &amp; Investment</h2>
+  <p class="lead">Set your price and spending, then submit before the round closes.</p>
+  <div class="decide">
+    <div class="glass">
+      <label>Price</label>
+      <div class="price"><input type="range" min="20" max="280" value="62"><output class="sign">$61.95</output></div>
+      <div class="reach">About <b>64%</b> of buyers could afford $61.95 on the Entry tier.</div>
+    </div>
+    <div class="glass">
+      <div class="eyebrow">Production (auto)</div>
+      <div class="units sign">30,000 <span style="font-size:18px;color:var(--dim)">units</span></div>
+      <div class="rev"><div class="eyebrow">Revenue if every unit sells</div><div class="v sign">$1,858,500</div></div>
+    </div>
+  </div>
+  <div class="selects">
+    <div><label>Tier</label><select><option>Entry ($37.50/unit)</option></select></div>
+    <div><label>R&amp;D</label><select><option>None ($0)</option></select></div>
+    <div><label>Advertising</label><select><option>None ($0)</option></select></div>
+    <div><label>Upgrade factory</label><select><option>None ($0)</option></select></div>
+  </div>
+  <h2>Celebrity Endorsement</h2>
+  <div class="celebs">
+    <div class="celeb glass"><img src="../../app/static/img/celebrities/athlete.png" alt="">Pro athlete</div>
+    <div class="celeb glass"><img src="../../app/static/img/celebrities/musician.png" alt="">Music icon</div>
+    <div class="celeb glass"><img src="../../app/static/img/celebrities/star.png" alt="">Movie star</div>
+    <div class="celeb glass"><img src="../../app/static/img/celebrities/influencer.png" alt="">Influencer</div>
+    <div class="celeb glass on"><div class="x">×</div>No endorsement</div>
+  </div>
+  <div class="ledger glass">
+    <div><div class="eyebrow">Cost per unit</div><div class="v">$37.50</div></div>
+    <div><div class="eyebrow">Production cost</div><div class="v">$1,125,000</div></div>
+    <div><div class="eyebrow">Other spending</div><div class="v">$0</div></div>
+    <div><div class="eyebrow">Cash on hand</div><div class="v sign">$3,212,548</div></div>
+  </div>
+  <button class="submit">Submit decision</button>
+  <div class="fine">You cannot edit this after submitting.</div>
+</div>
+</body>
+</html>

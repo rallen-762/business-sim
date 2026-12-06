@@ -122,6 +122,7 @@ def dashboard():
     # after you navigate away from it.
     balance_runs = (
         World.query.filter_by(mode="bots_only")
+        .filter(World.name != "Animation Preview")   # sandbox.ANIMATION_PREVIEW_NAME
         .order_by(World.created_at.desc()).limit(10).all()
     )
     return render_template(
@@ -178,11 +179,11 @@ def view_world(world_id):
     world = World.query.get_or_404(world_id)
     firms = Firm.query.filter_by(world_id=world.id).order_by(Firm.slot_number).all()
     registered_count = sum(1 for f in firms if f.is_registered)
-    submitted_count = (
-        RoundDecision.query.join(Firm)
+    submitted_ids = {
+        d.firm_id for d in RoundDecision.query.join(Firm)
         .filter(Firm.world_id == world.id, RoundDecision.round_number == world.current_round)
-        .count()
-    )
+    }
+    submitted_count = len(submitted_ids)
 
     # Round selector: any round 1..current_round can be viewed (a round
     # beyond current_round doesn't exist yet). Defaults to the current one.
@@ -210,6 +211,7 @@ def view_world(world_id):
     return render_template(
         "teacher_world.html", world=world, firms=firms,
         submitted_count=submitted_count, registered_count=registered_count,
+        submitted_ids=submitted_ids,
         rounds_per_world=(world.rounds or ROUNDS_PER_WORLD), selected_round=selected_round,
         decisions_by_firm=decisions_by_firm, results_by_firm=results_by_firm,
         scouting_report=build_scouting_report(world), scouting_round=scouting_round,
@@ -292,7 +294,7 @@ def intel(world_id):
     rows = competitive_intel_rows(world, latest_round) if latest_round else []
     return render_template(
         "competitive_intel.html", world=world, latest_round=latest_round, rows=rows,
-        price_chart=price_history_chart(world),
+        price_chart=price_history_chart(world), teacher_view=True,
     )
 
 

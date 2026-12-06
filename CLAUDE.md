@@ -84,7 +84,15 @@ Established look — match it rather than introducing a parallel style. All
 tokens live in `app/static/css/style.css`; read them there rather than
 hardcoding a colour.
 
-- **Dark, slate-teal ground.** `--panel` #2E3A40 panels on a darker base.
+- **Skyline** (Robert chose it 2026-12-04 from three mockups in `docs/mockups/`):
+  the banner's night city sits behind every page (scaled to the window, its
+  painted title hidden behind the top bar), and panels are **lit glass** over
+  it: `--panel` is translucent night teal with a 1px `--glass-line` border and
+  a soft night shadow (`--shadow-hard` now holds that glass shadow). Hero
+  numbers glow `--glow`. Customer cards are lit in their segment colour (top
+  edge, wash, name, lit-window meters, size bar). It is one block at the END
+  of `style.css` ("SKYLINE"), so it overrides cleanly; read it before
+  restyling anything.
 - **Muted teal accent** `--accent-primary` #6FA8A0 for primary actions and
   highlights. Spend boldness here and keep everything around it quiet.
 - **Semantic colour is separate from the accent**: `--accent-positive` #39FF14
@@ -101,8 +109,9 @@ hardcoding a colour.
 - **Art direction:** every image matches the login banner. The style guide and
   ChatGPT prompts are in `docs/art-direction.md`; read it before adding or
   replacing art.
-- **Square corners and chunky offset shadows** (`box-shadow: 4px 4px 0`), not
-  rounded cards with soft blur. Buttons, banners and pickers all share this.
+- **Square corners everywhere.** The chunky offset shadow (`4px 4px 0`) stays
+  on **buttons and pickers** (the press); panels float on the soft glass
+  shadow instead. No rounded cards.
 - **Per-segment and per-tier accents** (`SEGMENT_ACCENTS`, `TIER_ACCENTS` in
   `app/market_data.py`) come from one palette — extend it rather than picking
   new hues.
@@ -129,9 +138,10 @@ token names survive only as **aliases** to the new ones so existing inline
 styles pick up the theme automatically — they are not a second palette, and
 nothing new should be written against them.
 
-If a change starts reintroducing rounded cards, blurred shadows, or a default
-sans for headings, that is drift back toward the rejected design, not a neutral
-choice.
+If a change starts reintroducing rounded cards, soft shadows on buttons, or
+plain opaque grey panels, that is drift back toward the rejected design, not a
+neutral choice. (Soft shadows on glass PANELS are Skyline and intended; the
+pixel font on headings was retired on purpose, 2026-12-04.)
 
 ## Art and animation
 
@@ -142,11 +152,13 @@ channel** — never cut by hand. Redelivered art is a re-run, not an afternoon.
   (30,000 / 45,000 / 60,000). Keyed to `Firm.avatar`, shown on the Firm
   Dashboard only; the flat avatar stays the team's identity mark everywhere
   else, where an icon that changed mid-game would stop identifying a team.
-- `app/static/img/mall-bay.png` — ONE storefront bay, repeated once per firm
-  to build the mall. Not ten pre-branded buildings.
-- `app/static/img/shoppers/` — four 8-frame walk cycles, three-quarter REAR
-  view (walking away, into the shop). Side-profile art cannot be adapted to
-  this; it has to be redrawn.
+- `app/static/img/storefront/` — the projector's storefront walk-in (Robert,
+  2026-12-05, from the ChatGPT handoff in `Graphic Tiles and Images/Business
+  Sim Graphics/v2/storefront-handoff/`). `bay.jpg` is ONE storefront, tiled
+  once per company with that company's badge and name on its sign;
+  `walker-1/2.png` are 4-frame x 3-angle atlases (94x166 frames: side,
+  three-quarter rear, rear). Made by `tools/prepare_storefront.py`. The old
+  `mall-bay.png` and `shoppers/` sprites are no longer used.
 - **Badges, avatars and tier icons are drawn, not delivered** (2026-12-04): SVG
   sources `tools/badges.svg` and `tools/icons.svg`, rendered over the existing
   file names by `tools/render_icons.py` (`badges/`, `badges-ink/` for lit
@@ -160,11 +172,20 @@ borders baked in, and a checkerboard *painted on* to look like transparency.
 See `docs/LESSONS_LEARNED.md` #16 for the per-sheet slicing rules and #17 for
 why `present.html`'s four call sites all need the same context.
 
-Animations are **pure CSS keyframes** — no JS, no library. These run on school
-Chromebooks, and the projector view has no scripts by design. Verify a timed
-animation by sampling state (`opacity`, `height`) over time, not by
-screenshot: a screenshot round-trip is slower than a six-second interstitial
-and will report a working animation as broken.
+Animations are **CSS keyframes wherever possible** — no library. These run on
+school Chromebooks. The ONE scripted animation is the storefront walk-in
+(`static/js/storefront.js`, 2026-12-05): people turning from side view to
+rear as they square up to a sliding door is not something keyframes can do.
+It only draws people and doors on a canvas; the counts, the winner and the
+timing come from the server (`market_data.mall_scene`, `MALL_TIMING`), and
+the signs, the winner's amber glow and the fold are still CSS on the same
+clock (`document.timeline`). With scripts or reduced motion off, the street
+and signs still show with no people. Don't add JS animation elsewhere
+without the same fallback.
+
+Verify a timed animation by sampling state (`opacity`, `height`) over time,
+not by screenshot: a screenshot round-trip is slower than an eight-second
+interstitial and will report a working animation as broken.
 
 ## Project documentation
 

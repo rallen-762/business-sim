@@ -170,7 +170,7 @@ Any units a firm produces but does not sell in a round are **destroyed/scrapped*
 | Bankruptcy Trigger | If a firm's cash would go negative again after it has already used its one loan, the firm is declared **bankrupt** instead of receiving a second loan. |
 | Bankruptcy Handling | Firm's dashboard freezes for the remainder of the world — no further decisions, no further production. Firm remains visible on Teacher/Market Dashboards marked as bankrupt. |
 | Soft Penalty While Indebted | Blocked from new Plant Investment and Celebrity Endorsement purchases |
-| Dashboard Display | "Loan Outstanding" and "Loan Interest Expense (this round)" shown as permanent line items from Round 1, even at $0. Once a firm's one loan has been used, dashboard should reflect no further loan is available if cash goes negative again. |
+| Dashboard Display | Always stated, from Round 1, as one line under Cash in the round header (Robert, 2026-12-05, replacing the permanent Loan/Interest box): before any loan, "Safety net: one $500,000 emergency loan if your cash runs out"; while repaying, a red strip with the balance, this round's interest and the blocks; once used, "Emergency loan used. If your cash runs out again, you go bankrupt." |
 
 ---
 

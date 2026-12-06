@@ -41,6 +41,7 @@ from flask import (Blueprint, current_app, flash, redirect, render_template, req
 from app.auth import current_firm, current_world, firm_login_required
 from app.avatars import TIER_ICONS
 from app.market_data import (
+    TIER_DESCRIPTIONS,
     SEGMENT_ACCENTS,
     SEGMENT_ACCENT_FALLBACK,
     SEGMENT_TRAIT_DOTS,
@@ -55,6 +56,8 @@ from app.market_data import (
     standings_with_rank_delta,
 )
 from app.constants import (
+    LOAN_AMOUNT,
+    fixed_cost_for_capacity,
     CAPACITY_BLOCK_FIXED_COST,
     CELEBRITIES,
     CELEBRITY_COST_PER_ROUND,
@@ -243,7 +246,7 @@ def dashboard():
         rd_presets=rd_spend_presets(rd_spend_in_track(firm.rd_spend_by_track, form_track)),
         rd_cap=rd_by_tier[form_track]["cap"],
         rd_by_tier=rd_by_tier, tier_quality=tier_quality, form_track=form_track,
-        tier_accents=TIER_ACCENTS,
+        tier_accents=TIER_ACCENTS, tier_descriptions=TIER_DESCRIPTIONS,
         segments=segment_profiles(), segment_accents=SEGMENT_ACCENTS,
         segment_accent_fallback=SEGMENT_ACCENT_FALLBACK, trait_dots=SEGMENT_TRAIT_DOTS,
         standings_available=(
@@ -265,6 +268,10 @@ def dashboard():
         plant_investment_cost=PLANT_INVESTMENT_COST,
         plant_capacity_gain=PLANT_INVESTMENT_CAPACITY_GAIN,
         capacity_block_fixed_cost=CAPACITY_BLOCK_FIXED_COST,
+        # This round's fixed cost, so the page's "profit if every unit sells"
+        # and break-even price use the engine's own formula (0 while rent is off).
+        round_fixed_cost=fixed_cost_for_capacity(firm.effective_capacity),
+        loan_amount=LOAN_AMOUNT,
         # Each table is computed against the ceilings in force during the
         # round it is labelled with -- see constants.wtp_multiplier_for_round.
         affordability=affordability_breakdown(

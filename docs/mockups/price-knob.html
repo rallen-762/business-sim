@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Knob Iterations</title>
+<!-- Three physical takes on Proposal A (the Volume Knob). Mockup only.
+     Each knob is a solid body, not glass: grab it and it pushes in (like the
+     site's buttons, on the same spring), turn it and the cap itself rotates.
+     Same real Mid-tier numbers as price-dial.html. -->
+<style>
+  :root {
+    --night: #0B1B21; --glass: rgba(12, 32, 40, .82); --glass-line: rgba(138, 197, 191, .35);
+    --mint: #8AC5BF; --glow: #BFF3EA; --text: #EAF4F2; --dim: #93AFAB; --down: #FF3355;
+    --press-ease: cubic-bezier(.15, 1.4, .24, 1); --press-ms: 160ms;
+    --font: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--text); font: 16px/1.5 var(--font); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .intro { color: var(--dim); margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--glass); border: 1px solid var(--glass-line); padding: 20px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+  .card h2 { margin: 0; font-size: 20px; }
+  .card h2 span { display: block; color: var(--mint); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+  .why { color: var(--dim); margin: 6px 0 10px; font-size: 15px; min-height: 92px; }
+
+  /* the instrument: an SVG scale with the knob body sitting in its centre */
+  .dial { position: relative; width: 300px; height: 300px; margin: 22px auto 8px; touch-action: none; user-select: none; }
+  .dial svg { position: absolute; inset: 0; overflow: visible; }  /* scale labels sit just outside the ring */
+  .dial:focus { outline: none; }
+  .dial:focus-visible { outline: 3px solid var(--glow); outline-offset: 4px; }
+  .tick { stroke: rgba(191,243,234,.35); stroke-width: 2; }
+  .tick.major { stroke: var(--glow); stroke-width: 3; }
+  .tlabel { fill: var(--dim); font: 600 15px var(--font); text-anchor: middle; dominant-baseline: middle; }
+  .tlabel.jump { cursor: pointer; }
+  .tlabel.jump:hover { fill: var(--glow); }
+  .typed { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .typed label { color: var(--dim); font-size: 15px; }
+  .typed .box { position: relative; }
+  .typed .box span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--glow); }
+  .typed input { width: 110px; font: 800 20px var(--font); color: var(--glow); background: rgba(0,0,0,.45);
+                 border: 1px solid var(--glass-line); padding: 6px 10px 6px 26px; text-align: right; }
+  .typed input:focus { outline: 2px solid var(--glow); outline-offset: 1px; }
+
+  .knob { position: absolute; left: 50%; top: 50%; width: 156px; height: 156px; margin: -78px 0 0 -78px; border-radius: 50%;
+          cursor: grab; transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease); }
+  .knob.down { cursor: grabbing; }
+  .cap { position: absolute; inset: 0; border-radius: 50%; }   /* the part that turns */
+  .price { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-weight: 800; font-size: 30px; pointer-events: none; }
+
+  /* ---- 1. Machined aluminium: brushed metal, knurled rim, hard drop ---- */
+  .v1 .knob { box-shadow: 6px 6px 0 #04090B, 0 0 0 6px #0A1A1F, 0 0 0 8px rgba(138,197,191,.25); }
+  .v1 .knob.down { transform: translate(4px, 4px) scale(.97); box-shadow: 1px 1px 0 #04090B, 0 0 0 6px #0A1A1F, 0 0 0 8px rgba(138,197,191,.45); }
+  .v1 .cap { background:
+      repeating-conic-gradient(from 0deg, #2B3236 0deg 3deg, #4B555A 3deg 6deg);   /* knurled rim */ }
+  .v1 .face { position: absolute; inset: 12px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 45%),
+                  conic-gradient(from 20deg, #8E9A9F, #C9D3D6, #7B878C, #B7C2C5, #8E9A9F, #D2DBDD, #7B878C, #8E9A9F);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,.4), inset 0 -4px 8px rgba(0,0,0,.45); }
+  .v1 .mark { position: absolute; left: 50%; top: 16px; width: 6px; height: 30px; margin-left: -3px; background: #0B1B21; }
+  .v1 .price { color: #0B1B21; text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+
+  /* ---- 2. Soft-touch amp knob: matte rubber, grip flutes, glowing dot ---- */
+  .v2 .knob { box-shadow: 0 10px 0 #04090B, 0 14px 24px rgba(0,0,0,.55); }
+  .v2 .knob.down { transform: translateY(7px); box-shadow: 0 3px 0 #04090B, 0 5px 10px rgba(0,0,0,.5); }
+  .v2 .cap { background: radial-gradient(circle at 50% 38%, #2C3B40, #182327 62%, #0F181B);
+             box-shadow: inset 0 3px 2px rgba(255,255,255,.12), inset 0 -6px 10px rgba(0,0,0,.6); }
+  .v2 .cap::before { content: ""; position: absolute; inset: 0; border-radius: 50%;   /* grip flutes round the edge */
+             background: repeating-conic-gradient(rgba(0,0,0,.55) 0deg 4deg, transparent 4deg 15deg);
+             -webkit-mask: radial-gradient(circle, transparent 66%, #000 67%); mask: radial-gradient(circle, transparent 66%, #000 67%); }
+  .v2 .face { position: absolute; inset: 24px; border-radius: 50%; background: radial-gradient(circle at 45% 35%, #33454B, #1A262A 70%);
+             box-shadow: inset 0 -3px 6px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.08); }
+  .v2 .mark { position: absolute; left: 50%; top: 10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+             background: var(--glow); box-shadow: 0 0 10px var(--glow), 0 0 22px var(--mint); }
+  .v2 .price { color: var(--glow); text-shadow: 0 0 12px rgba(138,197,191,.6); }
+
+  /* ---- 3. The game's own button, made round: flat mint cap, hard offset ---- */
+  .v3 .knob { box-shadow: 6px 6px 0 #2C5A55; }
+  .v3 .knob.down { transform: translate(6px, 6px); box-shadow: 0 0 0 #2C5A55; }
+  .v3 .cap { background: var(--mint); box-shadow: inset 0 0 0 4px #6FA8A0; }
+  .v3 .cap::before { content: ""; position: absolute; inset: 0; border-radius: 50%;   /* chunky notches */
+             background: repeating-conic-gradient(#6FA8A0 0deg 6deg, transparent 6deg 30deg);
+             -webkit-mask: radial-gradient(circle, transparent 82%, #000 83%); mask: radial-gradient(circle, transparent 82%, #000 83%); }
+  .v3 .face { position: absolute; inset: 26px; border-radius: 50%; background: #9FD3CC; }
+  .v3 .mark { position: absolute; left: 50%; top: 4px; width: 0; height: 0; margin-left: -11px;
+             border: 11px solid transparent; border-top: 18px solid #0B1B21; }
+  .v3 .price { color: #0B1B21; }
+
+  /* readouts */
+  .reads { margin-top: 10px; display: grid; gap: 10px; }
+  .read { background: rgba(0,0,0,.3); border-left: 3px solid var(--mint); padding: 8px 12px; }
+  .read .top { display: flex; justify-content: space-between; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; color: var(--dim); }
+  .read .v { font-size: 22px; font-weight: 800; color: var(--glow); }
+  .read.loss { border-left-color: var(--down); } .read.loss .v { color: var(--down); }
+  .meter { display: flex; gap: 3px; align-items: flex-end; height: 28px; margin-top: 6px; }
+  .meter i { flex: 1; background: #183A42; }
+  .meter i.on { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+  .nudge { display: flex; gap: 8px; margin-top: 12px; }
+  .nudge button { flex: 1; font: 800 15px var(--font); color: var(--night); background: var(--mint); border: 0; padding: 9px 0;
+                  box-shadow: 4px 4px 0 #2C5A55; cursor: pointer; transition: transform var(--press-ms) var(--press-ease), box-shadow var(--press-ms) var(--press-ease); }
+  .nudge button:active { transform: translate(4px, 4px); box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .knob, .nudge button { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Volume Knob: three physical iterations</h1>
+  <p class="intro">Grab a knob and it pushes in; turn it from wherever you grabbed it, like a real knob (grabbing alone never
+    changes the price); let go and it springs back. Tap a number on the scale to jump there, or type an exact price in the box.
+    Scroll, arrow keys and the buttons work too. Mid tier, $50 unit cost, the game's real affordability numbers.</p>
+  <div class="grid">
+    <section class="card v1"><h2><span>Iteration 1</span>Machined Aluminium</h2>
+      <p class="why">Brushed metal with a knurled grip rim and a hard drop shadow, like a hi-fi amp's volume knob. Pushes in
+        down-and-right, the same way the site's buttons do.</p>
+      <div class="dial" tabindex="0" role="slider" aria-label="Price"></div><div class="readouts"></div></section>
+    <section class="card v2"><h2><span>Iteration 2</span>Soft-Touch Amp Knob</h2>
+      <p class="why">Matte rubber with grip flutes and a glowing pointer dot: the most "night city" of the three. It sits up
+        on a tall base and pushes straight down into it.</p>
+      <div class="dial" tabindex="0" role="slider" aria-label="Price"></div><div class="readouts"></div></section>
+    <section class="card v3"><h2><span>Iteration 3</span>The Game's Button, Round</h2>
+      <p class="why">Exactly the look of the site's mint buttons, made round: flat colour, chunky notches and the same hard
+        offset shadow, sinking flat on press. Matches what students already click.</p>
+      <div class="dial" tabindex="0" role="slider" aria-label="Price"></div><div class="readouts"></div></section>
+  </div>
+</div>
+
+<script>
+const CURVE = [[20,100],[25,100],[30,100],[35,100],[40,100],[45,100],[50,100],[55,99.3],[60,93.6],[65,85.7],[70,76.3],
+  [75,64.4],[80,52.5],[85,44.1],[90,35.8],[95,29.5],[100,23.2],[105,19.4],[110,17.1],[115,14.4],[120,11.3],[125,8.1],
+  [130,6.8],[135,5.9],[140,5.0],[145,4.1],[150,3.2],[155,2.3],[160,1.4],[165,0.5],[170,0]];
+const COST = 50, UNITS = 30000, MIN = 20, MAX = 200, START = -135, SWEEP = 270;
+const reachAt = p => { for (let i = 1; i < CURVE.length; i++) { const [x1,y1]=CURVE[i-1],[x2,y2]=CURVE[i]; if (p <= x2) return y1+(y2-y1)*(p-x1)/(x2-x1); } return 0; };
+const money = (v, d=0) => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+const ang = p => START + SWEEP * (p - MIN) / (MAX - MIN);
+
+document.querySelectorAll(".card").forEach(card => {
+  const dial = card.querySelector(".dial"), C = 150, R = 124;
+  const pt = (a, r) => [C + r*Math.sin(a*Math.PI/180), C - r*Math.cos(a*Math.PI/180)];
+  const arc = (a1, a2, r) => { const [x1,y1]=pt(a1,r),[x2,y2]=pt(a2,r); return `M${x1} ${y1} A${r} ${r} 0 ${a2-a1>180?1:0} 1 ${x2} ${y2}`; };
+  const svg = el("svg", {viewBox:"0 0 300 300", width:300, height:300}, dial);
+  el("path", {d:arc(START, START+SWEEP, R), stroke:"#183A42", "stroke-width":10, fill:"none"}, svg);
+  const fill = el("path", {stroke:"var(--mint)", "stroke-width":10, fill:"none", style:"filter:drop-shadow(0 0 6px #8AC5BF)"}, svg);
+  el("path", {d:arc(ang(MIN), ang(COST), R), stroke:"#C2344B", "stroke-width":10, fill:"none"}, svg);
+  for (let p = MIN; p <= MAX; p += 10) { const a = ang(p), big = p % 50 === 0, [x1,y1]=pt(a,134), [x2,y2]=pt(a, big?144:139);
+    el("line", {x1,y1,x2,y2, class:"tick"+(big?" major":"")}, svg); }
+  // tapping a scale number jumps straight to it: the one deliberate jump
+  [20,50,100,150,200].forEach(p => { const [x,y]=pt(ang(p), 162); const t = el("text", {x, y, class:"tlabel jump", "data-jump": p,
+      style: p <= COST ? "fill:#FF7A8E" : ""}, svg); t.textContent = "$"+p; });
+
+  const knob = document.createElement("div"); knob.className = "knob";
+  knob.innerHTML = '<div class="cap"><div class="face"></div><div class="mark"></div></div><div class="price"></div>';
+  dial.appendChild(knob);
+  const cap = knob.querySelector(".cap"), label = knob.querySelector(".price");
+
+  const out = card.querySelector(".readouts");
+  out.innerHTML = `<div class="reads">
+    <div class="read"><div class="top"><span>Buyers who can afford it</span><span data-r="reach"></span></div><div class="meter"></div></div>
+    <div class="read" data-m><div class="top"><span>Profit per unit</span></div><div class="v" data-r="margin"></div></div></div>
+    <div class="typed"><label>Or type a price</label><span class="box"><span>$</span><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="Price in dollars"></span></div>
+    <div class="nudge"><button data-d="-5">−$5</button><button data-d="-1">−$1</button><button data-d="1">+$1</button><button data-d="5">+$5</button></div>`;
+  const meter = out.querySelector(".meter"), typed = out.querySelector(".typed input");
+  // typing moves the knob; the box itself takes any amount (the game's own field allows cents and has no $200 cap)
+  typed.addEventListener("input", () => { const v = parseFloat(typed.value); if (!isNaN(v) && v >= 0) set(v, true); });
+  for (let i = 0; i < 20; i++) { const b = document.createElement("i"); b.style.height = (30 + i*3.5) + "%"; meter.appendChild(b); }
+
+  let price = 80;
+  // A typed price is kept exactly (cents, and above the dial's top); the
+  // knob just points as close as its scale allows. Turning snaps to dollars.
+  function set(p, typedExact) {
+    price = typedExact ? p : Math.round(Math.min(MAX, Math.max(MIN, p)));
+    const a = ang(Math.min(MAX, Math.max(MIN, price)));
+    fill.setAttribute("d", arc(START, a, R));
+    cap.style.transform = `rotate(${a}deg)`;           // the cap itself turns
+    label.textContent = Number.isInteger(price) ? "$" + price : money(price, 2);
+    const lit = Math.round(reachAt(price) / 5); [...meter.children].forEach((b, i) => b.classList.toggle("on", i < lit));
+    out.querySelector('[data-r="reach"]').textContent = reachAt(price).toFixed(0) + "%";
+    out.querySelector('[data-r="margin"]').textContent = money(price - COST, 2);
+    out.querySelector("[data-m]").classList.toggle("loss", price < COST);
+    dial.setAttribute("aria-valuenow", price); dial.setAttribute("aria-valuetext", "$" + price);
+    if (document.activeElement !== typed) typed.value = price;
+  }
+  // Relative turning: grabbing changes nothing; the price moves only by how
+  // far you turn from the point you grabbed, as a real knob does.
+  const pointerAngle = e => { const b = dial.getBoundingClientRect();
+    return Math.atan2(e.clientX - b.left - b.width/2, -(e.clientY - b.top - b.height/2)) * 180/Math.PI; };
+  let lastA = null, exact = 0;
+  const press = on => knob.classList.toggle("down", on);   // press in while held, spring back on release
+  dial.addEventListener("pointerdown", e => {
+    const jump = e.target.closest && e.target.closest("[data-jump]");
+    if (jump) { set(+jump.dataset.jump); return; }
+    dial.setPointerCapture(e.pointerId); press(true); lastA = pointerAngle(e); exact = price; });
+  dial.addEventListener("pointermove", e => {
+    if (!dial.hasPointerCapture(e.pointerId)) return;
+    const a = pointerAngle(e); let d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360; lastA = a;
+    exact = Math.min(MAX, Math.max(MIN, exact + d / SWEEP * (MAX - MIN))); set(exact); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => dial.addEventListener(ev, () => press(false)));
+  // steps keep any cents: $64.50 + $1 is $65.50
+  const step = d => set(Math.round(Math.max(0, price + d) * 100) / 100, true);
+  dial.addEventListener("wheel", e => { e.preventDefault(); step(e.deltaY < 0 ? 1 : -1); }, {passive:false});
+  dial.addEventListener("keydown", e => { const d = {ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key];
+    if (d) { e.preventDefault(); press(true); step(d); } });
+  dial.addEventListener("keyup", () => press(false));
+  out.querySelectorAll("button").forEach(b => b.onclick = () => step(+b.dataset.d));
+  set(price);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firm Dashboard: Trading Terminal</title>
+<!-- Direction 3, "Trading terminal". Mockup only. Running a company like a
+     market desk: a ticker of rival prices across the top, a dense ruled
+     grid, amber section bars, function-key buttons and price-board digits.
+     Green/red carry meaning only (up/down), never decoration. -->
+<style>
+  @font-face { font-family: "Press Start 2P"; src: url("../../app/static/fonts/PressStart2P.ttf") format("truetype"); }
+  :root {
+    --black: #07090A; --cell: #0E1315; --rule: #22302F; --amber: #FFB000; --amber-ink: #1A1200;
+    --teal: #6FA8A0; --mint: #8AC5BF; --text: #E8EEEC; --dim: #8FA19E; --up: #39E07A; --down: #FF4D5E;
+    --font: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); font: 16px/1.45 var(--font); background: var(--black); }
+  .bar { display: flex; align-items: center; gap: 18px; padding: 10px 20px; background: var(--black); border-bottom: 1px solid var(--rule); }
+  .brand { font-family: "Press Start 2P", monospace; font-size: 12px; color: var(--mint); }
+  .clock { margin-left: auto; font-family: var(--mono); color: var(--amber); }
+  .fkeys { display: flex; gap: 6px; }
+  .fk { font: 700 15px var(--mono); padding: 6px 10px; background: #1A2224; border: 1px solid #2E3B3D; color: var(--text); }
+  .fk b { color: var(--amber); margin-right: 6px; }
+
+  .ticker { overflow: hidden; white-space: nowrap; background: #0B0F10; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 16px; }
+  .tape { display: inline-block; padding: 8px 0; animation: tape 40s linear infinite; }
+  .tape span { margin: 0 26px; }
+  .tape .u { color: var(--up); } .tape .d { color: var(--down); }
+  @keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .tape { animation: none; } }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+  .sec { background: var(--amber); color: var(--amber-ink); font: 800 15px var(--font); letter-spacing: .14em; text-transform: uppercase;
+         padding: 6px 12px; margin: 22px 0 0; display: flex; justify-content: space-between; }
+  .grid { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .cell { background: var(--cell); padding: 12px 14px; }
+  .k { color: var(--dim); font-size: 15px; text-transform: uppercase; letter-spacing: .08em; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .big { font-size: 30px; font-weight: 700; }
+  .up { color: var(--up); } .down { color: var(--down); } .amb { color: var(--amber); }
+
+  .head { grid-template-columns: 110px 1fr 160px 160px; align-items: center; }
+  .head img { display: block; max-width: 100%; height: 80px; object-fit: contain; margin: 0 auto; }
+  .co { font-size: 28px; font-weight: 800; }
+  .sym { font-family: var(--mono); color: var(--amber); font-size: 18px; }
+  .kpis { grid-template-columns: repeat(5, 1fr); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--rule); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--dim); font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; background: #0B1012; }
+  td { background: var(--cell); }
+  .heat { display: inline-block; min-width: 64px; padding: 2px 8px; font-family: var(--mono); font-size: 15px; text-align: center; }
+  .h3 { background: #5A4300; color: #FFE7A8; } .h2 { background: #3A2E0A; color: #F5D58C; } .h1 { background: #1B1A12; color: #9A9278; }
+
+  .order { grid-template-columns: 1.2fr 1fr 1fr; }
+  .px { display: flex; align-items: baseline; gap: 10px; }
+  .px .num { font-size: 40px; font-weight: 700; color: var(--amber); }
+  input[type=range] { width: 100%; accent-color: var(--amber); margin-top: 10px; }
+  .fields { grid-template-columns: repeat(4, 1fr); }
+  select { width: 100%; font: 600 16px var(--font); color: var(--text); background: #141B1D; border: 1px solid #2E3B3D; padding: 9px 10px; min-height: 44px; margin-top: 6px; }
+  .opts { grid-template-columns: repeat(5, 1fr); }
+  .opt { text-align: center; cursor: pointer; }
+  .opt img { width: 46px; height: 46px; display: block; margin: 0 auto 6px; }
+  .opt .x { height: 46px; display: grid; place-items: center; font-size: 26px; margin-bottom: 6px; }
+  .opt.on { outline: 2px solid var(--amber); outline-offset: -2px; color: var(--amber); background: #17130A; }
+  .totals { grid-template-columns: repeat(4, 1fr) 1.2fr; align-items: center; }
+  .totals .cell:last-child { display: flex; align-self: stretch; }
+  .go { flex: 1; min-height: 64px; width: 100%; font: 800 17px var(--font); letter-spacing: .16em; text-transform: uppercase;
+        background: var(--amber); color: var(--amber-ink); border: 0; cursor: pointer; }
+  .fine { color: var(--dim); font-size: 15px; margin-top: 8px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="brand">Headphone Market Simulator</span>
+  <div class="fkeys"><span class="fk"><b>F1</b>Desk</span><span class="fk"><b>F2</b>Market</span><span class="fk"><b>F3</b>Intel</span></div>
+  <span class="clock">RD 04/10 · PERIOD 3</span>
+</div>
+<div class="ticker"><div class="tape">
+  <span>SWA <b>$61.95</b> <span class="u">▲ 2.10</span></span><span>NRTH <b>$87.68</b> <span class="d">▼ 4.00</span></span>
+  <span>PEAK <b>$74.81</b> <span class="u">▲ 0.75</span></span><span>VLT <b>$57.34</b> <span class="d">▼ 1.20</span></span>
+  <span>ECHO <b>$74.51</b> <span class="u">▲ 3.40</span></span><span>MKT SHARE LEADER: NRTH 34.8%</span>
+  <span>SWA <b>$61.95</b> <span class="u">▲ 2.10</span></span><span>NRTH <b>$87.68</b> <span class="d">▼ 4.00</span></span>
+  <span>PEAK <b>$74.81</b> <span class="u">▲ 0.75</span></span><span>VLT <b>$57.34</b> <span class="d">▼ 1.20</span></span>
+  <span>ECHO <b>$74.51</b> <span class="u">▲ 3.40</span></span><span>MKT SHARE LEADER: NRTH 34.8%</span>
+</div></div>
+
+<div class="wrap">
+  <div class="grid head">
+    <div class="cell"><img src="../../app/static/img/badges/logo-03.png" alt=""></div>
+    <div class="cell"><div class="co">Soundwave Audio</div><div class="sym">SWA · ENTRY TIER</div></div>
+    <div class="cell"><img src="../../app/static/img/products-q/headphone-01-Q1.png" alt=""><div class="k" style="text-align:center">Quality 1</div></div>
+    <div class="cell"><img src="../../app/static/img/factories/factory-02-L1.png" alt=""><div class="k" style="text-align:center">Plant L1</div></div>
+  </div>
+
+  <div class="sec"><span>Position</span><span>Round 4 of 10</span></div>
+  <div class="grid kpis">
+    <div class="cell"><div class="k">Cash</div><div class="num big">$3,212,548</div><div class="num up">▲ $412,300</div></div>
+    <div class="cell"><div class="k">Capacity</div><div class="num big">30,000</div><div class="num amb">100% used</div></div>
+    <div class="cell"><div class="k">Quality</div><div class="num big">1 / 10</div><div class="num" style="color:var(--dim)">Entry</div></div>
+    <div class="cell"><div class="k">Loan</div><div class="num big">$0</div><div class="num" style="color:var(--dim)">No interest</div></div>
+    <div class="cell"><div class="k">Rank</div><div class="num big">#2</div><div class="num up">▲ 1 place</div></div>
+  </div>
+
+  <div class="sec"><span>Customers</span><span>What each group cares about</span></div>
+  <table>
+    <tr><th>Segment</th><th>Price</th><th>Quality</th><th>Brand</th><th>Market size</th></tr>
+    <tr><td>Budget Shoppers</td><td><span class="heat h3">HIGH</span></td><td><span class="heat h1">LOW</span></td><td><span class="heat h1">LOW</span></td><td class="num">31%</td></tr>
+    <tr><td>Music Enthusiasts</td><td><span class="heat h1">LOW</span></td><td><span class="heat h2">MED</span></td><td><span class="heat h3">HIGH</span></td><td class="num">19%</td></tr>
+    <tr><td>Fitness / Active</td><td><span class="heat h2">MED</span></td><td><span class="heat h3">HIGH</span></td><td><span class="heat h1">LOW</span></td><td class="num">12%</td></tr>
+    <tr><td>Wealthy</td><td><span class="heat h1">LOW</span></td><td><span class="heat h2">MED</span></td><td><span class="heat h2">MED</span></td><td class="num">10%</td></tr>
+    <tr><td>Style-Conscious</td><td><span class="heat h2">MED</span></td><td><span class="heat h1">LOW</span></td><td><span class="heat h1">LOW</span></td><td class="num">28%</td></tr>
+  </table>
+
+  <div class="sec"><span>Order ticket</span><span>This round</span></div>
+  <div class="grid order">
+    <div class="cell"><div class="k">Your price</div><div class="px"><span class="num">$61.95</span><span class="num up">▲ 2.10</span></div>
+      <input type="range" min="20" max="280" value="62"><div style="color:var(--dim)">About <b class="amb">64%</b> of buyers can afford this on Entry.</div></div>
+    <div class="cell"><div class="k">Production (auto)</div><div class="num big">30,000</div><div style="color:var(--dim)">Capped by your plant</div></div>
+    <div class="cell"><div class="k">Revenue if all sell</div><div class="num big amb">$1,858,500</div></div>
+  </div>
+  <div class="grid fields">
+    <div class="cell"><div class="k">Tier</div><select><option>Entry ($37.50/unit)</option></select></div>
+    <div class="cell"><div class="k">R&amp;D</div><select><option>None ($0)</option></select></div>
+    <div class="cell"><div class="k">Advertising</div><select><option>None ($0)</option></select></div>
+    <div class="cell"><div class="k">Upgrade plant</div><select><option>None ($0)</option></select></div>
+  </div>
+  <div class="sec"><span>Endorsement</span><span>$50,000 / round</span></div>
+  <div class="grid opts">
+    <div class="cell opt"><img src="../../app/static/img/celebrities/athlete.png" alt="">Pro athlete</div>
+    <div class="cell opt"><img src="../../app/static/img/celebrities/musician.png" alt="">Music icon</div>
+    <div class="cell opt"><img src="../../app/static/img/celebrities/star.png" alt="">Movie star</div>
+    <div class="cell opt"><img src="../../app/static/img/celebrities/influencer.png" alt="">Influencer</div>
+    <div class="cell opt on"><div class="x">×</div>None</div>
+  </div>
+  <div class="sec"><span>Totals</span><span></span></div>
+  <div class="grid totals">
+    <div class="cell"><div class="k">Cost / unit</div><div class="num big" style="font-size:22px">$37.50</div></div>
+    <div class="cell"><div class="k">Production cost</div><div class="num big" style="font-size:22px">$1,125,000</div></div>
+    <div class="cell"><div class="k">Other spending</div><div class="num big" style="font-size:22px">$0</div></div>
+    <div class="cell"><div class="k">Cash on hand</div><div class="num big" style="font-size:22px">$3,212,548</div></div>
+    <div class="cell" style="padding:0"><button class="go">Submit order</button></div>
+  </div>
+  <div class="fine">Orders lock once submitted.</div>
+</div>
+</body>
+</html>

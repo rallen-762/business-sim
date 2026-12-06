@@ -915,3 +915,25 @@ def test_the_sandbox_results_board_plays_the_mall_intro(app, client):
     assert "mall-bay" in body
     assert "present-rows-after-mall" in body
     assert body.index("present-stage") < body.index("present-rows")
+
+
+def test_animation_preview_opens_the_board_and_replaces_the_last_one(app, client):
+    from app.models import World
+    from tests.test_routes import teacher_login
+    teacher_login(client)
+    r = client.post("/sandbox/preview-animation", data={"firms": "4", "which": "final"})
+    assert r.status_code == 302 and "/present" in r.headers["Location"]
+    with app.app_context():
+        first = World.query.filter_by(name="Animation Preview").one()
+        assert first.status == "complete" and len(first.firms) == 4
+        first_id = first.id
+    board = client.get(r.headers["Location"]).data.decode()
+    assert 'class="finale"' in board and "mall-strip" in board
+    client.post("/sandbox/preview-animation", data={"firms": "7", "which": "round"})
+    with app.app_context():
+        previews = World.query.filter_by(name="Animation Preview").all()
+        assert len(previews) == 1   # the 4-company final game was replaced (SQLite may reuse its id)
+        assert previews[0].status != "complete" and len(previews[0].firms) == 7
+    dash = client.get("/teacher/").data.decode()
+    assert "Animation Preview" in dash   # the card
+    assert dash.count("Animation Preview") == 1, "previews must stay out of Recent Balance Runs"
