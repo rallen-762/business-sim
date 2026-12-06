@@ -94,6 +94,28 @@ Design: <DESIGN>
 | `factories-09.png` | A factory with a domed storage tank on the roof and a small stack. |
 | `factories-10.png` | A factory with two stacks and an open steel lattice tower on the right. |
 
+### 1b. Factories, Level 4 (1 sheet for all ten; Firm Dashboard, ~300px wide)
+
+For the fourth factory size (75,000 units). One sheet covers all ten designs. Attach
+**only** `factory-L3-reference.png` (made by `tools/make_factory_reference.py`: the ten
+current Level 3 factories on the game's night colour, 3 columns x 4 rows) and paste:
+
+```
+Use the image generator for this, not code.
+
+The attached image is a sheet of ten night-time factories in a 3-column by 4-row grid, read left to right, top to bottom (cells 11 and 12 are empty). Each is the largest size, Level 3, of its own design.
+
+Draw a new sheet in the same layout and cell order where every factory is grown one more step, to Level 4, the biggest it will ever get. Keep each design instantly recognisable (same roof shape, same stacks, tanks, towers and doors in the same places), then add: another wing, one or two more stacks or tanks in that design's own style, a second loading dock with a parked truck, and a small office or control block. Make each about 30% bigger in overall footprint than the attached version.
+
+Match the attached factories exactly in style: same rendering, colour palette, lighting, lit mint-and-warm windows, trees, lamp posts and crates, the same three-quarter view with the front facing left, on a flat shared baseline. Do not redraw them in a different style. No text, no labels, no numbers.
+
+Landscape 3:2, one factory per cell, cells 11 and 12 left empty. Plain magenta (#FF00FF) background across the whole sheet with wide gaps between factories; nothing touches a neighbour or the edge; no ground, sky, moon or scenery beyond what the attached factories already have.
+```
+
+Save as `factories-L4.png` in `v2\`. Match the SHIPPED factories here, not the banner: Level 4
+has to sit beside Levels 1-3 on the same dashboard. Check each cell against its Level 3 before
+slicing. The game rules (capacity, cost) are a separate change.
+
 ### 4. Mall storefront (1 image; projector view, repeated side by side)
 
 The game repeats ONE storefront bay side by side to build the mall, one bay per company, so the left
