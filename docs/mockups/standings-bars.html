@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Standings bars: proposals</title>
+<link rel="stylesheet" href="../../app/static/css/style.css">
+<style>
+body{padding:20px 28px;max-width:1060px;margin:0 auto} .opt{margin-bottom:22px}
+.standings-bar-fill{animation:none!important}
+/* "you" row, all options: lit row + chip; the others sit back a little */
+.standings-row{padding:6px 10px;border:1px solid transparent}
+.standings-row:not(.is-you){opacity:.82}
+.is-you{background:linear-gradient(90deg,color-mix(in srgb,var(--team) 24%,transparent),transparent 80%);
+  border:1px solid color-mix(in srgb,var(--team) 70%,transparent);border-left:4px solid var(--team);
+  box-shadow:0 0 22px color-mix(in srgb,var(--team) 28%,transparent)}
+.is-you .standings-name{color:var(--glow);font-size:1.08em} .is-you .standings-rank{color:var(--glow);font-weight:700}
+.you-chip{font-size:.7em;letter-spacing:.1em;padding:1px 7px;margin-left:6px;background:var(--team);color:#061216;vertical-align:2px;font-family:var(--font-display)}
+/* A: lit teal glass -- the UI's own accent; neon green kept only for meaning */
+.A .standings-bar-fill{background:linear-gradient(90deg,#4E8F88,#8AC5BF);box-shadow:0 0 14px rgba(138,197,191,.55)}
+.A .standings-value{color:var(--glow);text-shadow:0 0 10px rgba(138,197,191,.45)}
+.A .is-you .standings-bar-fill{background:linear-gradient(90deg,#6FB8AE,#CFFAF0);box-shadow:0 0 22px rgba(191,243,234,.8)}
+/* B: each team's own colour (the colour of its logo) */
+.B .standings-bar-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--team) 55%,#0B1B21),var(--team));box-shadow:0 0 12px color-mix(in srgb,var(--team) 55%,transparent)}
+.B .standings-value{color:color-mix(in srgb,var(--team) 70%,white)}
+/* C: rank ladder -- leader in gold, the rest in teal, you lit in mint */
+.C .standings-bar-fill{background:linear-gradient(90deg,#3E6F72,#6FA8A0);box-shadow:0 0 10px rgba(111,168,160,.4)}
+.C .standings-row:first-child .standings-bar-fill{background:linear-gradient(90deg,#9A7B14,#E2C04A);box-shadow:0 0 16px rgba(226,192,74,.6)}
+.C .standings-value{color:var(--glow)} .C .standings-row:first-child .standings-value{color:#F0D675}
+.C .is-you .standings-bar-fill{background:linear-gradient(90deg,#5FB8AE,#BFF3EA);box-shadow:0 0 20px rgba(191,243,234,.75)}
+.opt h3{color:var(--glow)}
+</style></head><body>
+<section class="card opt A"><h3>A — Lit teal glass</h3><p class="help-text">The game's own teal, glowing like the other panels. Neon green is kept for what it means (cash up, a win), not for bars.</p><div class="standings-bars">
+<div class="standings-row" style="--team:#7A8FA6">
+ <div class="standings-rank">#1</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-06.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-09.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #4 (Elite)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:100%;width:100%"></div></div>
+ <div class="standings-value">$812,735</div></div>
+<div class="standings-row" style="--team:#D8E0DF">
+ <div class="standings-rank">#2</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-02.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-01.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #2 (Underbidder)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:90%;width:90%"></div></div>
+ <div class="standings-value">$733,315</div></div>
+<div class="standings-row is-you" style="--team:#D07A3A">
+ <div class="standings-rank">#3</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-04.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-03.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">My Product <span class="you-chip">YOU</span></div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:74%;width:74%"></div></div>
+ <div class="standings-value">$600,000</div></div>
+<div class="standings-row" style="--team:#9B8AC4">
+ <div class="standings-rank">#4</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-05.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-06.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #3 (Marketing)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:26%;width:26%"></div></div>
+ <div class="standings-value">$211,735</div></div>
+<div class="standings-row" style="--team:#C9A227">
+ <div class="standings-rank">#5</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-07.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-05.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #5 (Random)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:4%;width:4%"></div></div>
+ <div class="standings-value">$27,465</div></div>
+</div></section>
+<section class="card opt B"><h3>B — Each team in its own colour</h3><p class="help-text">Every bar is the colour of that team's logo, so bar, logo and name read as one thing. You stand out by the lit row.</p><div class="standings-bars">
+<div class="standings-row" style="--team:#7A8FA6">
+ <div class="standings-rank">#1</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-06.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-09.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #4 (Elite)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:100%;width:100%"></div></div>
+ <div class="standings-value">$812,735</div></div>
+<div class="standings-row" style="--team:#D8E0DF">
+ <div class="standings-rank">#2</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-02.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-01.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #2 (Underbidder)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:90%;width:90%"></div></div>
+ <div class="standings-value">$733,315</div></div>
+<div class="standings-row is-you" style="--team:#D07A3A">
+ <div class="standings-rank">#3</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-04.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-03.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">My Product <span class="you-chip">YOU</span></div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:74%;width:74%"></div></div>
+ <div class="standings-value">$600,000</div></div>
+<div class="standings-row" style="--team:#9B8AC4">
+ <div class="standings-rank">#4</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-05.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-06.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #3 (Marketing)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:26%;width:26%"></div></div>
+ <div class="standings-value">$211,735</div></div>
+<div class="standings-row" style="--team:#C9A227">
+ <div class="standings-rank">#5</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-07.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-05.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #5 (Random)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:4%;width:4%"></div></div>
+ <div class="standings-value">$27,465</div></div>
+</div></section>
+<section class="card opt C"><h3>C — Leader in gold, the rest teal</h3><p class="help-text">Gold for first place (the premium gold already used elsewhere), calm teal for everyone else, and you lit in bright mint.</p><div class="standings-bars">
+<div class="standings-row" style="--team:#7A8FA6">
+ <div class="standings-rank">#1</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-06.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-09.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #4 (Elite)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:100%;width:100%"></div></div>
+ <div class="standings-value">$812,735</div></div>
+<div class="standings-row" style="--team:#D8E0DF">
+ <div class="standings-rank">#2</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-02.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-01.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #2 (Underbidder)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:90%;width:90%"></div></div>
+ <div class="standings-value">$733,315</div></div>
+<div class="standings-row is-you" style="--team:#D07A3A">
+ <div class="standings-rank">#3</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-04.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-03.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">My Product <span class="you-chip">YOU</span></div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:74%;width:74%"></div></div>
+ <div class="standings-value">$600,000</div></div>
+<div class="standings-row" style="--team:#9B8AC4">
+ <div class="standings-rank">#4</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-05.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-06.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #3 (Marketing)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:26%;width:26%"></div></div>
+ <div class="standings-value">$211,735</div></div>
+<div class="standings-row" style="--team:#C9A227">
+ <div class="standings-rank">#5</div>
+ <div class="standings-avatar"><img src="../../app/static/img/avatars/factory-07.png" alt=""></div>
+ <div class="standings-name"><img src="../../app/static/img/badges/logo-05.png" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">Bot #5 (Random)</div>
+ <div class="standings-bar-track"><div class="standings-bar-fill" style="--bar-pct:4%;width:4%"></div></div>
+ <div class="standings-value">$27,465</div></div>
+</div></section>
+</body></html>

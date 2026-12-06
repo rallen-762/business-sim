@@ -94,7 +94,7 @@
          slide into the new one. Without scripts it simply shows the new order. #}
       {% set moved = row.rank_delta is not none and row.prior_profit is not none %}
       {% if moved %}{% set from_pct = [((row.prior_profit / top * 100) if row.prior_profit > 0 else 2), 100]|min %}{% endif %}
-      <div class="present-row" style="--row-delay: {{ (standings|length - loop.index) * 220 }}ms; animation-delay: {{ (standings|length - loop.index) * 220 }}ms;"
+      <div class="present-row{{ ' is-you' if you_id is defined and row.firm.id == you_id }}" style="--row-delay: {{ (standings|length - loop.index) * 220 }}ms; animation-delay: {{ (standings|length - loop.index) * 220 }}ms;"
            data-value="{{ row.cum_profit|round|int }}"{% if moved %} data-from-rank="{{ row.rank + row.rank_delta }}" data-from-value="{{ row.prior_profit|round|int }}" data-from-pct="{{ from_pct|round(1) }}"{% endif %}>
         <div class="present-rank">{{ row.rank }}</div>
         <div class="present-marks">
@@ -103,7 +103,7 @@
           {% if row.firm.product_icon %}<img src="{{ url_for('static', filename='img/products/' ~ row.firm.product_icon) }}" alt="">{% endif %}
         </div>
         <div class="present-name">
-          {{ row.firm.team_name }}
+          {% if you_id is defined and row.firm.id == you_id %}<span class="you-chip you-first">YOU</span> {% endif %}{{ row.firm.team_name }}
           {% if row.firm.bankrupt %}<span class="present-bankrupt">BANKRUPT</span>{% endif %}
         </div>
         <div class="present-delta">

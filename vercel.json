@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "index.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{tests/**,docs/**,assets/**,tools/**,instance/**,venv/**,public/**,app/static/**}"
+    }
+  }
+}

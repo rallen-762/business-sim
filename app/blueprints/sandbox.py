@@ -406,6 +406,7 @@ def results(world_id):
         finale_at=finale_delay_seconds(len(scene_standings), True),
         exit_url=url_for("market.dashboard"),
         exit_title="Back to the Market Dashboard",
+        you_id=firm.id,   # the viewer's own row is lit
     )
 
 

@@ -2686,3 +2686,41 @@ table.compact.decisions-table th, table.compact.decisions-table td { padding: 6p
 .h3-note { font-size: var(--fs-small); font-weight: 400; color: var(--text-secondary); letter-spacing: 0; text-shadow: none; white-space: normal; }
 /* The section's name, prominent and lit like the other hero text. */
 .demand-title { color: var(--glow); font-size: 1.3em; text-shadow: 0 0 14px rgba(138, 197, 191, 0.55); margin-right: 0.15em; }
+
+/* =====================================================================
+   STANDINGS BARS: LIT TEAL GLASS, YOUR ROW LIT (Robert, 2026-12-06, option A)
+   The neon green is the "positive" colour (cash up, a win); it was being used
+   as decoration on every bar. Bars are now the game's teal, glowing like the
+   other panels; a loss is still red. The viewer's own row is lit mint with a
+   YOU tag so it can be found at a glance (the market dashboard, and the
+   standings board when it is on a team's own screen).
+   ===================================================================== */
+.standings-bar-fill.positive, .present-bar-fill.positive {
+  background: linear-gradient(90deg, #4E8F88, #8AC5BF);
+  box-shadow: 0 0 14px rgba(138, 197, 191, 0.55);
+}
+.standings-value.positive, .present-value.positive { color: var(--glow); text-shadow: 0 0 10px rgba(138, 197, 191, 0.45); }
+.standings-row { padding: 6px 10px; border: 1px solid transparent; }
+.standings-bars:has(.is-you) .standings-row:not(.is-you) { opacity: 0.82; }
+.standings-row.is-you, .present-row.is-you {
+  background: linear-gradient(90deg, rgba(138, 197, 191, 0.24), transparent 80%);
+  border: 1px solid rgba(138, 197, 191, 0.7);
+  border-left: 4px solid var(--mint);
+  box-shadow: 0 0 22px rgba(138, 197, 191, 0.28);
+}
+.present-row.is-you { border: 3px solid var(--mint); box-shadow: 0 0 2vw rgba(138, 197, 191, 0.4); }
+.is-you .standings-bar-fill.positive, .is-you .present-bar-fill.positive {
+  background: linear-gradient(90deg, #6FB8AE, #CFFAF0);
+  box-shadow: 0 0 22px rgba(191, 243, 234, 0.8);
+}
+.is-you .standings-name, .is-you .present-name { color: var(--glow); }
+.is-you .standings-name { font-size: 1.08em; }
+.is-you .standings-rank { color: var(--glow); font-weight: 700; }
+.you-chip {
+  display: inline-block; font-family: var(--font-display); font-weight: 700; font-size: 0.7em;
+  letter-spacing: 0.1em; padding: 1px 7px; margin-left: 6px; vertical-align: 2px;
+  background: var(--mint); color: #061216;
+}
+.you-chip.you-first { margin: 0 8px 0 0; }
+/* Room for a 24-character name plus the YOU tag; the bar gives up the difference. */
+.standings-row { grid-template-columns: 2.4rem 36px minmax(250px, 1.4fr) minmax(90px, 3fr) auto; }

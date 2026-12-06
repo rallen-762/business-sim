@@ -64,6 +64,28 @@ def create_app(config_overrides=None):
     if config_overrides:
         app.config.update(config_overrides)
 
+    # In production (a real DATABASE_URL), refuse to start on the placeholder
+    # secrets above. They are public in this repo, so a live site running on
+    # them would let anyone forge a login cookie or guess the teacher password.
+    # Failing loudly at startup beats running quietly and insecurely.
+    if "DATABASE_URL" in os.environ and not app.config.get("TESTING"):
+        missing = [name for name, default in (("SECRET_KEY", "dev-secret-change-me"),
+                                              ("TEACHER_PASSWORD", "dev-teacher-change-me"))
+                   if os.environ.get(name, default) == default]
+        if missing:
+            raise RuntimeError(
+                "Set " + " and ".join(missing) + " in the host's environment settings "
+                "(not the placeholder defaults) before running with a real DATABASE_URL.")
+
+    # Postgres in production sits behind a serverless host and a database that
+    # sleeps when idle (Neon): connections go stale between requests, so check
+    # one before using it, and keep the pool small -- every serverless instance
+    # holds its own.
+    if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql"):
+        app.config.setdefault("SQLALCHEMY_ENGINE_OPTIONS", {
+            "pool_pre_ping": True, "pool_size": 2, "max_overflow": 2, "pool_recycle": 240,
+        })
+
     # The test suite creates the app via config_overrides without ever
     # setting a real DATABASE_URL env var, so env-based IS_LOCAL_DEV
     # detection alone would silently bypass the password check under
