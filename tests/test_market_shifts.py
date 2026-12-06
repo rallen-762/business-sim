@@ -352,11 +352,14 @@ def test_a_teacher_world_has_no_events_unless_asked(app):
     assert World.query.filter_by(name="Period 4").one().events_enabled is False
 
 
-def test_market_shifts_is_offered_inside_the_sandbox_card(client):
+def test_market_shifts_has_its_own_box_on_the_title_screen(client):
+    # Robert, 2026-12-06: Play Sandbox and Play Market Shifts are two boxes,
+    # not two buttons in one (it was inside the Sandbox card until then).
     page = client.get("/login").data.decode()
     assert "Market Shifts" in page
     assert "/sandbox/market-shifts" in page
-    assert "login-panel-shifts" not in page, "it is no longer its own card"
+    assert page.count('class="card login-panel ') == 4
+    assert "login-panel-shifts" in page
 
 
 # --- supply transparency: the shown cost must be the charged cost ---------- #

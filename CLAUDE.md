@@ -84,7 +84,9 @@ Established look — match it rather than introducing a parallel style. All
 tokens live in `app/static/css/style.css`; read them there rather than
 hardcoding a colour.
 
-- **Skyline** (Robert chose it 2026-12-04 from three mockups in `docs/mockups/`):
+- **Skyline** (Robert chose it 2026-12-04 from three mockups in `docs/mockups/`). It is a SHADING
+  treatment -- boxes and cells as lit glass -- **not a picture**; never swap or edit the banner or
+  wallpaper art in its name (Robert, 2026-12-06, after exactly that mistake):
   the banner's night city sits behind every page (scaled to the window, its
   painted title hidden behind the top bar), and panels are **lit glass** over
   it: `--panel` is translucent night teal with a 1px `--glass-line` border and

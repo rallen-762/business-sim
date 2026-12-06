@@ -2129,7 +2129,7 @@ input[type=text], input[type=password], input[type=number], select, textarea {
 .tier-switch-key img { width: 28px; height: 28px; opacity: 0.6; }
 .tier-switch-key:hover { color: var(--text); }
 .tier-switch-key:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
-.tier-switch-key.t-entry { --tc: #8FA3BA; } .tier-switch-key.t-mid { --tc: #6FA8A0; } .tier-switch-key.t-premium { --tc: #C9A227; }
+.tier-switch-key.t-entry { --tc: #8FA3BA; } .tier-switch-key.t-mid { --tc: #8FBF8F; } .tier-switch-key.t-premium { --tc: #C9A227; }
 .tier-switch-key.is-on { background: var(--tc); color: #061216; box-shadow: 0 0 18px color-mix(in srgb, var(--tc) 55%, transparent); }
 .tier-switch-key.is-on img { opacity: 1; filter: brightness(0.25); }
 
@@ -2233,7 +2233,7 @@ button.win { cursor: pointer; touch-action: manipulation; }
   transition: grid-template-columns 260ms var(--press-ease); }
 .tier-card { --tc: var(--mint); display: flex; flex-direction: column; min-width: 0;
   border: 1px solid var(--glass-line); background: rgba(0, 0, 0, 0.3); }
-.tier-card.t-entry { --tc: #8FA3BA; } .tier-card.t-mid { --tc: #6FA8A0; } .tier-card.t-premium { --tc: #C9A227; }
+.tier-card.t-entry { --tc: #8FA3BA; } .tier-card.t-mid { --tc: #8FBF8F; } .tier-card.t-premium { --tc: #C9A227; }
 .tier-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; padding: 12px 14px;
   background: none; border: 0; text-align: left; color: var(--text); font: 16px var(--font-body); cursor: pointer;
   text-transform: none; letter-spacing: 0; touch-action: manipulation; }
@@ -2487,3 +2487,141 @@ table.compact.decisions-table th, table.compact.decisions-table td { padding: 6p
 /* letter-spacing adds a gap after the last letter, which pulled "WINS" left of
    its own centre; the same amount of padding on the left puts it back. */
 .finale-wins { padding-left: 0.4em; }
+
+/* =====================================================================
+   TITLE + SETUP SCREENS, SKYLINE SHADING (Robert, 2026-12-06)
+   "Skyline" is the SHADING of boxes and cells (lit glass, a bright top edge,
+   a colour wash fading down -- as on the Your Potential Customers cards), not
+   a picture. The banners and wallpaper are Robert's own art and are left
+   exactly as delivered. The title and setup cards were still opaque slate
+   with heavy coloured frames and a purple Market Shifts button.
+   ===================================================================== */
+
+/* ONE scene, scaled as one. The picture is no longer capped by window height
+   (which cropped the guy out on short windows while the cards kept following
+   the width): it always shows the whole artwork, scaled with the width, minus
+   only the empty water at the bottom. The cards sit under it at the same
+   scale; narrower windows make the boxes narrower, never a different layout
+   until they stack. */
+.login-hero { aspect-ratio: 2048 / 620; max-height: none; background-size: cover; background-position: top center; }
+.login-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: min(90vw, 1360px); gap: 16px; padding-left: 0; padding-right: 0; }
+@media (max-width: 1000px) { .login-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .login-grid { grid-template-columns: 1fr; } }
+
+/* Lit-glass cards: a bright top edge in the card's own colour (all from the
+   palette used elsewhere: teal accent, tier slate and sage, music orange), a
+   wash of that colour fading down, a glass outline and a faint glow. */
+.login-panel, .sandbox-panels > .card {
+  --lit: var(--accent-primary);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--lit) 16%, transparent), transparent 55%),
+    var(--panel);
+  border: 1px solid var(--glass-line);
+  border-top: 3px solid var(--lit);
+  box-shadow: inset 0 1px 0 rgba(191, 243, 234, 0.18), 0 0 30px color-mix(in srgb, var(--lit) 14%, transparent),
+              0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.login-panel-classroom { --lit: #6FA8A0; }
+.login-panel-sandbox   { --lit: #8FBF8F; }
+.login-panel-shifts    { --lit: #D07A3A; }
+.login-panel-teacher   { --lit: #7A8FA6; }
+.login-panel h2 { color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.4); }
+
+/* The buttons are shaded the same way as the cards: glass in the card's own
+   colour with a bright top edge and a wash fading down, not a flat slab. They
+   keep the press (offset shadow, dip on hover, sink on click). */
+.login-panel .btn {
+  --press-shadow: #061216;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--lit) 46%, transparent), color-mix(in srgb, var(--lit) 14%, transparent)),
+    var(--panel-alt-dark);
+  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--lit) 60%, transparent);
+  border-top: 3px solid color-mix(in srgb, var(--lit) 80%, white);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--lit) 70%, transparent);
+  box-shadow: var(--press-lift) var(--press-lift) 0 var(--press-shadow), 0 0 18px color-mix(in srgb, var(--lit) 22%, transparent);
+}
+.login-panel .btn:hover:not(:disabled), .sandbox-panels .btn.full:hover:not(:disabled) { filter: brightness(1.18); }
+.sandbox-panels > .card .btn.full {
+  --press-shadow: #061216;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lit) 46%, transparent), color-mix(in srgb, var(--lit) 14%, transparent)), var(--panel-alt-dark);
+  color: #fff; border: 1px solid color-mix(in srgb, var(--lit) 60%, transparent);
+  border-top: 3px solid color-mix(in srgb, var(--lit) 80%, white);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--lit) 70%, transparent);
+  box-shadow: var(--press-lift) var(--press-lift) 0 var(--press-shadow), 0 0 18px color-mix(in srgb, var(--lit) 22%, transparent);
+}
+
+
+/* Info notes: lit glass, not an opaque slab. */
+.info-note { background: rgba(138, 197, 191, 0.08); border-color: var(--glass-line); border-left: 3px solid var(--mint); }
+
+/* Celebrity endorsements: shaded like the customer cards (lit top edge, a wash
+   fading down, a glow when picked). One colour for all four on purpose: a
+   colour per endorser would read as "this one is for that customer group"
+   (the cards above are colour-coded by group), and which endorser fits whom is
+   meant to be found by playing. */
+.celeb-face {
+  --celeb-lit: color-mix(in srgb, var(--mint) 78%, white);
+  border-top: 4px solid var(--celeb-lit);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--mint) 24%, transparent), transparent 55%),
+    var(--panel);
+}
+.celeb-name { color: var(--celeb-lit); }
+.celeb-choice:hover .celeb-face { box-shadow: 0 0 18px rgba(138, 197, 191, 0.22), 2px 2px 0 #061216; }
+.celeb-choice input:checked + .celeb-face {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--glow) 38%, transparent), transparent 75%),
+    var(--panel);
+  border-top-color: var(--glow);
+}
+.celeb-choice input:checked + .celeb-face .celeb-name { color: #fff; }
+/* "No endorsement" is the absence of a pick: unlit. */
+.celeb-none .celeb-face { border-top-color: var(--glass-line); background: var(--panel); }
+.celeb-none .celeb-name { color: var(--text-secondary); }
+.celeb-choice.celeb-none input:checked + .celeb-face { background: var(--panel); border-top-color: var(--glass-line); }
+.celeb-choice.celeb-none input:checked + .celeb-face .celeb-name { color: var(--glow); }
+
+/* =====================================================================
+   SKYLINE SHADING ON THE TEACHER DASHBOARD (Robert, 2026-12-06)
+   Same recipe as Your Potential Customers: every box is lit glass with a
+   bright top edge in its own colour and a wash fading down; buttons are
+   shaded in that colour too (they keep the press); table rows light on
+   hover. Scoped to .skyline-lit so other pages are untouched until asked.
+   Colours are the ones used elsewhere: teal accent, tier slate and sage,
+   music orange, casual pink.
+   ===================================================================== */
+.skyline-lit .card { --lit: #6FA8A0; }
+.skyline-lit .lit-teal   { --lit: #6FA8A0; }
+.skyline-lit .lit-sage   { --lit: #8FBF8F; }
+.skyline-lit .lit-orange { --lit: #D07A3A; }
+.skyline-lit .lit-pink   { --lit: #C77D99; }
+.skyline-lit .lit-slate  { --lit: #7A8FA6; }
+.skyline-lit .card {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--lit) 16%, transparent), transparent 55%),
+    var(--panel);
+  border: 1px solid var(--glass-line);
+  border-top: 3px solid var(--lit);
+  box-shadow: inset 0 1px 0 rgba(191, 243, 234, 0.18), 0 0 30px color-mix(in srgb, var(--lit) 12%, transparent),
+              0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.skyline-lit .card h2, .skyline-lit .card h3 { color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.35); }
+.skyline-lit .btn:not(.danger) {
+  --press-shadow: #061216;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--lit) 46%, transparent), color-mix(in srgb, var(--lit) 14%, transparent)),
+    var(--panel-alt-dark);
+  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--lit) 60%, transparent);
+  border-top: 3px solid color-mix(in srgb, var(--lit) 80%, white);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--lit) 70%, transparent);
+  box-shadow: var(--press-lift) var(--press-lift) 0 var(--press-shadow), 0 0 18px color-mix(in srgb, var(--lit) 22%, transparent);
+}
+.skyline-lit .btn:not(.danger):hover:not(:disabled) { filter: brightness(1.18); }
+.skyline-lit table th { color: var(--text-secondary); border-bottom: 1px solid var(--glass-line); }
+.skyline-lit table td { border-bottom: 1px solid rgba(138, 197, 191, 0.12); }
+.skyline-lit tbody tr:hover td { background: color-mix(in srgb, var(--lit) 12%, transparent); }
+.skyline-lit .tool-card > summary { cursor: pointer; }
+.skyline-lit .tools-title { color: var(--mint); text-shadow: 0 0 12px rgba(138, 197, 191, 0.35); }
+.skyline-lit .tool-grid { margin-bottom: 20px; }

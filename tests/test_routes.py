@@ -688,7 +688,10 @@ def test_market_dashboard_shows_standings_ranking_pie_and_segments(client):
     body = resp.data.decode()
     assert 'class="standings-bars"' in body
     assert "standings-bar-fill" in body
-    assert "Round Totals" in body
+    # This round's results come FIRST; the running totals are labelled as such.
+    assert "Round 1 results" in body and "Standings so far" in body
+    assert body.index("Round 1 results") < body.index("Standings so far")
+    assert "Total units sold" in body and "Total profit" in body
     assert "Market Share" in body
     assert "Customer Segments" in body
     assert "Budget Shoppers" in body and "Casual/Style-Conscious" in body
@@ -1305,6 +1308,52 @@ def test_projector_view_shows_standings_and_is_read_only(app, client):
     assert f"/teacher/worlds/{world_id}" in body
 
 
+def test_standings_rows_carry_last_rounds_place_for_the_slide(app, client):
+    # The Kahoot-style move (static/js/standings-move.js) starts each row in
+    # last round's order from data on the row. Round 1 has no history, so the
+    # board must render plain (and the script must find nothing to move).
+    world_id = create_world(client, slots=2)
+    for slot, price in ((1, "60"), (2, "90")):
+        register_firm(client, world_id, slot, f"Team{slot}")
+        submit_decision(client, price=price, production_qty="10000")
+        client.get("/logout")
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")
+    body = client.get(f"/teacher/worlds/{world_id}/present").data.decode()
+    assert "js/standings-move.js" in body
+    assert "data-from-rank" not in body and body.count('data-value="') == 2
+
+    # Round 2: every row now says where it stood and what it had.
+    client.post(f"/teacher/worlds/{world_id}/advance")   # transition -> round 2 open
+    client.get("/teacher/logout")
+    for slot in (1, 2):
+        client.post(f"/login/{world_id}/{slot}", data={"password": "secret123"})
+        submit_decision(client, price="80", production_qty="10000")
+        client.get("/logout")
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")
+    body = client.get(f"/teacher/worlds/{world_id}/present").data.decode()
+    assert body.count("data-from-rank=") == 2 and body.count("data-from-value=") == 2
+    assert body.count("data-from-pct=") == 2
+
+
+def test_teacher_home_lists_the_latest_ten_worlds_and_tools_come_first(app, client):
+    # Robert, 2026-12-06: Tools sit above Your Worlds, and Your Worlds is
+    # capped at the 10 most recent (nothing is deleted; ?all=1 shows them all).
+    teacher_login(client)
+    for i in range(12):
+        create_world(client, name=f"Period {i + 1}", slots=2)
+    body = client.get("/teacher/").data.decode()
+    assert body.index("<h3>Animation Preview</h3>") < body.index("<h3>Your Worlds</h3>")
+    assert body.index("Create a World") < body.index("<h3>Animation Preview</h3>")
+    listed = body.split("<h3>Your Worlds</h3>", 1)[1]
+    assert listed.count("<tr>") == 10 + 1   # ten worlds + the header row
+    assert "Showing the latest 10 of 12" in body
+    assert "Period 12" in listed and "Period 1</td>" not in listed
+    everything = client.get("/teacher/?all=1").data.decode().split("<h3>Your Worlds</h3>", 1)[1]
+    assert everything.count("<tr>") == 12 + 1
+
+
 def test_projector_view_before_any_round_does_not_crash(app, client):
     world_id = create_world(client)
     body = client.get(f"/teacher/worlds/{world_id}/present").data.decode()
@@ -1508,15 +1557,17 @@ def test_rd_and_ad_spend_have_no_free_entry_box(client):
 
 def test_market_dashboard_shows_the_tier_beside_every_price(client):
     # A price means little without its tier ($90 is cheap for Premium, steep
-    # for Entry), so both price tables carry a Tier column.
+    # for Entry), so the price table carries a Tier column -- and the
+    # running-totals table has no price at all (a total has no single price).
     world_id = create_world(client, slots=1)
     register_firm(client, world_id, 1, "Nike")
     submit_decision(client, track="Premium", price="95", production_qty="10000")
     client.post(f"/teacher/worlds/{world_id}/advance")
 
     body = client.get("/market").data.decode("utf-8")
-    assert body.count("<th>Tier</th><th>Price</th>") == 2
-    assert body.count('<span class="tier-chip"') >= 2
+    assert body.count("<th>Tier</th><th>Price</th>") == 1
+    assert body.count("<th>Price</th>") == 1
+    assert body.count('<span class="tier-chip"') >= 1
     assert "img/tiers/premium.png" in body
 
 

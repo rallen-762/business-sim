@@ -25,6 +25,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from app.avatars import BADGE_COLOURS as _BY_FILE  # noqa: E402  -- the one source
+from app.market_data import TIER_ACCENTS as _TIERS  # noqa: E402  -- the one source
 TOOLS = ROOT / "tools"
 OUT = ROOT / "app" / "static" / "img"
 
@@ -33,8 +34,8 @@ OUT = ROOT / "app" / "static" / "img"
 BADGE_COLOURS = {int(name[5:7]): colour for name, colour in _BY_FILE.items()}
 INK = "#0B1B21"   # the banner's near-black
 MINT = "#8AC5BF"  # the banner's pale mint
-# Must match TIER_ACCENTS in app/market_data.py.
-TIER_COLOURS = {"entry": "#7A8FA6", "mid": "#6FA8A0", "premium": "#C9A227"}
+# Same colours as TIER_ACCENTS in app/market_data.py (imported, so they cannot drift).
+TIER_COLOURS = {name.lower(): colour for name, colour in _TIERS.items()}
 
 # (source svg, symbol id, colour, size, output path)
 JOBS = (

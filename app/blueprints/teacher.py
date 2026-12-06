@@ -77,6 +77,9 @@ from app.market_data import (
 from app.scouting_report import build_scouting_report
 from app.models import Firm, RoundDecision, RoundResult, RoundSnapshot, SegmentRoundResult, World
 
+# How many class periods the teacher home lists before "show all".
+WORLDS_SHOWN = 10
+
 bp = Blueprint("teacher", __name__, url_prefix="/teacher")
 
 
@@ -113,10 +116,14 @@ def dashboard():
     # Classroom worlds only. Sandbox and bots-only worlds are the player's
     # or a balance run's, not a class period -- listing them here would bury
     # real periods under throwaway runs.
-    worlds = (
+    all_worlds = (
         World.query.filter_by(mode="classroom")
         .order_by(World.created_at.desc()).all()
     )
+    # Your Worlds shows the 10 most recent (Robert, 2026-12-06: the list had
+    # grown far too long). Nothing is deleted; ?all=1 shows every one.
+    show_all = request.args.get("all") == "1"
+    worlds = all_worlds if show_all else all_worlds[:WORLDS_SHOWN]
     # Balance runs are listed separately rather than in Your Worlds: they'd
     # bury real class periods, but a finished run still has to be reachable
     # after you navigate away from it.
@@ -127,7 +134,7 @@ def dashboard():
     )
     return render_template(
         "teacher_dashboard.html",
-        worlds=worlds,
+        worlds=worlds, worlds_total=len(all_worlds), worlds_shown_cap=WORLDS_SHOWN, show_all=show_all,
         balance_runs=balance_runs,
         bot_order=tuple(BOT_PROFILES),
         bot_profiles=BOT_PROFILES,

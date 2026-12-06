@@ -204,9 +204,10 @@ def segment_traits(segment: str):
     ]
 
 # One colour per product tier, so scanning the Leading Tier row shows the
-# tier mix at a glance. Entry/Mid/Premium read as slate -> teal -> gold,
+# tier mix at a glance. Entry/Mid/Premium read as slate -> sage green -> gold (blue to green to
+# yellow, a natural ladder; Mid was the teal that is also the UI's accent, 2026-12-06),
 # i.e. the same "steps up" ordering the tiers themselves have.
-TIER_ACCENTS = {"Entry": "#7A8FA6", "Mid": "#6FA8A0", "Premium": "#C9A227"}
+TIER_ACCENTS = {"Entry": "#7A8FA6", "Mid": "#8FBF8F", "Premium": "#C9A227"}
 
 # What a tier IS, shown under its name on the tier cards (Robert's wording,
 # 2026-12-05). Deliberately about what goes into the product -- it explains
@@ -268,6 +269,7 @@ def standings_with_rank_delta(world):
     if not rows or latest is None or latest < 2:
         for row in rows:
             row["rank_delta"] = None
+            row["prior_profit"] = None
         return rows
 
     prior_totals = (
@@ -288,10 +290,15 @@ def standings_with_rank_delta(world):
         key=lambda r: (-(r.cum_profit or 0), firms_by_id[r.firm_id].slot_number),
     )
     prior_rank = {r.firm_id: i for i, r in enumerate(prior_sorted, start=1)}
+    prior_profit = {r.firm_id: float(r.cum_profit or 0) for r in prior_sorted}
 
     for row in rows:
         was = prior_rank.get(row["firm"].id)
         row["rank_delta"] = (was - row["rank"]) if was else None
+        # Where this firm's total stood before the round: the board animates
+        # from it (rows start in last round's order, bars and figures grow
+        # from these numbers) -- the Kahoot-style move. None = no history.
+        row["prior_profit"] = prior_profit.get(row["firm"].id) if was else None
     return rows
 
 
@@ -871,7 +878,7 @@ ROW_STAGGER_MS = 220            # must match the per-row delay in present.html
 ROW_REVEAL_SECONDS = 0.6
 # How long 1st place sits on the scoreboard before the finale takes over.
 # Was 2.0: the winner (revealed last) was on screen for barely a moment.
-STANDINGS_READ_SECONDS = 2.6
+STANDINGS_READ_SECONDS = 3.0
 
 # --- The walk-in's clock --------------------------------------------------
 # One source for the scene's timing, read by present.html (the mall_timing

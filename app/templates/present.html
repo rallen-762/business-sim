@@ -89,7 +89,13 @@
       {# Reveal runs LAST place first so the leader lands last -- the
          animation delay is inverted against the row index. #}
       {% for row in standings %}
-      <div class="present-row" style="--row-delay: {{ (standings|length - loop.index) * 220 }}ms; animation-delay: {{ (standings|length - loop.index) * 220 }}ms;">
+      {# Kahoot-style move (static/js/standings-move.js): last round's rank and
+         total ride on the row, so the board can start in the old order and
+         slide into the new one. Without scripts it simply shows the new order. #}
+      {% set moved = row.rank_delta is not none and row.prior_profit is not none %}
+      {% if moved %}{% set from_pct = [((row.prior_profit / top * 100) if row.prior_profit > 0 else 2), 100]|min %}{% endif %}
+      <div class="present-row" style="--row-delay: {{ (standings|length - loop.index) * 220 }}ms; animation-delay: {{ (standings|length - loop.index) * 220 }}ms;"
+           data-value="{{ row.cum_profit|round|int }}"{% if moved %} data-from-rank="{{ row.rank + row.rank_delta }}" data-from-value="{{ row.prior_profit|round|int }}" data-from-pct="{{ from_pct|round(1) }}"{% endif %}>
         <div class="present-rank">{{ row.rank }}</div>
         <div class="present-marks">
           {% if row.firm.avatar %}<img src="{{ url_for('static', filename='img/avatars/' ~ row.firm.avatar) }}" alt="">{% endif %}
@@ -220,5 +226,6 @@
     {% endif %}
   </script>
   <script src="{{ url_for('static', filename='js/storefront.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/standings-move.js') }}"></script>
 </body>
 </html>

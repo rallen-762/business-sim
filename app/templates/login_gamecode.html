@@ -19,20 +19,24 @@
       </form>
     </section>
 
-    {# No password here any more, so this card has no form: it is a plain
-       link styled as the same button the other two submit with. One fewer
-       credential-shaped input on a page that has been flagged by Safe
-       Browsing before (see LESSONS_LEARNED 1). #}
+    {# No password here any more, so these two cards have no form: each is a
+       plain link styled as the same button the other cards submit with. One
+       fewer credential-shaped input on a page that has been flagged by Safe
+       Browsing before (see LESSONS_LEARNED 1). Sandbox and Market Shifts are
+       the same game with and without the news events, but each gets its own
+       box so neither competes for the other's button. #}
     <section class="card login-panel login-panel-sandbox">
       <h2>Sandbox Mode</h2>
       <p class="help-text">Practicing on your own? Play against bots without joining a classroom game.</p>
-      {# Market Shifts is the same sandbox game with scripted events on, so it
-         lives in this card rather than competing with it for a column. The
-         two actions bottom-anchor together, like the form in the other cards. #}
-      <div class="login-panel-action login-panel-action-pair">
+      <div class="login-panel-action">
         <a class="btn full login-button-sandbox" href="{{ url_for('sandbox.home') }}">Play Sandbox</a>
-        <a class="btn full login-button-shifts" href="{{ url_for('sandbox.market_shifts_home') }}">Market Shifts</a>
-        <p class="login-action-note">Market Shifts adds four news events that change supply and demand as you play.</p>
+      </div>
+    </section>
+    <section class="card login-panel login-panel-shifts">
+      <h2>Market Shifts</h2>
+      <p class="help-text">The sandbox game with four news events that change supply and demand as you play.</p>
+      <div class="login-panel-action">
+        <a class="btn full login-button-shifts" href="{{ url_for('sandbox.market_shifts_home') }}">Play Market Shifts</a>
       </div>
     </section>
     <section class="card login-panel login-panel-teacher">

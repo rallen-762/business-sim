@@ -36,59 +36,8 @@
   {% if latest_round is none %}
     <p class="help-text">No rounds have been processed yet &mdash; check back after Round 1 is processed.</p>
   {% else %}
-  <p class="help-text">Showing standings through Round {{ latest_round }}.</p>
-
-  <div class="standings-bars">
-    {% for row in standings %}
-    <div class="standings-row">
-      <div class="standings-rank">#{{ loop.index }}</div>
-      <div class="standings-avatar">
-        {% if row.firm.avatar %}<img src="{{ url_for('static', filename='img/avatars/' ~ row.firm.avatar) }}" alt="">{% endif %}
-      </div>
-      <div class="standings-name">
-        {% if row.firm.badge %}<img src="{{ url_for('static', filename='img/badges/' ~ row.firm.badge) }}" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">{% endif %}
-        {{ row.firm.team_name }}{% if row.firm.bankrupt %} <span class="badge bankrupt">Bankrupt</span>{% endif %}
-      </div>
-      <div class="standings-bar-track">
-        <div class="standings-bar-fill {{ 'negative' if row.cum_profit < 0 else 'positive' }}" style="--bar-pct: {{ row.bar_pct }}%; animation-delay: {{ loop.index0 * 80 }}ms;"></div>
-      </div>
-      <div class="standings-value {{ 'value negative' if row.cum_profit < 0 else 'value positive' }}">{{ (row.cum_profit)|money }}</div>
-    </div>
-    {% endfor %}
-  </div>
-
-  <div style="overflow-x:auto;">
-  <table>
-    <thead><tr><th>Rank</th><th>Company</th><th>Tier</th><th>Price</th><th>Units Sold</th><th>Revenue</th><th>Profit</th></tr></thead>
-    <tbody>
-      {% for row in standings %}
-      <tr class="{{ 'bankrupt' if row.firm.bankrupt }}">
-        <td>{{ loop.index }}</td>
-        <td>{{ row.firm.team_name }}{% if row.firm.bankrupt %} <span class="badge bankrupt">Bankrupt</span>{% endif %}</td>
-        <td>{{ tier_cell(row.latest_track) }}</td>
-        <td>{{ "${:,.2f}".format(row.latest_price) if row.latest_price is not none else "—" }}</td>
-        <td>{{ "{:,.0f}".format(row.cum_units) }}</td>
-        <td>{{ (row.cum_revenue)|money }}</td>
-        <td class="{{ 'value negative' if row.cum_profit < 0 else 'value positive' }}">{{ (row.cum_profit)|money }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
-
-  <p style="margin-top:14px;">
-    {% if session.get('is_teacher') %}
-      <a class="btn secondary" href="{{ url_for('teacher.intel', world_id=world.id) }}">View Competitive Intelligence Report</a>
-    {% else %}
-      <a class="btn secondary" href="{{ url_for('market.intel') }}">View Competitive Intelligence Report</a>
-    {% endif %}
-  </p>
-  {% endif %}
-</div>
-
-{% if latest_round is not none %}
-<div class="card">
-  <h3>Round Totals</h3>
+  <h3>Round {{ selected_round }} results</h3>
+  <p class="help-text" style="margin-top:0;">What each company did and sold in this one round. Pick another round to look back.</p>
   <form method="get" style="margin-bottom:14px;">
     <label for="round" style="display:inline;margin-right:8px;">Round:</label>
     <select id="round" name="round" onchange="this.form.submit()" style="width:auto;display:inline-block;">
@@ -115,6 +64,57 @@
     </tbody>
   </table>
   </div>
+  <p style="margin-top:14px;">
+    {% if session.get('is_teacher') %}
+      <a class="btn secondary" href="{{ url_for('teacher.intel', world_id=world.id) }}">View Competitive Intelligence Report</a>
+    {% else %}
+      <a class="btn secondary" href="{{ url_for('market.intel') }}">View Competitive Intelligence Report</a>
+    {% endif %}
+  </p>
+  {% endif %}
+</div>
+
+{% if latest_round is not none %}
+<div class="card">
+  <h3>Standings so far</h3>
+  <p class="help-text" style="margin-top:0;">Running totals for every round through Round {{ latest_round }}. Total profit decides the ranking.</p>
+
+  <div class="standings-bars">
+    {% for row in standings %}
+    <div class="standings-row">
+      <div class="standings-rank">#{{ loop.index }}</div>
+      <div class="standings-avatar">
+        {% if row.firm.avatar %}<img src="{{ url_for('static', filename='img/avatars/' ~ row.firm.avatar) }}" alt="">{% endif %}
+      </div>
+      <div class="standings-name">
+        {% if row.firm.badge %}<img src="{{ url_for('static', filename='img/badges/' ~ row.firm.badge) }}" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:6px;">{% endif %}
+        {{ row.firm.team_name }}{% if row.firm.bankrupt %} <span class="badge bankrupt">Bankrupt</span>{% endif %}
+      </div>
+      <div class="standings-bar-track">
+        <div class="standings-bar-fill {{ 'negative' if row.cum_profit < 0 else 'positive' }}" style="--bar-pct: {{ row.bar_pct }}%; animation-delay: {{ loop.index0 * 80 }}ms;"></div>
+      </div>
+      <div class="standings-value {{ 'value negative' if row.cum_profit < 0 else 'value positive' }}">{{ (row.cum_profit)|money }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr><th>Rank</th><th>Company</th><th>Total units sold</th><th>Total revenue</th><th>Total profit</th></tr></thead>
+    <tbody>
+      {% for row in standings %}
+      <tr class="{{ 'bankrupt' if row.firm.bankrupt }}">
+        <td>{{ loop.index }}</td>
+        <td>{{ row.firm.team_name }}{% if row.firm.bankrupt %} <span class="badge bankrupt">Bankrupt</span>{% endif %}</td>
+        <td>{{ "{:,.0f}".format(row.cum_units) }}</td>
+        <td>{{ (row.cum_revenue)|money }}</td>
+        <td class="{{ 'value negative' if row.cum_profit < 0 else 'value positive' }}">{{ (row.cum_profit)|money }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
 </div>
 
 <div class="card">

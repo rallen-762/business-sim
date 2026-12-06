@@ -372,7 +372,7 @@
   {# Who the customers are -- the static half of the Market Dashboard's
      segment cards (same partial), for reference while deciding. #}
   <section class="firm-segments" id="firm-segments" aria-labelledby="firm-segments-title">
-    <h3 id="firm-segments-title">Your Customers</h3>
+    <h3 id="firm-segments-title">Your Potential Customers</h3>
     <p class="help-text" style="margin-top:0;">Five kinds of buyers. Each cares about price, quality and brand differently &mdash; and some groups are much bigger than others.</p>
     <div class="segment-profile-grid">
       {% for seg in segments %}
@@ -593,7 +593,7 @@
     </div>
     {% if firm.loan_outstanding > 0 %}<p class="help-text">Blocked while carrying loan debt.</p>
     {% else %}
-    <p class="help-text">Different endorsers appeal to different customers. Which one fits yours is for you to work out.</p>
+    <p class="help-text">Boosts your brand pull for this round only. Different endorsers appeal to different customers; which one fits yours is for you to work out.</p>
     {# Says what an endorsement DOES against this team's own price, without
        hinting at which endorser suits them -- that part stays discoverable.
        Deliberately describes the mechanism rather than giving a verdict:

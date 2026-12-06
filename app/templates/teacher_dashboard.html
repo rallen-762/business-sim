@@ -2,7 +2,8 @@
 {% block title %}Teacher Dashboard{% endblock %}
 {% block nav %}<a href="{{ url_for('teacher.logout') }}">Log Out</a>{% endblock %}
 {% block content %}
-<div class="card">
+<div class="skyline-lit">
+<div class="card lit-teal">
   <h2>Teacher Dashboard</h2>
   <h3>Create a World</h3>
   <form method="post" action="{{ url_for('teacher.create_world') }}">
@@ -27,32 +28,10 @@
 
 </div>
 
-<div class="card">
-  <h3>Your Worlds</h3>
-  {% if not worlds %}
-    <p class="help-text">No worlds yet &mdash; create one above.</p>
-  {% else %}
-  <table>
-    <thead><tr><th>Name</th><th>Game Code</th><th>Round</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-      {% for world in worlds %}
-      <tr>
-        <td>{{ world.name }}</td>
-        <td><code>{{ world.game_code }}</code></td>
-        <td>{{ world.current_round }}</td>
-        <td>{{ world.status|capitalize }}</td>
-        <td><a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('teacher.view_world', world_id=world.id) }}">Open</a></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
-</div>
-
-{# Everyday first: making a class and opening one. The tools below are
-   occasional, so they sit underneath and the single-player setup is folded. #}
+{# Order (Robert, 2026-12-06): create a world, the tools, then Your Worlds
+   (capped at the latest 10). The single-player setup is folded. #}
 <h2 class="tools-title">Tools</h2>
-<details class="card tool-card">
+<details class="card tool-card lit-sage">
   <summary><h3>Play a Single-Player Game</h3><span class="help-text">One company against the bots, at your own pace. Open to set it up.</span></summary>
   <p class="help-text">Try the sim yourself: one company against the bots, all {{ rounds_per_world }} rounds,
     no class and no waiting &mdash; you run each round when you're ready. Same market model the students use.
@@ -78,7 +57,7 @@
 </details>
 
 <div class="tool-grid">
-<div class="card">
+<div class="card lit-orange">
   <h3>Animation Preview</h3>
   <p class="help-text">Watch the projector animations without playing a game: a quick bots-only game
     is played behind the scenes and the board opens on it. Reload that page to replay. Each preview
@@ -93,7 +72,7 @@
   </form>
 </div>
 
-<div class="card">
+<div class="card lit-pink">
   <h3>Balance Run (Bots Only)</h3>
   <p class="help-text">No human player. Plays all {{ rounds_per_world }} rounds start to finish
     on the same market model a class uses, then opens that game's dashboard so you can read the
@@ -110,7 +89,7 @@
 
   {% if balance_runs %}
   <h4 style="margin:20px 0 6px;">Recent Balance Runs</h4>
-  <p class="help-text" style="margin-top:0;">Kept out of Your Worlds above so they never bury a real
+  <p class="help-text" style="margin-top:0;">Kept out of Your Worlds below so they never bury a real
     class period &mdash; listed here so a finished run isn't lost once you navigate away.</p>
   <div style="overflow-x:auto;">
   <table class="compact">
@@ -131,4 +110,32 @@
 </div>
 </div>
 
+<div class="card lit-slate">
+  <h3>Your Worlds</h3>
+  {% if not worlds %}
+    <p class="help-text">No worlds yet &mdash; create one above.</p>
+  {% else %}
+  <table>
+    <thead><tr><th>Name</th><th>Game Code</th><th>Round</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for world in worlds %}
+      <tr>
+        <td>{{ world.name }}</td>
+        <td><code>{{ world.game_code }}</code></td>
+        <td>{{ world.current_round }}</td>
+        <td>{{ world.status|capitalize }}</td>
+        <td><a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('teacher.view_world', world_id=world.id) }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if worlds_total > worlds_shown_cap %}
+  <p class="help-text" style="margin:12px 0 0;">
+    {% if show_all %}Showing all {{ worlds_total }} periods. <a href="{{ url_for('teacher.dashboard') }}">Show only the latest {{ worlds_shown_cap }}</a>
+    {% else %}Showing the latest {{ worlds_shown_cap }} of {{ worlds_total }} periods. <a href="{{ url_for('teacher.dashboard', all=1) }}">Show all</a>{% endif %}
+  </p>
+  {% endif %}
+  {% endif %}
+</div>
+</div>
 {% endblock %}
