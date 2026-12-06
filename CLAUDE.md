@@ -77,6 +77,15 @@ one PowerShell session; never commit the string.
   1,000,000, roughly 4-10 ms of server work per page. The teacher-waiting page refreshes every 15 s,
   the main cost driver. Neon: ~11 KB per game against 1 GB. Vercel Hobby is non-commercial use only.
 - A live site refuses to start on the placeholder `SECRET_KEY` / `TEACHER_PASSWORD`.
+- **Region (2026-12-06):** the Neon project is in AWS US East 2 (Ohio, `aws-us-east-2`), fixed at creation.
+  `vercel.json` sets `"regions": ["cle1"]` (Cleveland = us-east-2) so the app runs beside the database; the
+  default, `iad1` (Washington DC, us-east-1), adds roughly 12-16 ms to every database round trip. Hobby allows
+  one region. Confirm after a deploy: the `X-Vercel-Id` response header should name `cle1`.
+- **Database connection:** `DATABASE_URL` must be Neon's **pooled** string (the host contains `-pooler`).
+  `create_app` gives Postgres a small pool (`pool_size=2`, `max_overflow=2`) with `pool_pre_ping=True` and
+  `pool_recycle=240`, because serverless instances start and stop often and Neon sleeps when idle.
+- No secrets in the repo: `DATABASE_URL`, `SECRET_KEY` and `TEACHER_PASSWORD` live only in the Vercel dashboard
+  (Settings, Environment Variables). A leftover private-file pattern, `*.secret`, is git-ignored.
 
 ## Gotchas
 
