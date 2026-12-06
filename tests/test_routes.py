@@ -2375,10 +2375,11 @@ def test_the_finale_does_not_sit_behind_a_long_dead_wait(app, client):
     # the wait is now full of motion -- walk-in, then the scoreboard rising
     # straight out of it -- so the ceiling is 11s, still well short of 13.3.
     from app.market_data import finale_delay_seconds
-    # Raised to 13s with the storefront walk-in (Robert approved an ~8s
-    # walk-in, 2026-12-05): the scene is never still, end to end.
+    # Raised to 14s: 13s for the storefront walk-in (Robert approved an ~8s
+    # walk-in, 2026-12-05), +0.5s hold on the lit winner (2026-12-06). The
+    # scene is never still, end to end.
     for firms in (2, 5, 8, 10):
-        assert finale_delay_seconds(firms, mall_intro=True) < 13.0, firms
+        assert finale_delay_seconds(firms, mall_intro=True) < 14.0, firms
 
 
 def test_every_shopper_is_through_the_door_before_the_mall_folds():

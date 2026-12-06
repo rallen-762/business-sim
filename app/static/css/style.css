@@ -2476,3 +2476,14 @@ table.compact.decisions-table th, table.compact.decisions-table td { padding: 6p
    padding (a % of the shop's width) is trimmed to make the room. */
 .mall-sign { padding: 2% 4%; gap: 2%; }
 .mall-sign img { min-height: 16px; }
+
+/* Winner's billboard on the page's centre line (2026-12-06). In the artwork the
+   middle billboard's face is centred at 50.81% of the picture's width, not 50%,
+   so with the picture centred the billboard sat ~11px right of the headline and
+   podium line above and below it. Shift the picture left by that 0.81% so the
+   billboard is what lines up (the picture's dark edges make the shift invisible).
+   Measured: board centre 892.5px -> 881px on a 1762px window. */
+.finale .skyline { transform: translateX(-0.81%); }
+/* letter-spacing adds a gap after the last letter, which pulled "WINS" left of
+   its own centre; the same amount of padding on the left puts it back. */
+.finale-wins { padding-left: 0.4em; }

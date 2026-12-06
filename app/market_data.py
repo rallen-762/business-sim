@@ -888,8 +888,10 @@ MALL_FADE_AT = 0.9              # share of the scene before it folds away; must
                                 # match the 90% step in @keyframes mall-stage
 MALL_LAST_ARRIVAL = round(MALL_STORE_LAG * 9 + MALL_ARRIVAL_SPREAD
                           + MALL_WALK_SECONDS + 2 * MALL_WALK_SPREAD, 2)
-# everyone is in, the winner lights, a short beat -- then the fold starts
-MALL_INTRO_SECONDS = round((MALL_LAST_ARRIVAL + MALL_WINNER_SECONDS + 0.4) / MALL_FADE_AT, 1)
+MALL_HOLD_SECONDS = 0.9           # the lit winner stays on screen this long before the
+                                # fold (0.4 until Robert asked for half a second more, 2026-12-06)
+# everyone is in, the winner lights, a beat to read it -- then the fold starts
+MALL_INTRO_SECONDS = round((MALL_LAST_ARRIVAL + MALL_WINNER_SECONDS + MALL_HOLD_SECONDS) / MALL_FADE_AT, 1)
 MALL_TIMING = {
     "lag": MALL_STORE_LAG, "spread": MALL_ARRIVAL_SPREAD, "walk": MALL_WALK_SECONDS,
     "pace": MALL_WALK_SPREAD, "winner_at": MALL_LAST_ARRIVAL,
