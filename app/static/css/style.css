@@ -2724,3 +2724,90 @@ table.compact.decisions-table th, table.compact.decisions-table td { padding: 6p
 .you-chip.you-first { margin: 0 8px 0 0; }
 /* Room for a 24-character name plus the YOU tag; the bar gives up the difference. */
 .standings-row { grid-template-columns: 2.4rem 36px minmax(250px, 1.4fr) minmax(90px, 3fr) auto; }
+
+/* Title screen, Robert 2026-12-06: the four buttons are the FIRST row, level
+   across all four boxes; the game-code and password fields sit beneath them.
+   Each box is a 3-row subgrid (title / blurb / action), so titles, blurbs and
+   buttons line up across boxes whatever the blurb length. Without subgrid
+   support the boxes still work, just without the cross-box alignment. */
+.login-panel { display: grid; grid-template-rows: auto auto 1fr; grid-row: span 3; align-content: start; }
+@supports (grid-template-rows: subgrid) { .login-panel { grid-template-rows: subgrid; } }
+.login-panel .login-panel-action, .login-panel form { margin: 0; align-self: start; }
+.login-panel form { display: flex; flex-direction: column; }
+.login-panel form .btn { order: -1; margin-bottom: 18px; }
+.login-panel form label { margin-top: 0; }
+/* container-type (used to size the titles off the box) stops the boxes from sharing rows,
+   so the titles are sized off the window instead -- the same size at the same widths. */
+.login-panel { container-type: normal; }
+.login-panel h2 { font-size: clamp(0.95rem, 1.9vw, 1.9rem); }
+@media (max-width: 1000px) { .login-panel h2 { font-size: 1.5rem; } }
+/* One-line button labels at every width, so the four buttons stay the same height. */
+.login-panel .btn { font-size: clamp(0.78rem, 1.15vw, 1rem); padding-left: 8px; padding-right: 8px; letter-spacing: 0.04em; }
+
+/* =====================================================================
+   SINGLE-PLAYER SETUP, OPTION B (Robert, 2026-12-06): the form on the left,
+   a live "Your company" card on the right. Picker tiles are lit glass
+   everywhere they appear (setup, team registration, teacher single-player).
+   ===================================================================== */
+.setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+@media (max-width: 900px) { .setup-grid { grid-template-columns: 1fr; } }
+.setup-grid > .card {
+  --lit: #6FA8A0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--lit) 16%, transparent), transparent 45%), var(--panel);
+  border: 1px solid var(--glass-line); border-top: 3px solid var(--lit);
+  box-shadow: inset 0 1px 0 rgba(191, 243, 234, 0.18), 0 0 30px rgba(111, 168, 160, 0.12), 0 18px 40px rgba(0, 0, 0, 0.35);
+  margin: 0;
+}
+.setup-grid .eyebrow { font: 700 0.72rem var(--font-body); letter-spacing: 0.2em; text-transform: uppercase; color: var(--mint); }
+.setup-main { padding: 30px 34px; }
+.setup-main h2 { margin: 6px 0 8px; font-size: 1.9rem; color: var(--glow); text-shadow: 0 0 14px rgba(138, 197, 191, 0.4); }
+.pick-head { display: block; margin: 24px 0 10px; font: 800 1.05rem var(--font-display); color: var(--glow); text-shadow: 0 0 12px rgba(138, 197, 191, 0.3); }
+.setup-main .help-text { margin: 0 0 4px; }
+.setup-name {
+  width: 100%; font: 600 1.25rem var(--font-body); color: #fff; padding: 14px 16px;
+  background: rgba(2, 10, 14, 0.6); border: 1px solid var(--glass-line); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.setup-name:focus { outline: none; border-color: var(--glow); box-shadow: 0 0 0 1px var(--glow), 0 0 18px rgba(138, 197, 191, 0.35); }
+.setup-name-hint { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: var(--fs-small); color: var(--text-secondary); }
+.linklike { background: none; border: 0; padding: 0; margin-left: 6px; color: var(--mint); font: inherit; text-decoration: underline; cursor: pointer; }
+.linklike:hover { color: var(--glow); }
+
+/* picker tiles: quiet dark glass; the pick is lit with a glow and a check */
+.avatar-grid { grid-template-columns: repeat(auto-fill, 56px); gap: 10px; }
+.avatar-frame { background: rgba(2, 10, 14, 0.45); border: 1px solid var(--glass-line); box-shadow: none; transform: none; padding: 12%; }
+.avatar-frame img { opacity: 0.8; filter: none; }
+.avatar-choice:hover .avatar-frame { border-color: var(--mint); transform: none; box-shadow: none; }
+.avatar-choice:hover .avatar-frame img { opacity: 1; }
+.avatar-grid:has(input:checked) .avatar-frame, .avatar-grid:has(input:checked) .avatar-choice:hover .avatar-frame { opacity: 1; }
+.avatar-choice input:checked + .avatar-frame {
+  border-color: var(--glow); transform: none; background: linear-gradient(180deg, rgba(138, 197, 191, 0.32), rgba(2, 10, 14, 0.45));
+  box-shadow: 0 0 0 1px var(--glow), 0 0 20px rgba(138, 197, 191, 0.45);
+}
+.avatar-choice input:checked + .avatar-frame img { opacity: 1; }
+.avatar-choice input:checked + .avatar-frame::after { top: -1px; right: -1px; width: 18px; height: 18px; border: 0; background: var(--glow); font-size: 12px; }
+
+/* how many computer opponents: 1 to 4 */
+.opponent-seg { display: flex; gap: 10px; }
+.opponent-seg label { margin: 0; cursor: pointer; }
+.opponent-seg input { position: absolute; opacity: 0; width: 0; height: 0; }
+.opponent-seg span {
+  display: grid; place-items: center; width: 60px; height: 48px; font: 800 1.2rem var(--font-display); color: var(--text-secondary);
+  background: rgba(2, 10, 14, 0.45); border: 1px solid var(--glass-line);
+}
+.opponent-seg label:hover span { border-color: var(--mint); color: var(--text); }
+.opponent-seg input:checked + span {
+  color: #fff; border-color: var(--glow); background: linear-gradient(180deg, rgba(138, 197, 191, 0.32), rgba(2, 10, 14, 0.45));
+  box-shadow: 0 0 0 1px var(--glow), 0 0 20px rgba(138, 197, 191, 0.45);
+}
+.opponent-seg input:focus-visible + span { outline: 3px solid var(--text-primary); outline-offset: 2px; }
+
+/* the live company card */
+.setup-preview { padding: 24px; text-align: center; position: sticky; top: 20px; }
+.preview-factory { margin: 16px 0 6px; min-height: 120px; display: grid; place-items: center; }
+.preview-factory img { max-width: 100%; max-height: 120px; }
+.setup-preview h3 { margin: 8px 0 2px; font-size: 1.4rem; color: var(--glow); text-shadow: 0 0 14px rgba(138, 197, 191, 0.5); overflow-wrap: anywhere; }
+.preview-sub { color: var(--text-secondary); font-size: var(--fs-small); margin-bottom: 16px; }
+.preview-marks { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+.setup-preview .tile { display: grid; place-items: center; width: 64px; height: 64px; background: rgba(2, 10, 14, 0.45); border: 1px solid var(--glass-line); }
+.setup-preview .tile img { width: 68%; height: 68%; object-fit: contain; }
+.setup-preview .btn { padding: 18px; font-size: 1.1rem; }

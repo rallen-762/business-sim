@@ -15,38 +15,56 @@
        aria-label="A headphone factory and warehouse yard at night, lit loading bays under a city skyline"></div>
 
   <div class="sandbox-panels">
-<div class="card">
-  <h2>{{ 'New Market Shifts Game' if market_shifts else 'New Single-Player Game' }}</h2>
-  {# Kept to a line or two so the art can be a real band above and the
-     name and pickers still start on the first screen of a Chromebook. #}
-  <p class="help-text">One company against the bots, {{ default_rounds }} rounds, at your own pace &mdash; the same
-    market and math as a classroom game, and it never shows on the Teacher Dashboard.</p>
-  {% if market_shifts %}<p class="help-text">Four news events strike during the game: some change what it costs
-    you to build, others what customers will pay. Read the news and adjust.</p>{% endif %}
-  <form method="post" action="{{ url_for('sandbox.market_shifts_new_game') if market_shifts else url_for('sandbox.new_game') }}">
+  {# Option B (Robert, 2026-12-06; mockup shown in the app pane): the form on the
+     left, a live "Your company" card on the right that updates as you pick.
+     One <form> wraps both so the card's Start Playing button submits it. #}
+  <form method="post" class="setup-grid" id="setup-form"
+        action="{{ url_for('sandbox.market_shifts_new_game') if market_shifts else url_for('sandbox.new_game') }}">
     {# No password field here on purpose. Creating the game signs you
        straight in, so a per-game password was never used for anything --
        while a visible input literally named "password", prefilled, posting
        to a fresh URL on a shared *.onrender.com domain is a phishing
        signature, and Safe Browsing flagged this page as deceptive because
        of it. There is no sandbox password at the door any more either. #}
-    <label for="team_name">Your product name</label>
-    <input type="text" id="team_name" name="team_name" value="My Product" maxlength="{{ team_name_max }}">
+    <div class="card setup-main">
+      <div class="eyebrow">{{ 'New Market Shifts Game' if market_shifts else 'New Single-Player Game' }}</div>
+      <h2>Build your company</h2>
+      <p class="help-text">One company against the bots, {{ default_rounds }} rounds, at your own pace &mdash; the same
+        market and math as a classroom game, and it never shows on the Teacher Dashboard.
+        {% if market_shifts %}Four news events strike along the way: some change what it costs you to build, others what customers will pay.{% endif %}</p>
 
-    {% include "_icon_picker.html" %}
+      <label class="pick-head" for="team_name">Name</label>
+      {# Starts filled with a random suggestion so a student can click straight through. #}
+      <input type="text" id="team_name" name="team_name" class="setup-name" value="{{ suggested_name }}" maxlength="{{ team_name_max }}" autocomplete="off"
+             data-names='{{ name_choices|tojson }}'>
+      <div class="setup-name-hint"><span>Suggested name &mdash; change it if you like. <button type="button" class="linklike" id="name-another">Suggest another</button></span><span id="name-count"></span></div>
 
-    <label style="margin-top:18px;display:block;">Opponents</label>
-    <p class="help-text" style="margin-top:0;">Leave them all ticked for a full field.</p>
-    {% for profile in bot_order %}
-    <label style="display:block;font-weight:400;margin:4px 0;">
-      <input type="checkbox" name="bot_{{ profile }}" checked>
-      {{ bot_display_name(loop.index, profile) }}
-    </label>
-    {% endfor %}
+      {% include "_icon_picker.html" %}
 
-    <button class="btn full" style="margin-top:18px;" type="submit">Start Playing</button>
+      <label class="pick-head">Opponents</label>
+      <div class="opponent-seg" role="radiogroup" aria-label="How many computer opponents">
+        {% for n in range(1, bot_order|length + 1) %}
+        <label><input type="radio" name="opponents" value="{{ n }}" data-preview="opponents" {% if loop.last %}checked{% endif %}><span>{{ n }}</span></label>
+        {% endfor %}
+      </div>
+      <p class="help-text" style="margin:8px 0 0;">How many computer companies you play against. They each play differently.
+        Four is a full field.</p>
+    </div>
+
+    <aside class="card setup-preview" aria-label="Your company so far">
+      <div class="eyebrow">Your company</div>
+      <div class="preview-factory"><img id="pv-factory" src="{{ url_for('static', filename='img/factories/' ~ (avatars[0]|replace('.png', '-L1.png'))) }}" alt=""></div>
+      <h3 id="pv-name">{{ suggested_name }}</h3>
+      <div class="preview-sub">Mid tier &middot; Level 1 factory</div>
+      <div class="preview-marks">
+        <span class="tile"><img id="pv-badge" src="{{ url_for('static', filename='img/badges/' ~ badges[0]) }}" alt=""></span>
+        <span class="tile"><img id="pv-product" src="{{ url_for('static', filename='img/products/' ~ products[0]) }}" alt=""></span>
+      </div>
+      <div class="preview-sub" id="pv-vs">vs {{ bot_order|length }} bots &middot; {{ default_rounds }} rounds</div>
+      <button class="btn full" type="submit">Start Playing</button>
+    </aside>
   </form>
-</div>
   </div>
 </div>
+<script src="{{ url_for('static', filename='js/setup-preview.js') }}"></script>
 {% endblock %}

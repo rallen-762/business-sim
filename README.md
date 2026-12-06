@@ -4,7 +4,7 @@ A classroom economics simulation: teams of students run competing headphone
 companies over 10 rounds per class period ("World"), with a teacher
 controlling round pacing from a Teacher Dashboard.
 
-Flask + SQLAlchemy + PostgreSQL, deployed on Render. No LLM/AI API calls
+Flask + SQLAlchemy + PostgreSQL, deployed on Vercel with a Neon database (see CLAUDE.md, "Hosting"). No LLM/AI API calls
 anywhere -- this is a deterministic, formula-driven simulation.
 
 ## Local development
@@ -25,7 +25,7 @@ $env:FLASK_APP = "app:create_app"
 .\venv\Scripts\flask run
 ```
 
-## Deploying to Render
+## Deploying to Render (OLD -- the game moved to Vercel + Neon on 2026-12-06; kept for reference)
 
 ### 1. Create the Postgres database
 

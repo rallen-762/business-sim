@@ -589,3 +589,26 @@ even produce the behaviour being measured.** A statistic averaged over bots
 that cannot take an action measures the roster, not the economics. See also
 LESSONS_LEARNED #6 — this is the same failure at a different level: there, one
 opponent field; here, one narrow set of possible behaviours.
+
+
+## 19. "Skyline" is a shading, not a picture
+
+### Problem
+Robert asked for "the Skyline aesthetic" on the title and setup screens. I read it as the literal
+skyline image and, in the same change, rebuilt the site wallpaper (removing the seated figure, the
+window and the painted title) and replaced the title screen's hero with live text. He had not asked
+for any picture to change and was upset to find the guy staring at the city gone.
+
+### Cause
+Skyline had been chosen from three mockups as a treatment of boxes and cells (lit glass, bright top
+edge, colour wash). The word "skyline" matched an image in the project, so a styling request became
+an art edit.
+
+### Solution
+Reverted every picture the same hour (`tools/prepare_wallpaper.py` and its output were deleted;
+the banner files were never overwritten). Kept only the shading. Wrote `docs/STYLE_GUIDE.md`.
+
+### Rule for Future Changes
+**A styling request is CSS. Never change, replace or regenerate a banner, wallpaper or delivered
+image unless Robert says that picture should change.** When a name could mean either a look or an
+image, check against `docs/STYLE_GUIDE.md` or ask in one line before touching anything.

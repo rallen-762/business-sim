@@ -49,6 +49,7 @@ from app.auth import (
 from app.avatars import AVATAR_CHOICES, BADGE_CHOICES, PRODUCT_CHOICES, pick_unused_icons
 from app.blueprints.teacher import _generate_game_code, _open_next_round, _process_current_round
 from app.bots import BOT_PROFILES
+from app.company_names import COMPANY_NAMES, suggest_name
 from app.constants import (
     TEAM_NAME_MAX_CHARS,
     BOOTSTRAP_DEFAULT_PRICE,
@@ -129,6 +130,12 @@ def _requested_profiles(form):
     """Bot profiles chosen on the setup form, in BOT_ORDER. Falls back to
     the full roster if nothing was ticked, so a stray empty submit still
     produces a playable game rather than a one-firm monopoly."""
+    # The single-player setup picks HOW MANY opponents (1 to len(BOT_ORDER)),
+    # taking them in the fixed order. The teacher's forms still tick bots one
+    # by one (bot_<profile> boxes), so both shapes are accepted.
+    count = form.get("opponents", type=int)
+    if count:
+        return list(BOT_ORDER[: max(1, min(count, len(BOT_ORDER)))])
     chosen = [p for p in BOT_ORDER if form.get(f"bot_{p}")]
     return chosen or list(BOT_ORDER)
 
@@ -159,6 +166,7 @@ def home():
         bot_display_name=bot_display_name,
         default_rounds=ROUNDS_PER_WORLD,
         avatars=AVATAR_CHOICES, badges=BADGE_CHOICES, products=PRODUCT_CHOICES,
+        suggested_name=suggest_name(), name_choices=COMPANY_NAMES,
     )
 
 
@@ -272,6 +280,7 @@ def market_shifts_home():
         bot_display_name=bot_display_name,
         default_rounds=ROUNDS_PER_WORLD,
         avatars=AVATAR_CHOICES, badges=BADGE_CHOICES, products=PRODUCT_CHOICES,
+        suggested_name=suggest_name(), name_choices=COMPANY_NAMES,
         market_shifts=True,
     )
 

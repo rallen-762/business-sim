@@ -118,7 +118,7 @@ def dashboard():
     # real periods under throwaway runs.
     all_worlds = (
         World.query.filter_by(mode="classroom")
-        .order_by(World.created_at.desc()).all()
+        .order_by(World.created_at.desc(), World.id.desc()).all()
     )
     # Your Worlds shows the 10 most recent (Robert, 2026-12-06: the list had
     # grown far too long). Nothing is deleted; ?all=1 shows every one.

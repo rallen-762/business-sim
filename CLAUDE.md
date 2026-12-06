@@ -5,7 +5,10 @@ the teacher controls pacing from a Teacher Dashboard. Users are high-school stud
 devices — Chromebooks and iPads, small screens, shared between classes, and students working
 fast. Clarity beats cleverness in the UI.
 
-- Live: https://business-sim-74hd.onrender.com (Render, auto-deploys from `main`)
+- Live: https://business-sim-chi.vercel.app (Vercel free plan, auto-deploys from `main`; data in a Neon
+  Postgres free project). Moved off Render on 2026-12-06 because Render costs money; the old Render
+  service is suspended and unused. Settings (`DATABASE_URL`, `SECRET_KEY`, `TEACHER_PASSWORD`) live in
+  the Vercel dashboard, never in the repo. See "Hosting" below.
 - Repo: `rallen-762/business-sim`
 
 ## Stack
@@ -54,11 +57,26 @@ allocated. Demand is pulled by segment fit, not pushed by a fixed share. `wtp_th
 is the core; Wealthy has a hard $250 cutoff.
 
 **`flask init-db` is self-healing and load-bearing.** No Alembic, so it uses `sa.inspect()` column
-checks plus `ALTER TABLE ADD COLUMN`, plus one-time data rewrites. Render runs it as a Pre-Deploy
-Command configured **in the Render dashboard UI only** — there is no `render.yaml`, so you cannot
-verify it from the repo. Any deploy that adds a column *must* add the corresponding step here:
-SQLAlchemy selects every column on every `Firm` query, so a missed migration 500s the entire site
-rather than degrading.
+checks plus `ALTER TABLE ADD COLUMN`, plus one-time data rewrites. **Vercel has no pre-deploy step**, so
+nothing runs it automatically any more (Render used to). A brand-new EMPTY database gets its tables
+from the first request (`create_app` runs `create_all()` once if `worlds` is missing), but **any deploy
+that adds a column must (1) add the matching step to `init_db_command` and (2) have `flask init-db` run
+against Neon BEFORE or right after the deploy** — SQLAlchemy selects every column on every `Firm` query,
+so a missed migration 500s the entire site. Run it with `DATABASE_URL` set to the Neon pooled string (plus
+any non-default `SECRET_KEY` / `TEACHER_PASSWORD`, which the production start-up check demands) in that
+one PowerShell session; never commit the string.
+
+## Hosting (Vercel + Neon)
+
+- `index.py` is Vercel's entry point (calls `create_app()`); `vercel.json` sets function limits.
+- Pictures, styles and scripts are served by Vercel's file network from `public/static`, a COPY of
+  `app/static`. After changing anything in `app/static` run `venv/Scripts/python tools/sync_static.py`;
+  `tests/test_vercel.py` fails if they drift. (Serving them through Flask would count every image as a
+  metered function call.)
+- Free-plan fit (Robert's use: two 36-student periods a day): about 308,000 requests a month against
+  1,000,000, roughly 4-10 ms of server work per page. The teacher-waiting page refreshes every 15 s,
+  the main cost driver. Neon: ~11 KB per game against 1 GB. Vercel Hobby is non-commercial use only.
+- A live site refuses to start on the placeholder `SECRET_KEY` / `TEACHER_PASSWORD`.
 
 ## Gotchas
 
@@ -195,6 +213,8 @@ Not auto-loaded. Read the relevant one before substantial work:
 
 - `docs/PROJECT_INSTRUCTIONS.md` — architecture, conventions, what not to
   change casually, testing expectations, game-design constraints.
+- `docs/STYLE_GUIDE.md` — the Skyline look in full: recipes, colours, type, rules. Read before any visual
+  change.
 - `docs/LESSONS_LEARNED.md` — what has broken here and the rule it produced.
   Each entry cites a commit or test so it can be verified.
 - `docs/MASTER_VARIABLE_INDEX.md` — every meaningful variable: where defined,
