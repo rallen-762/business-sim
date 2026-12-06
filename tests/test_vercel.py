@@ -41,3 +41,19 @@ def test_live_site_refuses_placeholder_secrets(monkeypatch):
         create_app()
     monkeypatch.setenv("TEACHER_PASSWORD", "a-real-teacher-password")
     assert create_app() is not None
+
+
+def test_an_empty_production_database_gets_its_tables_on_first_use(monkeypatch, tmp_path):
+    # A fresh Neon project has no tables and Vercel has no pre-deploy step, so
+    # the first request creates them. (SQLite stands in for Postgres here.)
+    import sqlalchemy as sa
+    from app import create_app
+    db_file = tmp_path / "fresh.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
+    monkeypatch.setenv("SECRET_KEY", "a-real-long-random-secret-value")
+    monkeypatch.setenv("TEACHER_PASSWORD", "a-real-teacher-password")
+    app = create_app()
+    assert not db_file.exists() or "worlds" not in sa.inspect(sa.create_engine(f"sqlite:///{db_file.as_posix()}")).get_table_names()
+    client = app.test_client()
+    assert client.get("/login").status_code == 200
+    assert "worlds" in sa.inspect(sa.create_engine(f"sqlite:///{db_file.as_posix()}")).get_table_names()

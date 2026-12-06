@@ -147,6 +147,30 @@ def create_app(config_overrides=None):
         response.headers.setdefault("Cache-Control", "no-store, max-age=0, must-revalidate")
         return response
 
+    # A brand-new production database (e.g. a fresh Neon project) has no tables.
+    # On Vercel there is no "pre-deploy command" to run `flask init-db`, so the
+    # first request into an EMPTY database creates the tables itself. Only the
+    # empty case: it checks for one table and does nothing once it exists, so it
+    # costs a single cheap query per cold start. It never alters existing
+    # tables -- future column additions still go through `flask init-db`.
+    if "DATABASE_URL" in os.environ and not app.config.get("TESTING"):
+        schema_checked = {"done": False}
+
+        @app.before_request
+        def _create_tables_in_an_empty_database():
+            if schema_checked["done"] or request.endpoint == "static":
+                return
+            try:
+                if not sa.inspect(db.engine).has_table("worlds"):
+                    db.create_all()
+            except Exception:
+                # Two instances waking at once can both try to create the
+                # tables; the loser's "already exists" error is harmless. Look
+                # again next request rather than failing this one.
+                db.session.rollback()
+                return
+            schema_checked["done"] = True
+
     @app.cli.command("init-db")
     def init_db_command():
         """Creates any missing tables (db.create_all() -- safe to run
