@@ -693,7 +693,7 @@ def test_market_dashboard_shows_standings_ranking_pie_and_segments(client):
     assert body.index("Round 1 results") < body.index("Standings so far")
     assert "Total units sold" in body and "Total profit" in body
     assert "Market Share" in body
-    assert "Customer Segments" in body
+    assert "Headphone Market Demand" in body and "for Round 1" in body
     assert "Budget Shoppers" in body and "Casual/Style-Conscious" in body
     assert "View Competitive Intelligence Report" in body
 

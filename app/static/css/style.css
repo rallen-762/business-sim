@@ -1994,8 +1994,8 @@ input[type=text], input[type=password], input[type=number], select, textarea {
 .tour-replay:hover { border-color: var(--mint); color: var(--text); }
 .tour-replay .info-note-icon { background: transparent; color: var(--mint); border: 1px solid var(--mint); }
 
-/* The submit button glows like the mockup, keeping its press. */
-#submit-btn { background: var(--mint); box-shadow: var(--press-lift) var(--press-lift) 0 var(--accent-primary-dark), 0 0 26px rgba(138, 197, 191, 0.35); }
+/* The decision button is the one action that matters: the shared Skyline-shaded button, in the brighter mint. */
+#submit-btn { --lit: var(--mint); }
 
 /* Customer cards: text that fits. The cards are ~190px wide on a
    Chromebook, too narrow for name + meter + level word on one line (the
@@ -2625,3 +2625,64 @@ table.compact.decisions-table th, table.compact.decisions-table td { padding: 6p
 .skyline-lit .tool-card > summary { cursor: pointer; }
 .skyline-lit .tools-title { color: var(--mint); text-shadow: 0 0 12px rgba(138, 197, 191, 0.35); }
 .skyline-lit .tool-grid { margin-bottom: 20px; }
+
+/* =====================================================================
+   EVERY BUTTON IS SKYLINE-SHADED (Robert, 2026-12-06)
+   Not just the pages done one at a time: any .btn (Next, the nav buttons,
+   Submit Decision, Process Round...) is glass in a colour with a bright top
+   edge and a wash fading down, and keeps the press. The colour is the
+   enclosing card's --lit when there is one, teal otherwise; .secondary is the
+   tier slate. Danger buttons keep their own red outline.
+   ===================================================================== */
+.btn.secondary { --lit: #7A8FA6; }
+.btn:not(.danger), .present-exit, .finale-replay {
+  --press-shadow: #061216;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--lit, #6FA8A0) 46%, transparent), color-mix(in srgb, var(--lit, #6FA8A0) 14%, transparent)),
+    var(--panel-alt-dark);
+  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--lit, #6FA8A0) 60%, transparent);
+  border-top: 3px solid color-mix(in srgb, var(--lit, #6FA8A0) 80%, white);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--lit, #6FA8A0) 70%, transparent);
+  box-shadow: var(--press-lift, 4px) var(--press-lift, 4px) 0 var(--press-shadow), 0 0 18px color-mix(in srgb, var(--lit, #6FA8A0) 22%, transparent);
+}
+.btn:not(.danger):hover:not(:disabled), .present-exit:hover, .finale-replay:hover { filter: brightness(1.18); }
+.btn:not(.danger):active:not(:disabled) { filter: none; }
+.btn:disabled { opacity: 0.45; }
+
+/* Celebrity endorsements: each endorser lit in its own colour, exactly like the
+   customer cards (bright top edge, a wash fading down, a glow when picked).
+   The hues are deliberately NOT the five customer-group colours, so a colour
+   never reads as "this endorser is for that group" -- which one fits whom is
+   still for students to find out. */
+.celeb-grid > .celeb-choice:nth-child(1) .celeb-face { --celeb-accent: #5FB4D6; }
+.celeb-grid > .celeb-choice:nth-child(2) .celeb-face { --celeb-accent: #B5C95A; }
+.celeb-grid > .celeb-choice:nth-child(3) .celeb-face { --celeb-accent: #6FA8A0; }
+.celeb-grid > .celeb-choice:nth-child(4) .celeb-face { --celeb-accent: #A99BD8; }
+.celeb-face {
+  --celeb-lit: color-mix(in srgb, var(--celeb-accent, var(--mint)) 78%, white);
+  border-top: 4px solid var(--celeb-lit);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--celeb-accent, var(--mint)) 28%, transparent), transparent 58%),
+    var(--panel);
+}
+.celeb-name { color: var(--celeb-lit); }
+.celeb-choice:hover .celeb-face { border-color: var(--celeb-lit); box-shadow: 0 0 20px color-mix(in srgb, var(--celeb-accent, var(--mint)) 30%, transparent), 2px 2px 0 #061216; }
+.celeb-choice input:checked + .celeb-face {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--celeb-accent, var(--glow)) 50%, transparent), transparent 80%),
+    var(--panel);
+  border-color: var(--celeb-lit);
+  border-top-color: var(--celeb-lit);
+  box-shadow: 0 0 0 1px var(--celeb-lit), 0 0 24px color-mix(in srgb, var(--celeb-accent, var(--glow)) 40%, transparent);
+}
+.celeb-choice input:checked + .celeb-face .celeb-name { color: #fff; }
+.celeb-none .celeb-face { --celeb-accent: #7A8FA6; }
+.celeb-none .celeb-face { border-top-color: var(--glass-line); background: var(--panel); }
+.celeb-none .celeb-name { color: var(--text-secondary); }
+.celeb-choice.celeb-none input:checked + .celeb-face { background: linear-gradient(180deg, rgba(122,143,166,0.30), transparent 75%), var(--panel); border-color: #A9BACB; border-top-color: #A9BACB; box-shadow: 0 0 0 1px #A9BACB; }
+.celeb-choice.celeb-none input:checked + .celeb-face .celeb-name { color: #fff; }
+/* A heading's own explanation, in the same line but quieter. */
+.h3-note { font-size: var(--fs-small); font-weight: 400; color: var(--text-secondary); letter-spacing: 0; text-shadow: none; white-space: normal; }
+/* The section's name, prominent and lit like the other hero text. */
+.demand-title { color: var(--glow); font-size: 1.3em; text-shadow: 0 0 14px rgba(138, 197, 191, 0.55); margin-right: 0.15em; }
