@@ -139,6 +139,30 @@ hardcoding a colour.
   `.avatar-choice`): radios styled as buttons, so the browser enforces the
   single selection and it works without JS.
 
+## Restyling the whole site: do ALL of it (standing rule, Robert 2026-12-06)
+
+**What went wrong.** On 2026-12-04 Robert said "apply skyline to the whole site." I restyled it page by page,
+with CSS overrides added at the end of the stylesheet that covered only the kinds of box I happened to be
+looking at. Buttons, the teacher pages, the title and setup screens, status markers, bars and the celebrity
+boxes stayed in the old look, so over the next two days Robert had to find and report about twenty leftovers
+one at a time (full list: `docs/LESSONS_LEARNED.md` #20). Separately, I read "Skyline" as a picture and edited
+the wallpaper (#19). Neither was a one-off slip; the method was wrong.
+
+**Why the whole site was not updated:** (a) I patched pages instead of changing the shared base styles (`.btn`,
+`.card`); (b) nothing forced me to list every page and component type, so I could not know what was missing;
+(c) some pages had their own classes or `#id` rules that the global rule skipped; (d) my "visual audit" checked
+layout and overflow, not "does this use the new look"; (e) I reported "applied" when I meant "applied to the
+pages I opened".
+
+**Do this on any look change (1-3):**
+1. **Inventory first.** List every page/template and every component type (box, button, tile, bar, chip,
+   banner, marker, table, input, heading) before writing CSS. The checklist is in `docs/STYLE_GUIDE.md`.
+2. **Change the shared base styles** so everything inherits the new look, then hunt the exceptions
+   (`#id` rules, one-off classes, inline styles, `:not(...)` exclusions). Don't patch page by page.
+3. **Verify every page, not a sample.** Screenshot all of them at 1366 wide and iPad width, scan for leftover
+   old-style fills, and give Robert a page-by-page and component-by-component status list. Never say "the whole
+   site" until that list is complete. And a styling request never changes a picture.
+
 **Sizing is per-view, not global.** The app is read on student devices at
 normal screen distance and sizes in rem/px. The ONE exception is the projector
 view (`present.html`), which is the only thing shown on a wall and the only

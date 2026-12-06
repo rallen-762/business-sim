@@ -97,3 +97,40 @@ the tool, never edit generated PNGs. Pending: Level 4 factories (prompt written,
 4. Don't hint at hidden game information with colour (endorser fit, segment preferences).
 5. Verify visually at 1366×768 and an iPad width; check the page scales as one piece.
 6. After touching `app/static`, run `tools/sync_static.py` (Vercel serves `public/static`).
+
+## 8. Checklist for a site-wide look change
+
+Work through this list top to bottom and report each line as done, partly done, or not applicable.
+
+**Pages (every template):** title screen (`login_gamecode`), team list (`login_slots`), team password
+(`login_password`), team registration (`register`), single-player setup and Market Shifts setup
+(`sandbox_home`), firm dashboard in each state (deciding, submitted, results recap, sold out, loan, teacher also
+signed in, Market Shifts event banner), market dashboard, competitive intel, standings board (student screen),
+projector (round, finale), sandbox results, teacher login, teacher dashboard, teacher world (and its
+market, intel and lookup pages), error and flash messages, the page-intro tour.
+
+**Component types:** boxes and panels, every button (`.btn`, nav buttons, Exit, Replay, `.secondary`, `.danger`),
+choice tiles and segmented controls (pickers, celebrity, opponents), inputs and selects, tables and row
+hover, bars and meters (standings, production, reach, quality), chips and markers (tier chip, round marker,
+YOU tag, bot tag), banners and notes (event banner, sign-out warning, info note, loan strip), headings and hero
+numbers, links.
+
+**Then check for exceptions:** `#id` rules, one-off classes, inline `style=` colours, `:not(...)` exclusions,
+and anything that hard-codes a colour instead of using the palette.
+
+## 9. Why this look works (the principles behind it)
+
+The earlier design was a conventional dashboard I built to *work*, with generic rounded cards, opaque grey panels
+and a flat teal on every button. Nothing was wrong, but nothing was designed: every box and button carried the
+same weight, the colours meant nothing, raw checkboxes and bare text boxes stood in for real controls, and the UI
+ignored the night-city art next to it. The Skyline look fixes that, and the same principles apply to any screen:
+
+1. **One recipe per component, defined once.** Every box is lit glass, every button is shaded glass. That
+   consistency is most of what reads as professional.
+2. **Depth and hierarchy from light.** A bright top edge and a glow tell the eye where to look first.
+3. **Colour means something.** Teal is the accent, green is "good", red is "bad", tier and customer-group colours
+   keep their meaning, and decoration borrows none of them.
+4. **The UI matches the art.** Glass over a night city, from the banner's own palette.
+5. **Purpose-built controls and a one-click path.** A live company card, a suggested name, an opponent count.
+6. **Every number and button states its scope.** "Whole market", "this round only", "Join Class".
+7. **Show state.** Lit selection, a YOU row, a live preview.

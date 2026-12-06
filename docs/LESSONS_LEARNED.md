@@ -612,3 +612,54 @@ the banner files were never overwritten). Kept only the shading. Wrote `docs/STY
 **A styling request is CSS. Never change, replace or regenerate a banner, wallpaper or delivered
 image unless Robert says that picture should change.** When a name could mean either a look or an
 image, check against `docs/STYLE_GUIDE.md` or ask in one line before touching anything.
+
+## 20. "Apply it to the whole site" done page by page leaves twenty leftovers
+
+### Problem
+Robert asked for the Skyline look on the whole site on 2026-12-04 (23:09) and assumed it would reach every
+page. Instead he had to ask again, piece by piece, for about twenty things over two days: the round-results
+panel, the sign-out banner and Round 1 marker, the bottom half of the firm dashboard, the teacher
+dashboard (twice), the celebrity boxes, every button (three separate times: Next, the nav buttons, Submit
+Decision, then the title-screen buttons), the Mid tier colour, the title screen, both setup screens, the
+standings bars' neon green and the highlight for his own row.
+
+### Cause
+1. The look was added as overrides at the END of `style.css`, scoped to the kinds of box I was looking at
+   (`.card:not(.login-panel)`, `.stat`, the customer cards). The base `.btn` stayed flat, so any button
+   outside a page I had specially restyled kept the old look.
+2. Pages with their own classes were skipped by those rules (`.login-panel`, `.slot-item`, `.soldout`,
+   the teacher pages, the setup screens), and `#submit-btn` had an id rule that beat everything.
+3. There was no inventory of pages and component types, so there was no way to see what was missing.
+4. The 2026-12-05 "visual audit" checked layout and overflow, not whether each page used the new look.
+5. Progress was reported as "applied" when it meant "applied to the pages I opened."
+
+### Solution
+Made the shaded button the default for every `.btn`; added the lit-glass recipe to the shared boxes; moved
+tier and endorser colours into one place; wrote `docs/STYLE_GUIDE.md` with the recipes; added the standing
+rule in `CLAUDE.md`.
+
+### Rule for Future Changes
+**A site-wide look change starts with an inventory and edits the shared base styles; it is finished only
+when every page and component type has been checked and listed.** Steps 1-3 are in `CLAUDE.md`
+("Restyling the whole site"); the checklist is in `docs/STYLE_GUIDE.md`. Report status per page and per
+component, never "the whole site" on a sample.
+
+## 21. CSS traps that look like layout bugs
+
+### Problem
+Three separate surprises cost time on the setup and title screens: boxes squeezed to nothing, a button that
+ignored its new style, and boxes that would not line up with their neighbours.
+
+### Cause
+1. **Percentage padding is measured against the containing block's width**, not the element's own, so
+   `padding: 4%` on a small box inside a wide one is huge.
+2. **An `#id` selector beats any class rule**, so `#submit-btn` kept Submit Decision flat.
+3. **An element declared a container (`container-type`) cannot share rows with its neighbours** in a subgrid.
+
+### Solution
+Fixed padding in px for small boxes; removed the id rule and let the shared button style apply; sized titles
+from the window instead of the container so subgrid could align the boxes.
+
+### Rule for Future Changes
+Don't style with `#id`; use fixed units for padding inside variable-size boxes; and when a layout "refuses" to
+align, check for containment (`container-type`, `contain`) before changing the grid.
