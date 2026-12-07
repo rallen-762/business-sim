@@ -1,6 +1,6 @@
 """Screenshot or record a page of this app in a real browser.
 
-Dev-only. Playwright is deliberately NOT in requirements.txt -- Render must
+Dev-only. Playwright is deliberately NOT in requirements.txt -- the host must
 never install a browser. Set it up once with:
 
     venv/Scripts/python -m pip install playwright

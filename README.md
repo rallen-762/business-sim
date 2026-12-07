@@ -25,43 +25,12 @@ $env:FLASK_APP = "app:create_app"
 .\venv\Scripts\flask run
 ```
 
-## Deploying to Render (OLD -- the game moved to Vercel + Neon on 2026-12-06; kept for reference)
+## Deploying
 
-### 1. Create the Postgres database
-
-Render dashboard -> **New** -> **PostgreSQL**. Once created, copy its
-**Internal Database URL** (starts with `postgres://`) -- you'll paste this
-into the web service's environment variables below.
-
-### 2. Create the web service
-
-Render dashboard -> **New** -> **Web Service** -> connect the
-`business-sim` GitHub repo.
-
-- **Build Command**: `pip install -r requirements.txt`
-- **Start Command**: leave blank (the `Procfile` supplies
-  `gunicorn "app:create_app()"`)
-- **Pre-Deploy Command**: `flask init-db`
-  (creates any missing tables before the new version goes live -- safe to
-  run on every deploy, including the very first one)
-
-### 3. Environment variables (Render dashboard -> Environment)
-
-| Key | Value |
-|---|---|
-| `DATABASE_URL` | the Postgres Internal Database URL from step 1 |
-| `SECRET_KEY` | any long random string (used to sign session cookies) |
-| `TEACHER_PASSWORD` | the real password you'll use to log into the Teacher Dashboard |
-| `FLASK_APP` | `app:create_app` (needed for the Pre-Deploy Command above) |
-
-`DATABASE_URL`'s `postgres://` prefix is rewritten to `postgresql://`
-automatically in code (`app/__init__.py`) -- Render's own URL format and
-SQLAlchemy's psycopg2 dialect disagree on this, so don't edit the URL
-yourself.
-
-### 4. Deploy
-
-Push to `main` -- Render auto-deploys on every push once connected.
+The game runs on **Vercel** (free plan) with a **Neon** Postgres database. Pushing to `main` deploys it. The three
+settings (`DATABASE_URL`, `SECRET_KEY`, `TEACHER_PASSWORD`) live only in the Vercel dashboard. See `CLAUDE.md`,
+sections "Hosting (Vercel + Neon)" and "`flask init-db`", for the region, the connection, and the one manual step
+(`flask init-db` against Neon after a deploy that adds a column).
 
 ## Known limitations / not yet built
 

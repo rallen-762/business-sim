@@ -19,7 +19,7 @@ small screens, shared between classes. One view, the projector board
 The same board also appears on student screens — always in sandbox, and in a
 classroom game when the teacher turns it on — so it must stay usable there too.
 
-- Live: https://business-sim-74hd.onrender.com
+- Live: https://business-sim-chi.vercel.app (Vercel + Neon; see `CLAUDE.md`, "Hosting")
 - Repo: `rallen-762/business-sim`
 - Audience: teenagers under time pressure. **Clarity beats cleverness in every
   UI decision.** A control nobody understands is worse than no control.
@@ -129,15 +129,17 @@ self-contained, including the bots and the scouting report. Keep it that way.
 
 ## 4. Database and deployment
 
-Postgres in production, SQLite `dev.db` locally. gunicorn via `Procfile`.
+Postgres (Neon) in production, SQLite `dev.db` locally. Vercel runs `index.py`.
 **No Alembic.**
 
 ### `flask init-db` is load-bearing
 
 Migrations are hand-written checks in `app/__init__.py`: `db.create_all()` for
 new tables, then `sa.inspect()` + `ALTER TABLE ADD COLUMN` for new columns.
-Render runs it as a Pre-Deploy Command configured **in the dashboard UI only** —
-there is no `render.yaml`, so you cannot verify it from the repo.
+Vercel has **no pre-deploy step**, so nothing runs it automatically: run it by hand against Neon
+before or right after any deploy that adds a column (a brand-new empty database creates its own
+tables on the first request, but that does not add columns to existing tables). Details in
+`CLAUDE.md`, "`flask init-db` is self-healing and load-bearing".
 
 **Any deploy that adds a column MUST add its step here.** SQLAlchemy SELECTs
 every mapped column on every query, so a missed migration 500s the whole site
@@ -151,9 +153,9 @@ actually scored with.
 
 ### Deployment assumptions
 
-- Push to `main` → Render auto-deploys, roughly 45–90 seconds.
-- Environment variables, all dashboard-only: `TEACHER_PASSWORD`,
-  `SANDBOX_PASSWORD`, `SECRET_KEY`, `DATABASE_URL`.
+- Push to `main` → Vercel auto-deploys, roughly 20–60 seconds.
+- Environment variables, all in the Vercel dashboard only: `TEACHER_PASSWORD`,
+  `SECRET_KEY`, `DATABASE_URL` (Neon's pooled string).
 - `IS_LOCAL_DEV = "DATABASE_URL" not in os.environ`, forced False under
   TESTING. Local dev skips the teacher password gate; production does not.
 - **Never commit or push unless asked.** And when asked to fix something,

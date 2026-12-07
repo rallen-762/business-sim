@@ -11,7 +11,7 @@ to fall out of sync.
 
 Not part of the classroom app's routes/UI -- this is a design/testing tool
 only, run via `flask simulate-bots` (see the CLI command in app/__init__.py)
-against a throwaway in-memory DB, never the real game/Render database.
+against a throwaway in-memory DB, never the real/production database.
 
 Edge cases considered:
  1. Each trial gets its own fresh World inside a shared throwaway DB, not a

@@ -2,7 +2,7 @@
 
 Vercel looks for a top-level `app` object in a file like this one. The game
 builds its Flask app with a factory (app/__init__.py::create_app), so this
-file just calls it once. Locally and on Render this file is unused: they run
+file just calls it once. Locally this file is unused: development runs
 `gunicorn "app:create_app()"` (see Procfile) or `flask run`.
 
 Static files (pictures, styles, scripts) are NOT served by Flask on Vercel:

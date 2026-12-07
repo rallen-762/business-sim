@@ -617,3 +617,62 @@ def test_price_chart_highlights_the_viewing_firm_and_keeps_labels_apart(app):
     assert [s["name"] for s in mine] == ["Firm B"]
     ys = sorted(s["label_y"] for s in chart["series"])
     assert ys[1] - ys[0] >= 14
+
+
+# --------------------------------------------------------------------------- #
+# demand_curve_data -- the Competitive Intelligence demand curves
+# --------------------------------------------------------------------------- #
+
+def test_demand_curve_data_pools_rounds_and_all_firms(app):
+    from app.constants import SEGMENTS
+    from app.market_data import demand_curve_data
+    world = make_world()
+    a, b = make_firm(world, 1, "Firm A"), make_firm(world, 2, "Firm B")
+    make_decision(a, 1, price=70.0)
+    make_result(a, 1, segment_units={"Low Income": 100, "Wealthy": 10})
+    make_decision(b, 1, price=120.0, track="Premium")
+    make_result(b, 1, segment_units={"Wealthy": 40})
+    make_decision(a, 2, price=70.0)                      # same price a round later: merged with round 1
+    make_result(a, 2, segment_units={"Low Income": 50})
+
+    data = demand_curve_data(world)
+    assert data["latest_round"] == 2
+    assert [s["key"] for s in data["segments"]] == list(SEGMENTS)
+    prices = [p[0] for p in data["points"]]
+    assert prices == [70.0, 120.0]
+    by_price = dict((p[0], dict(zip(SEGMENTS, p[1]))) for p in data["points"])
+    assert by_price[70.0]["Low Income"] == 150 and by_price[70.0]["Wealthy"] == 10
+    assert by_price[120.0]["Wealthy"] == 40
+
+
+def test_demand_curve_data_has_no_names_rounds_or_hidden_fields(app):
+    from app.market_data import demand_curve_data
+    world = make_world()
+    firm = make_firm(world, 1, "Secret Co")
+    make_decision(firm, 1, price=85.0, rd_spend=99999)
+    make_result(firm, 1)
+    blob = repr(demand_curve_data(world))
+    for leaked in ("Secret Co", "rd_spend", "plant_capacity", "cash", "99999"):
+        assert leaked not in blob
+
+
+def test_demand_curve_data_ignores_unprocessed_rounds_and_unregistered_firms(app):
+    from app.market_data import demand_curve_data
+    world = make_world()
+    firm = make_firm(world, 1, "Firm A")
+    make_decision(firm, 1, price=80.0)
+    make_result(firm, 1)
+    make_decision(firm, 2, price=999.0)                  # submitted, round not processed yet
+    empty = Firm(world_id=world.id, slot_number=2, cash=1_000_000, plant_capacity=45_000)
+    db.session.add(empty)
+    db.session.commit()
+    make_decision(empty, 1, price=777.0)
+    make_result(empty, 1)
+
+    prices = [p[0] for p in demand_curve_data(world)["points"]]
+    assert prices == [80.0]
+
+
+def test_demand_curve_data_is_none_before_any_round(app):
+    from app.market_data import demand_curve_data
+    assert demand_curve_data(make_world()) is None

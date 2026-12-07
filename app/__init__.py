@@ -9,7 +9,7 @@ from app.extensions import db
 
 
 def _normalized_database_url():
-    """Render's DATABASE_URL env var uses the legacy 'postgres://' scheme,
+    """Some hosts (Render, Heroku) hand out the legacy 'postgres://' scheme,
     which SQLAlchemy's psycopg2 dialect rejects outright (it requires
     'postgresql://'). Flagging this here rather than letting it surface as a
     cryptic deploy-time crash -- this is a real infra constraint, not a
@@ -20,7 +20,7 @@ def _normalized_database_url():
     # Name the driver explicitly. A bare "postgresql://" lets SQLAlchemy pick,
     # and in 2.1 it changed that pick from psycopg2 to psycopg (v3). Nothing in
     # this repo changed, but requirements.txt pins psycopg2-binary and does not
-    # pin SQLAlchemy, so the next Render build resolved 2.1 and every deploy
+    # pin SQLAlchemy, so the next deploy resolved 2.1 and every deploy
     # died on "ModuleNotFoundError: No module named 'psycopg'" before the app
     # could even build an engine. Being explicit means no future default moves
     # this again; switching to psycopg3 is now a deliberate one-line change.
@@ -37,7 +37,7 @@ def create_app(config_overrides=None):
     # Single global teacher password (not per-World) -- confirmed as the
     # simplest option for one teacher running several class periods.
     app.config["TEACHER_PASSWORD"] = os.environ.get("TEACHER_PASSWORD", "dev-teacher-change-me")
-    # True only when running locally: Render always injects a real DATABASE_URL
+    # True only when running locally: production always injects a real DATABASE_URL
     # (see _normalized_database_url above), so this is never true in production
     # regardless of what TEACHER_PASSWORD happens to be set to. Used to skip
     # the teacher password gate entirely for local dev -- confirmed with the
@@ -54,7 +54,7 @@ def create_app(config_overrides=None):
     # Set both explicitly rather than inheriting browser defaults. Lax still
     # sends the cookie on ordinary top-level navigation (which is all this
     # app does) while refusing it on cross-site POSTs. Secure is conditional:
-    # Render always serves HTTPS, but local dev runs on plain http, where a
+    # Production always serves HTTPS, but local dev runs on plain http, where a
     # Secure cookie would simply never be sent and would look exactly like
     # "logged out on every page."
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -183,7 +183,7 @@ def create_app(config_overrides=None):
         become one -- a FUTURE schema change needs its own one-off addition
         here, following this same pattern, not a reusable system. Safe to
         run repeatedly: guarded by an inspector check, so it's a no-op once
-        a column exists. Meant to be run once per deploy via Render's
+        a column exists. Run by hand against Neon (Vercel has no pre-deploy step) after a deploy that changes a column; it was run once per deploy via Render's old
         Pre-Deploy Command, not on every gunicorn worker boot -- running it
         from every worker at once could race on the very first deploy.
 
@@ -453,7 +453,7 @@ def create_app(config_overrides=None):
         """Runs N headless ROUNDS_PER_WORLD-round trials (one firm per bot
         profile) using the real engine/round-processing code, against a
         throwaway in-memory DB -- NEVER this command invocation's own
-        configured database (dev.db or Render's Postgres), regardless of
+        configured database (dev.db or the production Postgres), regardless of
         what DATABASE_URL happens to be set to. Prints each profile's
         average finishing rank/stdev and average cumulative revenue/profit
         across all trials -- a balance/testing tool, not a classroom

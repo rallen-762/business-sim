@@ -2811,3 +2811,26 @@ table.compact.decisions-table th, table.compact.decisions-table td { padding: 6p
 .setup-preview .tile { display: grid; place-items: center; width: 64px; height: 64px; background: rgba(2, 10, 14, 0.45); border: 1px solid var(--glass-line); }
 .setup-preview .tile img { width: 68%; height: 68%; object-fit: contain; }
 .setup-preview .btn { padding: 18px; font-size: 1.1rem; }
+
+/* ---- Demand curve (Competitive Intelligence Report; static/js/demand-curve.js) ---- */
+.demand-wrap { overflow-x: auto; }
+#demand-chart svg { display: block; width: 100%; min-width: 560px; height: auto; touch-action: pan-y; cursor: crosshair; }
+.demand-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 4px; font-size: var(--fs-small); color: var(--text-secondary); }
+.demand-legend i { display: inline-block; width: 22px; height: 4px; vertical-align: middle; margin-right: 6px; }
+.demand-legend i.dc-key-total { height: 6px; background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+.demand-legend b { color: var(--glow); }
+.dc-grid line { stroke: var(--panel-alt); stroke-width: 1; opacity: .6; }
+.dc-axis text { fill: var(--text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; }
+.dc-seg { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.dc-total { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--glow)); }
+.dc-dot { fill: var(--panel); stroke: var(--glow); stroke-width: 1.6; }
+.dc-cursor { stroke: #fff; stroke-width: 1.5; opacity: .6; }
+.dc-knob { fill: var(--panel); stroke: var(--glow); stroke-width: 3; }
+.demand-sum { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--glow); background: rgba(191, 243, 234, 0.06); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.demand-sum b { color: var(--glow); }
+.demand-read { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.demand-read div { background: rgba(2, 10, 14, 0.45); border: 1px solid var(--glass-line); padding: 8px 10px; min-width: 0; }
+.demand-read div.is-total { border-color: var(--glow); }
+.demand-read small { display: block; color: var(--text-secondary); font-size: var(--fs-small); }
+.demand-read strong { font: 700 1.1rem var(--font-display); font-variant-numeric: tabular-nums; }
+.demand-read div.is-total strong { color: var(--glow); }

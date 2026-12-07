@@ -771,6 +771,56 @@ def price_history_chart(world, highlight_firm_id=None, width=720, height=340):
     }
 
 
+def demand_curve_data(world):
+    """What the Competitive Intelligence Report's demand-curve chart draws.
+
+    One point per (price charged, units bought) from every registered firm in
+    every PROCESSED round so far, with the units split by customer segment.
+    The browser turns them into "units bought at this price or higher" (the
+    bold aggregate curve, all tiers pooled, plus one curve per segment) and
+    smooths it. Rounds are pooled, not shown one by one.
+
+    Built from sales that really happened, never from the buyers'
+    willingness-to-pay constants, which stay hidden
+    (COMPETITIVE_INTEL_HIDDEN_FIELDS). Points carry no firm name or round,
+    and firms that charged the same price are merged, so the chart adds no
+    per-company fact beyond the price and units the report's table already
+    shows. Only processed rounds: nothing from a round still being collected.
+    Returns None before any round is processed."""
+    latest = latest_processed_round(world)
+    if latest is None:
+        return None
+    rows = (
+        db.session.query(RoundDecision.price, RoundResult.units_sold_by_segment)
+        .join(Firm, Firm.id == RoundDecision.firm_id)
+        .join(RoundResult, db.and_(
+            RoundResult.firm_id == RoundDecision.firm_id,
+            RoundResult.round_number == RoundDecision.round_number,
+        ))
+        .filter(Firm.world_id == world.id, Firm.password_hash.isnot(None))
+        .all()
+    )
+    merged = {}
+    for price, by_segment in rows:
+        if price is None or not by_segment:
+            continue
+        slot = merged.setdefault(round(price, 2), {seg: 0.0 for seg in SEGMENTS})
+        for seg in SEGMENTS:
+            slot[seg] += float(by_segment.get(seg, 0) or 0)
+    if not merged:
+        return None
+    return {
+        "latest_round": latest,
+        "segments": [
+            {"key": seg, "label": segment_label(seg),
+             "color": SEGMENT_ACCENTS.get(seg, SEGMENT_ACCENT_FALLBACK)["color"]}
+            for seg in SEGMENTS
+        ],
+        # [price, [units per segment, in the order above]] -- cheapest first.
+        "points": [[price, [round(u[seg], 1) for seg in SEGMENTS]] for price, u in sorted(merged.items())],
+    }
+
+
 # --------------------------------------------------------------------------- #
 # Mall scene: storefronts and proportional foot traffic
 # --------------------------------------------------------------------------- #

@@ -695,7 +695,7 @@ def test_market_dashboard_shows_standings_ranking_pie_and_segments(client):
     assert "Market Share" in body
     assert "Headphone Market Demand" in body and "for Round 1" in body
     assert "Budget Shoppers" in body and "Casual/Style-Conscious" in body
-    assert "View Competitive Intelligence Report" in body
+    assert "View Demand and Price Report" in body
 
 
 def test_market_dashboard_pie_legend_uses_the_shared_theme_palette(client):
@@ -755,7 +755,7 @@ def test_market_dashboard_market_link_reaches_intel_report(client):
     resp = client.get("/market/intel")
     body = resp.data.decode()
     assert "Nike" in body
-    assert "Competitive Intelligence Report" in body
+    assert "Demand and Price Report" in body
     # Hidden fields must never appear in the rendered page at all.
     assert "Plant Capacity" not in body
     assert "Cash" not in body

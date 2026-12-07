@@ -165,7 +165,7 @@ def teacher_login():
     if is_teacher():
         return redirect(url_for("teacher.dashboard"))
 
-    # Local dev only (never true on Render -- see IS_LOCAL_DEV in
+    # Local dev only (never true in production -- see IS_LOCAL_DEV in
     # create_app): skip the password gate rather than ask for it every time
     # this page is hit -- BUT never silently when a team is logged in on
     # this browser. log_in_teacher() calls session.clear(), so an auto-login

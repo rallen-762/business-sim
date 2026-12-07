@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Competitive Intelligence{% endblock %}
+{% block title %}Demand and Price Report{% endblock %}
 {% block nav %}
   {# Branch on WHICH VIEW this is (as market_dashboard.html does), not on
      whether a teacher session exists: a teacher playing a sandbox game was
@@ -14,21 +14,41 @@
   {% endif %}
 {% endblock %}
 {% block content %}
+{% if demand_curve %}
+<div class="card" id="demand-card">
+  <h3>Demand: how many units sell at each price</h3>
+  <p class="help-text">
+    The bold line is <strong>aggregate demand</strong>: the units bought at each price <em>or higher</em>, from every
+    customer and every tier, adding up all {{ demand_curve.latest_round }} round{{ "s" if demand_curve.latest_round != 1 }} played so far.
+    The thin lines are each customer segment's share. Where a thin line bends, that segment is dropping out as the
+    price rises. Drag along the chart to read any price. The curves are drawn from real sales, so they get smoother as more
+    rounds are played. A company that sold out hides some demand at its price, and quality and advertising move sales too.
+  </p>
+  <div class="demand-legend" id="demand-legend"></div>
+  <div class="demand-wrap"><div id="demand-chart"><noscript><p class="help-text">Turn scripts on to see the demand curve.</p></noscript></div></div>
+  <div class="demand-sum" id="demand-sum"></div>
+  <div class="demand-read" id="demand-read"></div>
+</div>
+<script type="application/json" id="demand-data">{{ demand_curve|tojson }}</script>
+<script src="{{ url_for('static', filename='js/demand-curve.js') }}" defer></script>
+{% endif %}
+
 <div class="card">
-  <h2>Competitive Intelligence Report</h2>
+  <h2>Demand and Price Report</h2>
   {% if latest_round is none %}
     <p class="help-text">No rounds have been processed yet &mdash; check back after Round 1 is processed.</p>
   {% else %}
   <p class="help-text">
-    Round {{ latest_round }} snapshot. Every firm's price, tier, quality, advertising, units sold, and market
-    share are visible here &mdash; but not their cash position, plant capacity, or R&amp;D spend.
+    Round {{ latest_round }} snapshot of what every firm chose: its price, tier, quality, advertising, and whether it is
+    carrying debt. Results (units, revenue, profit, market share) are on the Market Dashboard. Everything else about
+    a company stays private.
   </p>
   <div style="overflow-x:auto;">
   <table>
     <thead>
       <tr>
         <th>Company</th><th>Price</th><th>Tier</th><th>Quality Lvl</th>
-        <th>Ad Spend</th><th>Units Sold</th><th>Market Share</th><th>Debt?</th>
+        <th>Ad Spend</th><th>Debt?</th>
       </tr>
     </thead>
     <tbody>
@@ -39,8 +59,6 @@
         <td>{{ row.track or "—" }}</td>
         <td>{{ row.quality_level }}</td>
         <td>{{ (row.ad_spend)|money if row.ad_spend is not none else "—" }}</td>
-        <td>{{ "{:,.0f}".format(row.units_sold) }}</td>
-        <td>{{ "%.1f"|format(row.market_share_pct) }}%</td>
         <td>{% if row.carrying_debt %}<span class="badge bankrupt">Carrying Debt</span>{% else %}<span class="badge ok">None</span>{% endif %}</td>
       </tr>
       {% endfor %}

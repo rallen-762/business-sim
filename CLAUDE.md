@@ -13,8 +13,8 @@ fast. Clarity beats cleverness in the UI.
 
 ## Stack
 
-Flask + SQLAlchemy. Postgres in production, SQLite `dev.db` locally. gunicorn via `Procfile`
-(`web: gunicorn "app:create_app()"`). App factory in `app/__init__.py`. No Alembic. No LLM/API
+Flask + SQLAlchemy. Postgres (Neon) in production, SQLite `dev.db` locally. Vercel runs `index.py`, which
+calls the app factory in `app/__init__.py`. No Alembic. No LLM/API
 calls anywhere — the simulation is deterministic and self-contained. Keep it that way.
 
 ## Commands

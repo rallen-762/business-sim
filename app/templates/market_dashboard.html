@@ -66,9 +66,9 @@
   </div>
   <p style="margin-top:14px;">
     {% if session.get('is_teacher') %}
-      <a class="btn secondary" href="{{ url_for('teacher.intel', world_id=world.id) }}">View Competitive Intelligence Report</a>
+      <a class="btn secondary" href="{{ url_for('teacher.intel', world_id=world.id) }}">View Demand and Price Report</a>
     {% else %}
-      <a class="btn secondary" href="{{ url_for('market.intel') }}">View Competitive Intelligence Report</a>
+      <a class="btn secondary" href="{{ url_for('market.intel') }}">View Demand and Price Report</a>
     {% endif %}
   </p>
   {% endif %}

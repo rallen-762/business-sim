@@ -18,6 +18,7 @@ from app.market_data import (
     build_pie_gradient,
     competitive_intel_rows,
     cumulative_standings,
+    demand_curve_data,
     latest_processed_round,
     market_shares_for_round,
     pie_slices,
@@ -73,4 +74,5 @@ def intel():
     return render_template(
         "competitive_intel.html", world=world, latest_round=latest_round, rows=rows,
         price_chart=price_history_chart(world, highlight_firm_id=firm.id if firm else None),
+        demand_curve=demand_curve_data(world),
     )
