@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ world.name }} &mdash; Choose Your Team{% endblock %}
+{% block head %}
+{# Teams appear here as they sign up. Nothing on this page is typed into. #}
+<meta http-equiv="refresh" content="15">
+{% endblock %}
 {% block content %}
 <div class="card">
   <h2>{{ world.name }}</h2>

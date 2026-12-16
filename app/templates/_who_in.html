@@ -1,0 +1,18 @@
+{# The submission checklist on a game's page. Rendered inside #who-in by
+   teacher_world.html, and on its own by teacher.who_in for the refresh.
+   Bots decide when the round is processed, so they are listed but not counted:
+   the number is who the teacher is still waiting for. #}
+{# Changes when a team joins or a slot is added or removed; the script reloads
+   the page then, so Game Management below is current too. #}
+<span class="roster-sig" hidden data-sig="{% for f in firms %}{{ f.id }}:{{ 1 if f.is_registered else 0 }}:{{ f.bot_profile or '' }};{% endfor %}"></span>
+{% set humans = firms|selectattr("is_registered")|rejectattr("bot_profile")|list %}
+<p class="who-in-count"><b>{{ humans|selectattr("id", "in", submitted_ids)|list|length }} of {{ humans|length }}</b> teams have submitted Round {{ world.current_round }}</p>
+<ul class="who-in-list">
+  {% for firm in firms if firm.is_registered %}
+  {% set done = firm.id in submitted_ids or firm.bot_profile %}
+  <li class="who-chip {{ 'is-in' if done else 'is-waiting' }}{{ ' is-bot' if firm.bot_profile }}">
+    <span class="who-dot" aria-hidden="true"></span>{{ firm.team_name }}
+    <span class="who-state">{{ 'Bot' if firm.bot_profile else ('Submitted' if done else 'Waiting') }}</span>
+  </li>
+  {% endfor %}
+</ul>

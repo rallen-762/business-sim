@@ -175,6 +175,22 @@ def create_world():
     return redirect(url_for("teacher.view_world", world_id=world.id))
 
 
+@bp.route("/worlds/<int:world_id>/who-in")
+@teacher_login_required
+def who_in(world_id):
+    """Just the submission checklist, for the game page's self-refresh. A few
+    queries, not the whole page's worth."""
+    world = World.query.get_or_404(world_id)
+    if world.status != "collecting":
+        return "", 204
+    firms = Firm.query.filter_by(world_id=world.id).order_by(Firm.slot_number).all()
+    submitted_ids = {
+        d.firm_id for d in RoundDecision.query.join(Firm)
+        .filter(Firm.world_id == world.id, RoundDecision.round_number == world.current_round)
+    }
+    return render_template("_who_in.html", world=world, firms=firms, submitted_ids=submitted_ids)
+
+
 @bp.route("/worlds/<int:world_id>")
 @teacher_login_required
 def view_world(world_id):

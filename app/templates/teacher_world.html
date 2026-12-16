@@ -24,18 +24,36 @@
 
   {% if world.status == "collecting" %}
     {# Team by team, so a teacher can see at a glance who to chase. #}
-    <div class="who-in">
-      <p class="who-in-count"><b>{{ submitted_count }} of {{ registered_count }}</b> teams have submitted Round {{ world.current_round }}</p>
-      <ul class="who-in-list">
-        {% for firm in firms if firm.is_registered %}
-        {% set done = firm.id in submitted_ids or firm.bot_profile %}
-        <li class="who-chip {{ 'is-in' if done else 'is-waiting' }}{{ ' is-bot' if firm.bot_profile }}">
-          <span class="who-dot" aria-hidden="true"></span>{{ firm.team_name }}
-          <span class="who-state">{{ 'Bot' if firm.bot_profile else ('Submitted' if done else 'Waiting') }}</span>
-        </li>
-        {% endfor %}
-      </ul>
+    <div class="who-in" id="who-in" data-url="{{ url_for('teacher.who_in', world_id=world.id) }}">
+      {% include "_who_in.html" %}
     </div>
+    {# Fetches just the list every 10 seconds, so the rest of the page (menus,
+       scroll position, the buttons) stays put. When a team joins or leaves, the
+       whole page reloads so the counts and tables match -- but not while a menu
+       or box is in use. Not while the tab is hidden. Without scripts, reloading
+       by hand does the same. #}
+    <script>
+      (function () {
+        var box = document.getElementById("who-in");
+        function signature() { var s = box.querySelector(".roster-sig"); return s ? s.dataset.sig : ""; }
+        var loaded = signature();
+        function refresh() {
+          if (document.hidden) return;
+          fetch(box.dataset.url, { credentials: "same-origin" }).then(function (r) {
+            // A login page (session ended) or a processed round: leave the list alone.
+            if (r.status !== 200 || r.redirected) return null;
+            return r.text();
+          }).then(function (html) {
+            if (!html) return;
+            box.innerHTML = html;
+            var busy = document.activeElement && /^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+            if (signature() !== loaded && !busy) window.location.reload();
+          }).catch(function () {});
+        }
+        setInterval(refresh, 10000);
+        document.addEventListener("visibilitychange", refresh);
+      })();
+    </script>
     <form method="post" action="{{ url_for('teacher.advance_round', world_id=world.id) }}">
       <button class="btn round-action" type="submit">Process Round {{ world.current_round }}</button>
     </form>

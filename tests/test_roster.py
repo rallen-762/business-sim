@@ -275,3 +275,50 @@ def test_the_team_list_offers_watch_for_teams_but_not_bots(app, client):
     assert page.count(">Watch</a>") == 1
     bot_id = firms(app, world_id)[-1].id
     assert client.get(f"/watch/{world_id}/{bot_id}").status_code == 302
+
+
+# --------------------------------------------------------------------------- #
+# The teacher's submission checklist, which refreshes itself.
+# --------------------------------------------------------------------------- #
+
+def test_the_checklist_updates_and_counts_only_people(app, client):
+    world_id = create_world(client, slots=1)
+    add(client, world_id, kind="bot", profile="elite")
+    client.get("/teacher/logout")
+    sign_up(client, world_id, "Players", 1)
+
+    teacher_login(client)
+    url = f"/teacher/worlds/{world_id}/who-in"
+    before = client.get(url).data.decode()
+    assert "<b>0 of 1</b>" in before and "Waiting" in before and "Bot" in before
+    assert "<html" not in before                      # the list alone, not a page
+    assert f'data-url="{url}"' in client.get(f"/teacher/worlds/{world_id}").data.decode()
+
+    submit_decision(client)
+    after = client.get(url).data.decode()
+    assert "<b>1 of 1</b>" in after and "Submitted" in after
+
+
+def test_the_checklist_stops_once_the_round_is_processed_and_is_teacher_only(app, client):
+    world_id = create_world(client, slots=1)
+    client.get("/teacher/logout")
+    sign_up(client, world_id, "Players", 1)
+    submit_decision(client)
+    url = f"/teacher/worlds/{world_id}/who-in"
+    assert client.get(url).status_code == 302          # a team can't read it
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")
+    assert client.get(url).status_code == 204
+
+
+def test_the_roster_signature_changes_when_a_team_joins(app, client):
+    import re
+    world_id = create_world(client, slots=2)
+    url = f"/teacher/worlds/{world_id}/who-in"
+    before = re.search(r'data-sig="([^"]*)"', client.get(url).data.decode()).group(1)
+    client.get("/teacher/logout")
+    assert 'http-equiv="refresh"' in client.get(f"/login/{world_id}").data.decode()
+    sign_up(client, world_id, "Players", 1)
+    teacher_login(client)
+    after = re.search(r'data-sig="([^"]*)"', client.get(url).data.decode()).group(1)
+    assert before != after
