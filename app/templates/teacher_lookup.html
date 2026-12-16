@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Team Lookup &mdash; {{ world.name }}{% endblock %}
 {% block nav %}
-  <a href="{{ url_for('teacher.view_world', world_id=world.id) }}">&larr; {{ world.name }}</a>
-  <a href="{{ url_for('teacher.logout') }}">Log Out</a>
+  <a class="btn secondary" href="{{ url_for('teacher.view_world', world_id=world.id) }}">&larr; {{ world.name }}</a>
+  <a class="btn secondary" href="{{ url_for('teacher.logout') }}">Log Out</a>
 {% endblock %}
 {% block content %}
 <div class="card">

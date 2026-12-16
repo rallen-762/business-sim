@@ -138,7 +138,7 @@ class World(db.Model):
     # frozen and undo would help nobody.
     reopened_round = db.Column(db.Integer, nullable=True)
 
-    # Classroom only, ON by default, teacher can turn it off: when on, a
+    # Classroom only, ON by default (no button for it since 2026-12-16): when on, a
     # team's screen opens the full-screen standings board once after each
     # round is processed (see firm.dashboard / firm.standings). Sandbox always
     # shows its board and ignores this.

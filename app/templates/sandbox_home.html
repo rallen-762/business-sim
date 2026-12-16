@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Sandbox{% endblock %}
 {% block nav %}
-  <a href="{{ url_for('auth.game_code_entry') }}">Leave Sandbox</a>
+  <a class="btn secondary" href="{{ url_for('auth.game_code_entry') }}">Leave Sandbox</a>
 {% endblock %}
 {% block content %}
 {# Same layout as the student login page: a fixed-aspect band carrying the

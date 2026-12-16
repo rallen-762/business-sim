@@ -225,7 +225,7 @@ def test_a_viewer_sees_the_dashboard_with_the_form_frozen(app, client):
     body = client.get("/firm").data.decode()
     assert "Watching Players." in body
     assert 'class="viewer-lock" disabled inert' in body and 'id="decision-form"' in body
-    assert "Watch code <b>" not in body
+    assert code not in body and "Show watch code" not in body
     assert client.get("/market").status_code == 200
     assert client.get("/market/intel").status_code == 200
 
@@ -283,11 +283,11 @@ def test_the_team_list_offers_watch_for_teams_but_not_bots(app, client):
 
 def test_the_checklist_updates_and_counts_only_people(app, client):
     world_id = create_world(client, slots=1)
-    add(client, world_id, kind="bot", profile="elite")
     client.get("/teacher/logout")
-    sign_up(client, world_id, "Players", 1)
+    sign_up(client, world_id, "Players", 1)     # before the bot, which picks a random badge
 
     teacher_login(client)
+    add(client, world_id, kind="bot", profile="elite")
     url = f"/teacher/worlds/{world_id}/who-in"
     before = client.get(url).data.decode()
     assert "<b>0 of 1</b>" in before and "Waiting" in before and "Bot" in before
@@ -322,3 +322,22 @@ def test_the_roster_signature_changes_when_a_team_joins(app, client):
     teacher_login(client)
     after = re.search(r'data-sig="([^"]*)"', client.get(url).data.decode()).group(1)
     assert before != after
+
+
+def test_the_watch_code_is_closed_until_tapped(app, client):
+    world_id, firm_id, code = _team_with_code(app, client)
+    client.post(f"/login/{world_id}/{firm_id}", data={"password": "secret123"})
+    body = client.get("/firm").data.decode()
+    assert '<details class="watch-code">' in body          # closed: no "open" attribute
+    for page in (f"/login/{world_id}", "/market", "/market/intel"):
+        assert code not in client.get(page, follow_redirects=True).data.decode()
+
+
+def test_a_password_reset_signs_viewers_out(app, client):
+    world_id, firm_id, code = _team_with_code(app, client)
+    watcher = app.test_client()
+    watch(watcher, world_id, firm_id, code)
+    assert watcher.get("/market").status_code == 200
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/firms/{firm_id}/reset-password")
+    assert watcher.get("/market").status_code == 302

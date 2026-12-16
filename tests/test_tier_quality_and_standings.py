@@ -152,14 +152,10 @@ def test_teacher_can_turn_it_off_mid_game(client):
     assert "View Class Standings" not in client.get("/firm").data.decode("utf-8")
 
 
-def test_teacher_page_shows_the_toggle_and_its_state(client):
+def test_teacher_page_has_no_standings_toggle(client):
     world_id = create_world(client)
     body = client.get(f"/teacher/worlds/{world_id}").data.decode("utf-8")
-    assert "Stop Showing Standings on Team Screens" in body
-    set_standings(client, world_id, False)
-    body = client.get(f"/teacher/worlds/{world_id}").data.decode("utf-8")
-    assert "Show Standings on Team Screens" in body
-    assert "Stop Showing" not in body
+    assert "Standings on Team Screens" not in body
 
 
 def test_toggle_requires_teacher_login(client):

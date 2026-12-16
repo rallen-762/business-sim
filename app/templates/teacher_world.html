@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ world.name }}{% endblock %}
 {% block nav %}
-  <a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('teacher.market', world_id=world.id) }}">Market Dashboard</a>
-  <a href="{{ url_for('teacher.team_lookup', world_id=world.id) }}">Team Lookup</a>
-  <a href="{{ url_for('teacher.dashboard') }}">All Worlds</a>
-  <a href="{{ url_for('teacher.logout') }}">Log Out</a>
+  <a class="btn secondary" href="{{ url_for('teacher.market', world_id=world.id) }}">Market Dashboard</a>
+  <a class="btn secondary" href="{{ url_for('teacher.team_lookup', world_id=world.id) }}">Team Lookup</a>
+  <a class="btn secondary" href="{{ url_for('teacher.dashboard') }}">All Worlds</a>
+  <a class="btn secondary" href="{{ url_for('teacher.logout') }}">Log Out</a>
 {% endblock %}
 {% block content %}
 <div class="card">
@@ -65,24 +65,6 @@
     </form>
   {% else %}
     <span class="banner">Game Complete</span>
-  {% endif %}
-
-  {# On by default; the teacher can turn it off per game. When on, each team's screen opens the
-     standings board once after Process Round, then returns them to their
-     own Results card. Open Round works exactly as before either way. #}
-  {% if world.mode == "classroom" %}
-  <form method="post" action="{{ url_for('teacher.toggle_student_standings', world_id=world.id) }}"
-        style="margin-top:14px;">
-    <input type="hidden" name="enabled" value="{{ '0' if world.show_standings_to_students else '1' }}">
-    <button class="btn secondary" type="submit">
-      {{ "Stop Showing Standings on Team Screens" if world.show_standings_to_students else "Show Standings on Team Screens" }}
-    </button>
-    <p class="help-text" style="margin-top:6px;">
-      {% if world.show_standings_to_students %}<strong>On:</strong> after you process a round, each team sees the
-        standings board first, then their own results.
-      {% else %}<strong>Off:</strong> teams go straight to their own results after you process a round.{% endif %}
-    </p>
-  </form>
   {% endif %}
 
   {# Sits with the round controls because it's the fix for a premature click
@@ -243,7 +225,7 @@
           <span class="help-text">&mdash;</span>
           {% endif %}
         </td>
-        <td>{% if firm.is_registered and not firm.bot_profile %}{{ watch_code(firm) }}{% else %}<span class="help-text">&mdash;</span>{% endif %}</td>
+        <td>{% if firm.is_registered and not firm.bot_profile %}<details><summary style="cursor:pointer;">Show Code</summary>{{ watch_code(firm) }}</details>{% else %}<span class="help-text">&mdash;</span>{% endif %}</td>
         {% if roster_open %}
         <td>
           {% if firms|length > 1 %}

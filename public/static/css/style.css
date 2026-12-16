@@ -157,14 +157,9 @@ h3 { font-size: 1.2rem; }
   align-items: center;
   flex-wrap: wrap;
 }
-.topbar nav a {
-  margin-left: 16px;
-  color: var(--text-muted);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: var(--fs-small);
-}
-.topbar nav a:hover { color: var(--accent-primary); }
+.topbar nav { gap: 12px; }
+/* Every top-bar link is a button (Robert, 2026-12-16); this only sizes it. */
+.topbar nav .btn { padding: 6px 14px; font-size: var(--fs-small); white-space: normal; }
 
 /* --- Cards / panels: the industrial surface everything sits on --- */
 .card {
@@ -2855,8 +2850,10 @@ table.compact.decisions-table th, table.compact.decisions-table td { padding: 6p
 /* ---- Viewers (watching a team, view only) ---- */
 .slot-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .slot-actions .btn { padding: 8px 14px; }
-.watch-code { margin: 0 0 12px; font-size: var(--fs-small); color: var(--text-secondary); }
-.watch-code b { font: 700 1.2rem var(--font-display); letter-spacing: 0.12em; color: var(--glow); margin: 0 8px 0 4px; }
+.watch-code { margin: 0 0 12px; padding: 0 14px; background: var(--panel); border: 1px solid var(--glass-line); font-size: var(--fs-small); color: var(--text-secondary); }
+.watch-code summary { cursor: pointer; padding: 10px 0; }
+.watch-code p { margin: 0; padding-bottom: 12px; }
+.watch-code b { font: 700 1.2rem var(--font-display); letter-spacing: 0.12em; color: var(--glow); margin-right: 10px; }
 .viewing-banner { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--mint); background: var(--panel); }
 .viewing-banner b { color: var(--glow); }
 .viewer-lock { border: 0; margin: 0; padding: 0; min-width: 0; min-inline-size: 0; opacity: 0.85; }

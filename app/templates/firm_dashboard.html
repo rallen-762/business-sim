@@ -15,13 +15,17 @@
 {% endif %}
 {% endblock %}
 {% block nav %}
-  <a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('market.dashboard') }}">Market Dashboard</a>
-  <a href="{{ url_for('auth.logout') }}">Log Out</a>
+  <a class="btn secondary" href="{{ url_for('market.dashboard') }}">Market Dashboard</a>
+  <a class="btn secondary" href="{{ url_for('auth.logout') }}">Log Out</a>
 {% endblock %}
 {% block content %}
 
 {% if world.mode == "classroom" and not viewing %}
-<p class="watch-code">Watch code <b>{{ watch_code(firm) }}</b> <span>Teammates use it to follow along without changing anything.</span></p>
+{# Closed until tapped: the team next to them can read an open screen. #}
+<details class="watch-code">
+  <summary>Show watch code for teammates</summary>
+  <p><b>{{ watch_code(firm) }}</b> Tell only your own team. They tap Watch and type it in; they can't change anything.</p>
+</details>
 {% endif %}
 
 {% if current_event %}

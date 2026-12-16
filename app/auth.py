@@ -54,7 +54,7 @@ def log_in_firm(firm, viewer=False):
     session["firm_id"] = firm.id
     session["world_id"] = firm.world_id
     if viewer:
-        session["viewer"] = True
+        session["viewer"] = watch_code(firm)  # signed out if the code changes
 
 
 def is_viewer():
@@ -129,6 +129,8 @@ def current_firm():
     # log_in_firm() has already registered or password-checked the firm, so
     # requiring is_registered here never rejects a legitimate session.
     if firm is None or not firm.is_registered:
+        return None
+    if session.get("viewer") and session["viewer"] != watch_code(firm):
         return None
     return firm
 

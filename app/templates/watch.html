@@ -9,6 +9,6 @@
     <input type="text" id="code" name="code" inputmode="numeric" autocomplete="off" maxlength="7" required autofocus>
     <button class="btn full" style="margin-top:18px;" type="submit">Watch This Team</button>
   </form>
-  <p class="help-text" style="margin-top:14px;"><a href="{{ url_for('auth.slot_list', world_id=firm.world_id) }}">&larr; Back to the teams</a></p>
+  <p class="help-text" style="margin-top:14px;"><a class="btn secondary" href="{{ url_for('auth.slot_list', world_id=firm.world_id) }}">&larr; Back to the teams</a></p>
 </div>
 {% endblock %}
