@@ -9,6 +9,9 @@
    while it's being read. #}
 {% if world.mode == "classroom" and world.status == "collecting" and decision and not round_reopened and not firm.bankrupt %}
 <meta http-equiv="refresh" content="15">
+{% elif viewing and world.status != "complete" %}
+{# A viewer has nothing to lose to a reload, and is waiting on the team. #}
+<meta http-equiv="refresh" content="30">
 {% endif %}
 {% endblock %}
 {% block nav %}
@@ -16,6 +19,10 @@
   <a href="{{ url_for('auth.logout') }}">Log Out</a>
 {% endblock %}
 {% block content %}
+
+{% if world.mode == "classroom" and not viewing %}
+<p class="watch-code">Watch code <b>{{ watch_code(firm) }}</b> <span>Teammates use it to follow along without changing anything.</span></p>
+{% endif %}
 
 {% if current_event %}
   {# Market Shifts. The banner is the full-width announcement shown once on
@@ -391,6 +398,9 @@
   <p class="help-text decision-hint">Turn the dial to set your price (or type it in the box), then choose what to invest in below.</p>
 
   <form method="post" action="{{ url_for('firm.submit_decision') }}" id="decision-form">
+    {# A viewer gets the same form, frozen. The server refuses their POSTs
+       whatever happens here (app/auth.py). #}
+    {% if viewing %}<fieldset class="viewer-lock" disabled inert>{% endif %}
     {# Price gets its own full-width row: it's the biggest lever in the game,
        so it gets a slider for feel AND the number box for exact entry (the
        two stay in sync). Beside it, Production Quantity is featured rather
@@ -610,6 +620,7 @@
 
     <button class="btn full" style="margin-top:20px;" type="submit" id="submit-btn">Submit Decision</button>
     <p class="help-text" style="text-align:center;">You cannot edit this after submitting.</p>
+    {% if viewing %}</fieldset>{% endif %}
   </form>
 </div>
 
@@ -851,7 +862,7 @@
   {% set tour_autostart = world.current_round == 1 %}
 {% else %}
   {% set tour_key = "hcs-tour-firm-" ~ firm.id %}
-  {% set tour_autostart = true %}
+  {% set tour_autostart = not viewing %}
 {% endif %}
 {% include "_tour.html" %}
 {% endif %}

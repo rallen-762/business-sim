@@ -56,8 +56,8 @@ from app.constants import (
 from app.extensions import db
 from app.models import Firm, RoundDecision, RoundResult, SegmentRoundResult
 
-# 8 muted, industrial-palette hues -- distinguishable enough for up to 8
-# firms in a pie legend, but no bright saturated defaults (the old set was
+# 10 muted, industrial-palette hues (one per possible firm, MAX_FIRMS) --
+# distinguishable enough in a pie legend, but no bright saturated defaults (the old set was
 # literally a charting library's stock blue/orange/green/red/purple/cyan/
 # yellow/pink). Single source of truth: the pie itself (build_pie_gradient),
 # its on-chart percentage labels, and its legend swatches (all in
@@ -72,6 +72,8 @@ PIE_COLORS = (
     "#A85C7A",  # dusty rose
     "#4A5A5E",  # panel-alt slate
     "#D9A05B",  # warm tan
+    "#9B8AC4",  # lavender
+    "#D8E0DF",  # pale silver
 )
 
 # Text color for a label drawn ON TOP of the matching PIE_COLORS entry
@@ -88,6 +90,8 @@ PIE_TEXT_COLORS = (
     "#F0F0EC",  # on #A85C7A
     "#F0F0EC",  # on #4A5A5E
     "#14171A",  # on #D9A05B
+    "#14171A",  # on #9B8AC4
+    "#14171A",  # on #D8E0DF
 )
 
 

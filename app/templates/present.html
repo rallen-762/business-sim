@@ -84,7 +84,7 @@
     {# --mall-intro is set here as well as on the stage: the rows are the
        stage's SIBLING, so they never inherited it and silently fell back to
        the stylesheet's 6s default -- rising over the shops early. #}
-    <div class="present-rows{% if mall and mall_intro %} present-rows-after-mall{% endif %}{% if finale %} present-rows-handover{% endif %}"
+    <div class="present-rows{% if standings|length > 6 %} present-rows-many{% endif %}{% if mall and mall_intro %} present-rows-after-mall{% endif %}{% if finale %} present-rows-handover{% endif %}"
          style="--mall-intro: {{ mall_timing.intro }}s;{% if finale %} --finale-at: {{ finale_at }}s;{% endif %}">
       {# Reveal runs LAST place first so the leader lands last -- the
          animation delay is inverted against the row index. #}

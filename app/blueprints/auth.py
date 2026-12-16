@@ -5,10 +5,12 @@ Edge cases considered:
  1. Unknown game code -> friendly re-prompt, not a 404 (students mistype).
  2. A slot that's already claimed must not be re-registerable -- registering
     redirects to the password-login route instead if is_registered is True.
- 3. Double-submitting the registration form for the same slot (e.g. double-
-    click, or a second browser tab) -- the (world_id, team_name) and
-    (world_id, slot_number) unique constraints are the DB-level backstop;
-    the is_registered check above is the primary guard.
+ 3. Students never choose a slot (two picking "Firm 1" at once bounced one of
+    them, 2026-12-15). The server gives the next open slot when the form is
+    submitted: the World row is locked so sign-ups in one class go one at a
+    time, and the slot is claimed with an UPDATE that only matches a still-empty
+    row. The number of slots is the teacher's cap; signing up never adds one.
+    A double-click (same name and password again) just logs the team in.
  4. Team name collision within the same world is caught explicitly with a
     friendly message before hitting the DB constraint (better error than a
     raw IntegrityError page).
@@ -19,18 +21,29 @@ Edge cases considered:
     class periods; there is no per-world teacher account.
 """
 
+import hmac
 import random
 import string
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from werkzeug.security import generate_password_hash
 
-from app.auth import current_firm, current_world, is_teacher, log_in_firm, log_in_teacher, log_out_firm
+from app.auth import (
+    current_firm, current_world, is_teacher, is_viewer, log_in_firm, log_in_teacher, log_out_firm, watch_code,
+)
 from app.avatars import AVATAR_CHOICES, BADGE_CHOICES, PRODUCT_CHOICES, available_badges
 from app.constants import TEAM_NAME_MAX_CHARS
 from app.extensions import db
 from app.models import Firm, World
 
 bp = Blueprint("auth", __name__)
+
+
+@bp.app_context_processor
+def _viewer_context():
+    viewing = is_viewer()
+    return {"viewing": viewing, "watch_code": watch_code,
+            "current_team_name": current_firm().team_name if viewing else None}
 
 
 def generate_game_code(length=6):
@@ -89,7 +102,7 @@ def slot_list(world_id):
 def firm_login(world_id, firm_id):
     firm = Firm.query.filter_by(id=firm_id, world_id=world_id).first_or_404()
     if not firm.is_registered:
-        return redirect(url_for("auth.register", world_id=world_id, firm_id=firm_id))
+        return redirect(url_for("auth.register", world_id=world_id))
 
     if request.method == "POST":
         password = request.form.get("password", "")
@@ -101,11 +114,38 @@ def firm_login(world_id, firm_id):
     return render_template("login_password.html", firm=firm)
 
 
+GAME_FULL_MESSAGE = "This game is full. Tell your teacher."
+
+
+def _open_slots(world_id):
+    return (Firm.query.filter(Firm.world_id == world_id, Firm.password_hash.is_(None))
+            .order_by(Firm.slot_number))
+
+
+def _claim_open_slot(world_id, team_name, password, **icons):
+    """Gives the team the lowest-numbered open slot, or returns None if there
+    is none. The UPDATE only matches a row that is still empty, so a slot taken
+    a moment earlier is skipped rather than overwritten."""
+    password_hash = generate_password_hash(password)
+    for firm in _open_slots(world_id).all():
+        claimed = (Firm.query.filter(Firm.id == firm.id, Firm.password_hash.is_(None))
+                   .update(dict(team_name=team_name, password_hash=password_hash, **icons),
+                           synchronize_session=False))
+        if claimed:
+            db.session.commit()
+            db.session.refresh(firm)
+            return firm
+    return None
+
+
+@bp.route("/register/<int:world_id>", methods=["GET", "POST"])
+# The old per-slot address still works (a page left open, a bookmark); the slot
+# number in it is ignored.
 @bp.route("/register/<int:world_id>/<int:firm_id>", methods=["GET", "POST"])
-def register(world_id, firm_id):
-    firm = Firm.query.filter_by(id=firm_id, world_id=world_id).first_or_404()
-    if firm.is_registered:
-        flash("That slot is already claimed -- pick another, or log in if it's yours.")
+def register(world_id, firm_id=None):
+    World.query.get_or_404(world_id)
+    if request.method == "GET" and _open_slots(world_id).first() is None:
+        flash(GAME_FULL_MESSAGE)
         return redirect(url_for("auth.slot_list", world_id=world_id))
 
     if request.method == "POST":
@@ -115,9 +155,14 @@ def register(world_id, firm_id):
         badge = request.form.get("badge", "")
         product_icon = request.form.get("product_icon", "")
 
-        # Re-read what is free at POST time, not at GET time. Two teams
-        # registering at once both loaded a picker showing the same badge as
-        # available; only the one that submits first may keep it.
+        # One sign-up at a time per class (Postgres row lock, released at
+        # commit), then re-read what is free: two teams registering at once both
+        # loaded a picker showing the same badge as available.
+        World.query.filter_by(id=world_id).with_for_update().first()
+        existing = Firm.query.filter_by(world_id=world_id, team_name=team_name).first() if team_name else None
+        if existing is not None and existing.check_password(password) and not existing.bot_profile:
+            log_in_firm(existing)
+            return redirect(url_for("firm.dashboard"))
         free_badges = available_badges(world_id)
 
         error = None
@@ -133,25 +178,49 @@ def register(world_id, firm_id):
             error = "Another team just took that brand logo -- pick a different one."
         elif product_icon not in PRODUCT_CHOICES:
             error = "Please pick a product."
-        elif Firm.query.filter_by(world_id=world_id, team_name=team_name).first():
+        elif existing is not None:
             error = "That team name is already taken in this class -- pick another."
+        elif _open_slots(world_id).first() is None:
+            error = GAME_FULL_MESSAGE
 
         if error:
+            db.session.rollback()  # let the next sign-up through
             flash(error)
-            return render_template("register.html", firm=firm, avatars=AVATAR_CHOICES,
-                                   badges=free_badges, products=PRODUCT_CHOICES)
+            return render_template("register.html", avatars=AVATAR_CHOICES,
+                                   badges=available_badges(world_id), products=PRODUCT_CHOICES)
 
         # All three icons are the team's own choice (badge and product_icon
         # were each auto-assigned at random before their pickers existed) --
         # bots still get random ones, since nobody is there to pick for
         # them. See models.py edge case 17.
-        firm.register(team_name, password, avatar=avatar, badge=badge, product_icon=product_icon)
-        db.session.commit()
+        firm = _claim_open_slot(world_id, team_name, password,
+                                avatar=avatar, badge=badge, product_icon=product_icon)
+        if firm is None:
+            db.session.rollback()
+            flash(GAME_FULL_MESSAGE)
+            return redirect(url_for("auth.slot_list", world_id=world_id))
         log_in_firm(firm)
         return redirect(url_for("firm.dashboard"))
 
-    return render_template("register.html", firm=firm, avatars=AVATAR_CHOICES,
+    return render_template("register.html", avatars=AVATAR_CHOICES,
                            badges=available_badges(world_id), products=PRODUCT_CHOICES)
+
+
+@bp.route("/watch/<int:world_id>/<int:firm_id>", methods=["GET", "POST"])
+def watch(world_id, firm_id):
+    """Sign in as a viewer of a team, with the team's watch code."""
+    firm = Firm.query.filter_by(id=firm_id, world_id=world_id).first_or_404()
+    if not firm.is_registered or firm.bot_profile or firm.world.mode != "classroom":
+        return redirect(url_for("auth.slot_list", world_id=world_id))
+
+    if request.method == "POST":
+        typed = "".join(ch for ch in request.form.get("code", "") if ch.isdigit())
+        if hmac.compare_digest(typed, watch_code(firm)):
+            log_in_firm(firm, viewer=True)
+            return redirect(url_for("firm.dashboard"))
+        flash("That watch code isn't right. Ask someone on the team to read it to you.")
+
+    return render_template("watch.html", firm=firm)
 
 
 @bp.route("/logout")

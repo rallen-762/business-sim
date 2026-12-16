@@ -128,11 +128,36 @@
   <p class="help-text">&ldquo;&mdash;&rdquo; = not submitted or processed yet for Round {{ selected_round }}. <span class="value negative">Red</span> = a loss.</p>
 </div>
 
-<div class="card">
+<div class="card" id="teams">
   <h3>Game Management</h3>
+  {# The number of slots is the game's cap; only the teacher changes it, and
+     only until Round 1 is processed. #}
+  {% if roster_open %}
+  <div class="roster-tools">
+    <p class="roster-count"><b>{{ registered_count }}</b> joined &middot; <b>{{ firms|length - registered_count }}</b> open &middot; limit <b>{{ firms|length }}</b> of {{ max_firms }}</p>
+    <div class="roster-actions">
+      <form method="post" action="{{ url_for('teacher.add_team', world_id=world.id) }}">
+        <input type="hidden" name="kind" value="slot">
+        <button class="btn" type="submit" {% if firms|length >= max_firms %}disabled{% endif %}>+ Add Open Slot</button>
+      </form>
+      <form method="post" action="{{ url_for('teacher.add_team', world_id=world.id) }}" class="roster-bot">
+        <input type="hidden" name="kind" value="bot">
+        <select name="profile" aria-label="Which bot to add" required {% if firms|length >= max_firms %}disabled{% endif %}>
+          <option value="">Choose a bot...</option>
+          {% for key, label in bot_profiles.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+        <button class="btn" type="submit" {% if firms|length >= max_firms %}disabled{% endif %}>+ Add Bot</button>
+      </form>
+      <form method="post" action="{{ url_for('teacher.remove_team', world_id=world.id) }}">
+        <button class="btn secondary" type="submit" {% if firms|length <= 1 or registered_count == firms|length %}disabled{% endif %}>&minus; Remove Open Slot</button>
+      </form>
+    </div>
+    <p class="help-text">Students fill open slots in order and can't go past the limit. You can change it until you process Round 1.</p>
+  </div>
+  {% endif %}
   <div style="overflow-x:auto;">
   <table>
-    <thead><tr><th>Status</th><th>Team</th><th>Bot Controls</th><th>Reset Password</th><th>Password</th></tr></thead>
+    <thead><tr><th>Status</th><th>Team</th><th>Bot Controls</th><th>Reset Password</th><th>Password</th><th>Watch Code</th>{% if roster_open %}<th>Remove</th>{% endif %}</tr></thead>
     <tbody>
       {% for firm in firms %}
       <tr>
@@ -181,7 +206,7 @@
         <td>
           {% if firm.is_registered and not firm.bot_profile %}
           <form method="post" action="{{ url_for('teacher.reset_firm_password', world_id=world.id, firm_id=firm.id) }}"
-                onsubmit="return confirm('Reset the password for ' + {{ firm.team_name|tojson }} + '? Their current password stops working immediately.');">
+                onsubmit="return confirm('Reset the password for ' + {{ firm.team_name|tojson|forceescape }} + '? Their current password stops working immediately.');">
             <button class="btn secondary" style="padding:4px 8px;font-size:var(--fs-small);" type="submit">Reset Password</button>
           </form>
           {% else %}
@@ -200,6 +225,18 @@
           <span class="help-text">&mdash;</span>
           {% endif %}
         </td>
+        <td>{% if firm.is_registered and not firm.bot_profile %}{{ watch_code(firm) }}{% else %}<span class="help-text">&mdash;</span>{% endif %}</td>
+        {% if roster_open %}
+        <td>
+          {% if firms|length > 1 %}
+          <form method="post" action="{{ url_for('teacher.remove_team', world_id=world.id) }}"
+                {% if firm.is_registered %}onsubmit="return confirm('Remove ' + {{ firm.team_name|tojson|forceescape }} + ' from this game? Anything they have submitted is deleted.');"{% endif %}>
+            <input type="hidden" name="firm_id" value="{{ firm.id }}">
+            <button class="btn danger" style="padding:4px 8px;font-size:var(--fs-small);" type="submit">{{ "Remove Team" if firm.is_registered else "Remove Slot" }}</button>
+          </form>
+          {% else %}<span class="help-text">&mdash;</span>{% endif %}
+        </td>
+        {% endif %}
       </tr>
       {% endfor %}
     </tbody>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Watch {{ firm.team_name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto;">
+  <h2>Watch {{ firm.team_name }}</h2>
+  <p class="help-text">You'll see everything the team sees, but you can't change anything. The 6-digit watch code is on the team's own screen.</p>
+  <form method="post">
+    <label for="code">Watch Code</label>
+    <input type="text" id="code" name="code" inputmode="numeric" autocomplete="off" maxlength="7" required autofocus>
+    <button class="btn full" style="margin-top:18px;" type="submit">Watch This Team</button>
+  </form>
+  <p class="help-text" style="margin-top:14px;"><a href="{{ url_for('auth.slot_list', world_id=firm.world_id) }}">&larr; Back to the teams</a></p>
+</div>
+{% endblock %}

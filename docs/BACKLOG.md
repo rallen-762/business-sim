@@ -3,6 +3,19 @@
 _Kept so nothing Robert pastes or asks for gets forgotten between sessions. Newest first. When a session starts
 and Robert asks "what's next", read this. Mark items done instead of deleting them._
 
+## 0. Teams, viewers, more teams (2026-12-15)
+
+- **DONE, pushed 2026-12-15:** students no longer pick a slot ("Create your team" takes the next open one);
+  the teacher adds/removes slots and bots until Round 1 is processed; limit 10 (`MAX_FIRMS`). Cause of the bug: two
+  students chose Firm 1 at once. `tests/test_roster.py`.
+- **DONE, pushed 2026-12-15: viewers.** 36 students, 10 teams. "Watch" on the team list plus the team's 6-digit watch
+  code (shown to the team and to the teacher) gives a view-only sign-in; `firm_login_required` refuses any POST from a
+  viewer. The code is derived (`app/auth.py::watch_code`), so there is no new database column. **Robert has not yet
+  tried it as a student.**
+- **30 teams without new art (idea only, "don't have to solve just yet"):** recolour the drawn logos
+  (`tools/badges.svg`, 10 shapes x 3 colours). Also needs: projector mall and standings layouts, and market balance
+  (408,000 buyers vs 30 x 45,000 capacity).
+
 ## 1. DONE (locally): demand curves on the Competitive Intelligence Report (added 2026-12-06). The page is now called the
 **Demand and Price Report** on screen (Robert, 2026-12-06); file/route names (`competitive_intel.html`, `intel`) are unchanged
 

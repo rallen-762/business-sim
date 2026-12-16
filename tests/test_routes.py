@@ -2162,10 +2162,10 @@ def test_badges_stay_unique_across_a_full_ten_firm_world(app, client):
 
 
 def test_an_exhausted_badge_pool_degrades_instead_of_locking_a_team_out(app, client):
-    # Only reachable above ten firms. A duplicate sign is cosmetic; an empty
-    # picker would be a student who cannot register at all.
+    # Every logo taken (ten firms, the game's limit). A duplicate sign is
+    # cosmetic; an empty picker would be a student who cannot register at all.
     from app.avatars import BADGE_CHOICES, available_badges
-    world_id = create_world(client, slots=11)
+    world_id = create_world(client, slots=10)
     with app.app_context():
         firms = Firm.query.filter_by(world_id=world_id).order_by(Firm.slot_number).all()
         for firm, badge in zip(firms, BADGE_CHOICES):

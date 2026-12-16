@@ -22,6 +22,11 @@ STARTING_CASH = 1_000_000
 STARTING_PLANT_CAPACITY = 30_000
 STARTING_QUALITY_LEVEL = 1
 BASE_UNIT_COST = 50.00  # Mid tier, before tier multiplier
+# Most teams (human + bot) one classroom game can hold (Robert, 2026-12-15). A game's own
+# cap is how many slots the teacher has made; students can never raise it. Ten is
+# also how many brand logos there are, and each team's logo is unique.
+MAX_FIRMS = 10
+
 ROUNDS_PER_WORLD = 10
 FIRMS_PER_WORLD_MIN = 7
 FIRMS_PER_WORLD_MAX = 8

@@ -35,6 +35,9 @@
         {% endfor %}
       {% endif %}
     {% endwith %}
+    {% if viewing and request.blueprint in ("firm", "market") %}
+    <p class="viewing-banner" role="status"><b>Watching {{ current_team_name }}.</b> View only: the team makes the decisions.</p>
+    {% endif %}
     {% block content %}{% endblock %}
   </div>
 </body>

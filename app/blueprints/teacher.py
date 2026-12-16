@@ -43,6 +43,7 @@ from app.bots import BOT_PROFILES
 from app.bots import decide as bot_decide
 from app.constants import (
     CELEBRITY_LABELS,
+    MAX_FIRMS,
     BOOTSTRAP_DEFAULT_PRICE,
     BOOTSTRAP_DEFAULT_TRACK,
     ROUNDS_PER_WORLD,
@@ -140,6 +141,7 @@ def dashboard():
         bot_order=tuple(BOT_PROFILES),
         bot_profiles=BOT_PROFILES,
         rounds_per_world=ROUNDS_PER_WORLD,
+        max_firms=MAX_FIRMS,
         avatars=AVATAR_CHOICES, badges=BADGE_CHOICES, products=PRODUCT_CHOICES,
     )
 
@@ -153,8 +155,8 @@ def create_world():
     except ValueError:
         planned_firm_slots = 0
 
-    if not name or planned_firm_slots < 1:
-        flash("Enter a period name and a firm count of at least 1.")
+    if not name or not 1 <= planned_firm_slots <= MAX_FIRMS:
+        flash(f"Enter a period name and a team count from 1 to {MAX_FIRMS}.")
         return redirect(url_for("teacher.dashboard"))
 
     # Market Shifts for a classroom period: the same world in every other
@@ -166,15 +168,7 @@ def create_world():
     db.session.flush()  # assigns world.id before we reference it below
 
     for slot in range(1, planned_firm_slots + 1):
-        db.session.add(Firm(
-            world_id=world.id, slot_number=slot,
-            cash=STARTING_CASH, plant_capacity=STARTING_PLANT_CAPACITY,
-            # Bootstrap fallback so a firm that never once submits still has
-            # a real price/track for synthesize_non_submission_decision() to
-            # carry forward on Round 1 -- see constants.py's own comment on
-            # why this is a platform default, not a locked-docs number.
-            last_price=BOOTSTRAP_DEFAULT_PRICE, last_track=BOOTSTRAP_DEFAULT_TRACK,
-        ))
+        db.session.add(_new_slot(world.id, slot))
     db.session.commit()
 
     flash(f"World '{name}' created. Game code: {world.game_code}")
@@ -220,6 +214,7 @@ def view_world(world_id):
         "teacher_world.html", world=world, firms=firms,
         submitted_count=submitted_count, registered_count=registered_count,
         submitted_ids=submitted_ids,
+        roster_open=_roster_open(world), max_firms=MAX_FIRMS,
         rounds_per_world=(world.rounds or ROUNDS_PER_WORLD), selected_round=selected_round,
         decisions_by_firm=decisions_by_firm, results_by_firm=results_by_firm,
         scouting_report=build_scouting_report(world), scouting_round=scouting_round,
@@ -306,6 +301,127 @@ def intel(world_id):
     )
 
 
+def _new_slot(world_id, slot_number):
+    return Firm(
+        world_id=world_id, slot_number=slot_number,
+        cash=STARTING_CASH, plant_capacity=STARTING_PLANT_CAPACITY,
+        # Bootstrap fallback so a firm that never once submits still has a real
+        # price/track for synthesize_non_submission_decision() to carry forward
+        # on Round 1 -- see constants.py's own comment on why this is a
+        # platform default, not a locked-docs number.
+        last_price=BOOTSTRAP_DEFAULT_PRICE, last_track=BOOTSTRAP_DEFAULT_TRACK,
+    )
+
+
+def _roster_open(world):
+    """Teams can be added or removed only until Round 1 has been processed."""
+    return (
+        world.mode == "classroom" and world.current_round == 1 and world.status == "collecting"
+        and RoundResult.query.join(Firm).filter(Firm.world_id == world.id).first() is None
+    )
+
+
+def _locked_world(world_id):
+    """The World with its row locked, so a sign-up can't land between counting
+    the slots and changing them (auth.register takes the same lock)."""
+    return World.query.filter_by(id=world_id).with_for_update().first_or_404()
+
+
+def _make_bot(firm, profile):
+    """Turns a slot into a bot (or changes which bot drives it)."""
+    is_new_assignment = firm.bot_profile is None
+    firm.bot_profile = profile
+    # Team name always reflects the CURRENT profile -- refreshed on a
+    # reassignment too, not just first assignment, so it never goes stale.
+    # Slot number keeps the name unique within the world even if the same
+    # profile is assigned to multiple slots.
+    firm.team_name = f"Bot #{firm.slot_number} ({BOT_PROFILES[profile]})"
+    if is_new_assignment:
+        # Random icons from the same pools real teams pick from, but never one
+        # another firm in this game already shows -- a bot wearing a team's
+        # factory, logo or product read as that team. Rolled once at first
+        # assignment and left alone on reassignment.
+        others = Firm.query.filter(Firm.world_id == firm.world_id, Firm.id != firm.id).all()
+        for field, value in pick_unused_icons([f for f in others if f.is_registered]).items():
+            setattr(firm, field, value)
+        # Placeholder password so is_registered is True and this slot
+        # participates in process_round like any other firm -- never actually
+        # used (bots don't log in), just a real, non-guessable hash.
+        firm.password_hash = generate_password_hash(secrets.token_hex(16))
+
+
+@bp.route("/worlds/<int:world_id>/teams/add", methods=["POST"])
+@teacher_login_required
+def add_team(world_id):
+    """Raises this game's cap by one: an open slot for students, or, when a bot
+    profile is sent, a bot team. Only the teacher can do this."""
+    world = _locked_world(world_id)
+    back = redirect(url_for("teacher.view_world", world_id=world_id))
+    kind = request.form.get("kind", "")
+    profile = request.form.get("profile", "")
+    firms = Firm.query.filter_by(world_id=world.id).all()
+
+    if not _roster_open(world):
+        flash("Teams can't be added after Round 1 has been processed.")
+        return back
+    if len(firms) >= MAX_FIRMS:
+        flash(f"This game is at the limit of {MAX_FIRMS} teams.")
+        return back
+    if kind == "bot" and profile not in BOT_PROFILES:
+        flash("Choose which bot to add.")
+        return back
+
+    used = {f.slot_number for f in firms}
+    slot = next(n for n in range(1, MAX_FIRMS + 1) if n not in used)
+    firm = _new_slot(world.id, slot)
+    db.session.add(firm)
+    db.session.flush()
+    if kind == "bot":
+        _make_bot(firm, profile)
+    world.planned_firm_slots = len(firms) + 1
+    db.session.commit()
+    flash(f"{firm.team_name} added." if kind == "bot"
+          else f"Open slot added. This game now holds {len(firms) + 1} teams.")
+    return back
+
+
+@bp.route("/worlds/<int:world_id>/teams/remove", methods=["POST"])
+@teacher_login_required
+def remove_team(world_id):
+    """Lowers the cap by one. With a firm_id: removes that team (or slot) and
+    anything it has submitted. Without: removes one empty slot, never a team."""
+    world = _locked_world(world_id)
+    back = redirect(url_for("teacher.view_world", world_id=world_id))
+    firm_id = request.form.get("firm_id", type=int)
+    firms = Firm.query.filter_by(world_id=world.id).order_by(Firm.slot_number).all()
+
+    if not _roster_open(world):
+        flash("Teams can't be removed after Round 1 has been processed.")
+        return back
+    if len(firms) <= 1:
+        flash("A game needs at least one slot.")
+        return back
+
+    if firm_id is None:
+        empty = [f for f in firms if not f.is_registered]
+        if not empty:
+            flash("There is no empty slot to remove. Remove a team from the list below instead.")
+            return back
+        firm = empty[-1]
+    else:
+        firm = next((f for f in firms if f.id == firm_id), None)
+        if firm is None:
+            flash("That team is already gone.")
+            return back
+
+    name = firm.team_name
+    db.session.delete(firm)
+    world.planned_firm_slots = len(firms) - 1
+    db.session.commit()
+    flash(f"{name or 'Empty slot'} removed. This game now holds {len(firms) - 1} teams.")
+    return back
+
+
 @bp.route("/worlds/<int:world_id>/firms/<int:firm_id>/bot", methods=["POST"])
 @teacher_login_required
 def assign_bot(world_id, firm_id):
@@ -328,29 +444,7 @@ def assign_bot(world_id, firm_id):
         flash(f"Firm {firm.slot_number} is already claimed by a real team -- can't assign a bot there.")
         return redirect(url_for("teacher.view_world", world_id=world_id))
 
-    is_new_assignment = firm.bot_profile is None
-    firm.bot_profile = profile
-    # Team name always reflects the CURRENT profile -- refreshed on a
-    # reassignment too, not just first assignment, so it never goes stale
-    # (e.g. still showing "Underbidder" after being switched to Elite).
-    # Slot number keeps the name unique within the world even if the same
-    # profile is assigned to multiple slots.
-    firm.team_name = f"Bot #{firm.slot_number} ({BOT_PROFILES[profile]})"
-    if is_new_assignment:
-        # Random icons from the same pools real teams pick from, but never
-        # one another firm in this game already shows -- a bot wearing a
-        # team's factory, logo or product read as that team. Rolled once at
-        # first assignment and left alone on reassignment (like a human
-        # team's icons, it's the slot's look, not the strategy's).
-        others = Firm.query.filter(Firm.world_id == world_id, Firm.id != firm.id).all()
-        for field, value in pick_unused_icons([f for f in others if f.is_registered]).items():
-            setattr(firm, field, value)
-        # Placeholder password so is_registered is True and this slot
-        # participates in process_round like any other firm -- never
-        # actually used for anything (bots don't log in), just needs to be
-        # a real, non-guessable hash. Only set once; no reason to churn it
-        # on a reassignment.
-        firm.password_hash = generate_password_hash(secrets.token_hex(16))
+    _make_bot(firm, profile)
 
     db.session.commit()
     flash(f"Firm {firm.slot_number} is now bot-controlled ({BOT_PROFILES[profile]}).")

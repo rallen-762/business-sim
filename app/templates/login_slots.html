@@ -3,11 +3,17 @@
 {% block content %}
 <div class="card">
   <h2>{{ world.name }}</h2>
-  <p class="help-text">Pick your team if it's already registered, or claim an open slot to get started.</p>
+  {% set open_slots = firms|rejectattr("is_registered")|list %}
+  {% if open_slots %}
+  <p class="help-text">New here? Create your team. Already made one? Log in below. Joining a team to follow along? Tap Watch.</p>
+  <a class="btn full" href="{{ url_for('auth.register', world_id=world.id) }}">Create Your Team</a>
+  {% else %}
+  <p class="help-text"><strong>This game is full. Tell your teacher.</strong> Already made a team? Log in below, or tap Watch to follow one.</p>
+  {% endif %}
 </div>
 
 <div class="slot-list">
-  {% for firm in firms %}
+  {% for firm in firms if firm.is_registered %}
   {% if firm.bot_profile %}
   {# A bot has no players and a password nobody knows: no button to press. #}
   <div class="slot-item is-bot">
@@ -18,18 +24,16 @@
     <span class="slot-empty">Played by the computer</span>
   </div>
   {% else %}
-  <a class="slot-item" href="{{ url_for('auth.firm_login', world_id=world.id, firm_id=firm.id) }}">
-    {% if firm.is_registered %}
-      <span class="slot-name">
-        {% if firm.avatar %}<img class="avatar-thumb" src="{{ url_for('static', filename='img/avatars/' ~ firm.avatar) }}" alt="">{% endif %}
-        {{ firm.team_name }}
-      </span>
-      <span class="btn secondary" style="padding:6px 14px;">Log In</span>
-    {% else %}
-      <span class="slot-empty">Firm {{ firm.slot_number }} &mdash; unclaimed</span>
-      <span class="btn" style="padding:6px 14px;">Register</span>
-    {% endif %}
-  </a>
+  <div class="slot-item">
+    <span class="slot-name">
+      {% if firm.avatar %}<img class="avatar-thumb" src="{{ url_for('static', filename='img/avatars/' ~ firm.avatar) }}" alt="">{% endif %}
+      {{ firm.team_name }}
+    </span>
+    <span class="slot-actions">
+      <a class="btn secondary" href="{{ url_for('auth.firm_login', world_id=world.id, firm_id=firm.id) }}">Log In</a>
+      {% if world.mode == "classroom" %}<a class="btn secondary" href="{{ url_for('auth.watch', world_id=world.id, firm_id=firm.id) }}">Watch</a>{% endif %}
+    </span>
+  </div>
   {% endif %}
   {% endfor %}
 </div>

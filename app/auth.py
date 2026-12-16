@@ -24,14 +24,16 @@ Edge cases considered:
 """
 
 import functools
+import hashlib
+import hmac
 
-from flask import flash, redirect, session, url_for
+from flask import current_app, flash, redirect, request, session, url_for
 
 from app.extensions import db
 from app.models import Firm, World
 
 
-def log_in_firm(firm):
+def log_in_firm(firm, viewer=False):
     """Signs in as a TEAM, leaving any teacher session in this browser
     intact (and vice versa -- see log_in_teacher).
 
@@ -51,6 +53,23 @@ def log_in_firm(firm):
         session.pop(key, None)
     session["firm_id"] = firm.id
     session["world_id"] = firm.world_id
+    if viewer:
+        session["viewer"] = True
+
+
+def is_viewer():
+    """Watching a team rather than playing it: sees what the team sees, changes
+    nothing (firm_login_required refuses anything but a read)."""
+    return bool(session.get("viewer")) and current_firm() is not None
+
+
+def watch_code(firm):
+    """The team's six-digit code for teammates who only watch. Worked out from
+    the secret key and the team's password hash, so there is nothing to store,
+    it differs from the password, and a password reset changes it."""
+    message = f"watch:{firm.id}:{firm.password_hash}".encode()
+    digest = hmac.new(current_app.config["SECRET_KEY"].encode(), message, hashlib.sha256).hexdigest()
+    return f"{int(digest, 16) % 1_000_000:06d}"
 
 
 def log_in_teacher():
@@ -62,7 +81,7 @@ def log_in_teacher():
     session["is_teacher"] = True
 
 
-FIRM_SESSION_KEYS = ("firm_id", "world_id", "standings_seen")
+FIRM_SESSION_KEYS = ("firm_id", "world_id", "standings_seen", "viewer")
 TEACHER_SESSION_KEYS = ("is_teacher", "reset_passwords")
 # There is deliberately no SANDBOX role any more. Sandbox used to be a third
 # scoped session behind its own shared password, but that password was doing
@@ -138,6 +157,11 @@ def firm_login_required(view):
             else:
                 flash("Please log in first.")
             return redirect(url_for("auth.game_code_entry"))
+        # A viewer may read every team page but change nothing. Refused here, so
+        # it holds for any team action added later, whatever the screen shows.
+        if is_viewer() and request.method not in ("GET", "HEAD", "OPTIONS"):
+            flash("You're watching this team. Only the team itself can make changes.")
+            return redirect(url_for("firm.dashboard"))
         return view(*args, **kwargs)
     return wrapped
 
