@@ -547,6 +547,11 @@ def delete_world(world_id):
     db.session.delete(world)
     db.session.commit()
     flash(f"World '{name}' and all its data were permanently deleted.")
+    # Deleted from the list: come back to the list, not the top of the page.
+    from_list = request.form.get("from_list")
+    if from_list:
+        return redirect(url_for(
+            "teacher.dashboard", all=1 if from_list == "all" else None, _anchor="your-worlds"))
     return redirect(url_for("teacher.dashboard"))
 
 
@@ -557,6 +562,12 @@ def advance_round(world_id):
 
     if world.status == "collecting":
         _process_current_round(world)
+        # Closing the round plays the reveal on the teacher's own screen too,
+        # the way it does on the teams' (Robert, 2026-12-16). Its Exit button
+        # comes back to this page. Not for balance runs, and not if the round
+        # didn't close.
+        if world.mode == "classroom" and world.status in ("transition", "complete"):
+            return redirect(url_for("teacher.present", world_id=world.id))
     elif world.status == "transition":
         _open_next_round(world)
     else:

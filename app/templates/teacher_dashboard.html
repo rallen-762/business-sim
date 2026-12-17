@@ -110,7 +110,7 @@
 </div>
 </div>
 
-<div class="card lit-slate">
+<div class="card lit-slate" id="your-worlds">
   <h3>Your Worlds</h3>
   {% if not worlds %}
     <p class="help-text">No worlds yet &mdash; create one above.</p>
@@ -124,7 +124,16 @@
         <td><code>{{ world.game_code }}</code></td>
         <td>{{ world.current_round }}</td>
         <td>{{ world.status|capitalize }}</td>
-        <td><a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('teacher.view_world', world_id=world.id) }}">Open</a></td>
+        <td>
+          <div class="row-actions">
+            <a class="btn secondary" style="padding:6px 14px;" href="{{ url_for('teacher.view_world', world_id=world.id) }}">Open</a>
+            <form method="post" action="{{ url_for('teacher.delete_world', world_id=world.id) }}"
+                  onsubmit="return confirm({{ ('Delete ' ~ world.name ~ ' and ALL its data? This cannot be undone.')|tojson|forceescape }});">
+              <input type="hidden" name="from_list" value="{{ 'all' if show_all else 'latest' }}">
+              <button class="btn danger" style="padding:6px 14px;" type="submit">Delete</button>
+            </form>
+          </div>
+        </td>
       </tr>
       {% endfor %}
     </tbody>

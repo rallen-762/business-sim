@@ -341,3 +341,61 @@ def test_a_password_reset_signs_viewers_out(app, client):
     teacher_login(client)
     client.post(f"/teacher/worlds/{world_id}/firms/{firm_id}/reset-password")
     assert watcher.get("/market").status_code == 302
+
+
+def test_a_world_can_be_deleted_from_the_dashboard_list(app, client):
+    keep = create_world(client, name="Keep", slots=2)
+    gone = create_world(client, name="Gone", slots=2)
+    page = client.get("/teacher/").data.decode()
+    assert f'action="/teacher/worlds/{gone}/delete"' in page
+    resp = client.post(f"/teacher/worlds/{gone}/delete", data={"from_list": "latest"})
+    assert resp.headers["Location"].endswith("/teacher/#your-worlds")
+    with app.app_context():
+        assert db.session.get(World, gone) is None and db.session.get(World, keep) is not None
+
+
+def test_closing_the_round_opens_the_reveal_for_the_teacher(app, client):
+    world_id = create_world(client, name="Reveal", slots=1)
+    client.get("/teacher/logout")
+    sign_up(client, world_id, "Players", 1)
+    submit_decision(client)
+    teacher_login(client)
+    closed = client.post(f"/teacher/worlds/{world_id}/advance")
+    assert closed.headers["Location"].endswith(f"/teacher/worlds/{world_id}/present")
+    assert client.get(closed.headers["Location"]).status_code == 200
+    opened = client.post(f"/teacher/worlds/{world_id}/advance")          # Open Round 2
+    assert opened.headers["Location"].endswith(f"/teacher/worlds/{world_id}")
+
+
+def test_a_waiting_team_checks_the_round_status(app, client):
+    import json
+    world_id = create_world(client, name="Status", slots=1)
+    client.get("/teacher/logout")
+    sign_up(client, world_id, "Players", 1)
+    assert client.get("/firm/round-status").get_json() == {"round": 1, "status": "collecting"}
+    assert "/firm/round-status" not in client.get("/firm").data.decode()      # not on the open form
+    submit_decision(client)
+    body = client.get("/firm").data.decode()
+    assert "/firm/round-status" in body and "<noscript><meta http-equiv=\"refresh\"" in body
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")
+    assert client.get("/firm/round-status").get_json()["status"] == "transition"
+    client.get("/logout")
+    assert client.get("/firm/round-status").status_code == 302                 # not for the signed-out
+
+
+def test_a_team_reading_its_results_moves_on_when_the_next_round_opens(app, client):
+    world_id = create_world(client, name="Reading", slots=1)
+    client.get("/teacher/logout")
+    sign_up(client, world_id, "Players", 1)
+    submit_decision(client)
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")                  # close Round 1
+    client.get("/teacher/logout")
+    client.get("/firm/standings")                                        # the board, once; then the results card
+    page = client.get("/firm").data.decode()                             # then the results card
+    assert "/firm/round-status" in page and "setInterval(check, 10000)" in page
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")                  # open Round 2
+    client.get("/teacher/logout")
+    assert client.get("/firm/round-status").get_json() == {"round": 2, "status": "collecting"}

@@ -35,7 +35,7 @@ Edge cases considered:
 
 from pathlib import Path
 
-from flask import (Blueprint, current_app, flash, redirect, render_template, request,
+from flask import (Blueprint, current_app, flash, jsonify, redirect, render_template, request,
                    session, url_for)
 
 from app.auth import current_firm, current_world, firm_login_required
@@ -347,6 +347,18 @@ def standings():
         exit_title="Back to My Results",
         you_id=current_firm().id,   # the viewer's own row is lit
     )
+
+
+@bp.route("/firm/round-status")
+@firm_login_required
+def round_status():
+    """Which round the class is in and whether it is open, for the waiting
+    screen's check (firm_dashboard.html). One small query; the page reloads
+    itself only when this changes."""
+    world = current_world()
+    response = jsonify(round=world.current_round, status=world.status)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @bp.route("/firm/decisions", methods=["POST"])
