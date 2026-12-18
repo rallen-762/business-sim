@@ -1,19 +1,23 @@
 {% extends "base.html" %}
 {% block title %}{{ firm.team_name }} &mdash; Dashboard{% endblock %}
 {% block head %}
-{# A classroom team that has submitted is just waiting on the teacher, and a
-   team reading its results is waiting for the next round to open. Neither has a
-   form to lose (the decision screen does, so it never refreshes). Without a
-   check they'd sit there until someone thought to reload. #}
+{# Every classroom team screen follows the teacher: when the round is closed
+   or the next one opened, the page moves on by itself. That includes a team
+   still on its form -- closing the round decides for it (a team that didn't
+   submit gets a decision made for it), so what it has typed no longer counts
+   and there is nothing to protect. Without a check they'd sit there until
+   someone thought to reload. #}
 {% set waiting_submitted = world.mode == "classroom" and world.status == "collecting" and decision and not round_reopened and not firm.bankrupt %}
 {% set reading_results = world.mode == "classroom" and world.status == "transition" %}
-{% if waiting_submitted or reading_results %}
+{% set on_the_form = world.mode == "classroom" and world.status == "collecting" and not waiting_submitted %}
+{% if waiting_submitted or reading_results or on_the_form %}
 {# A tiny request asks whether the round has changed, and the page reloads only
    when it has -- no blink in between. Submitted and waiting: every 5 seconds,
-   so the standings board arrives within seconds of Process Round. Reading the
-   results: every 10 seconds, so the next round's form arrives soon after Open
-   Round without anyone reloading. Paused while the tab is hidden. Without
-   scripts, the old full reload every 15 seconds (waiting card only). #}
+   so the standings board arrives within seconds of Process Round. Still on the
+   form, or reading the results: every 10 seconds (the board after Process
+   Round; the next round's form after Open Round). Paused while the tab is
+   hidden. Without scripts, the old full reload every 15 seconds (waiting card
+   only). #}
 {% if waiting_submitted %}<noscript><meta http-equiv="refresh" content="15"></noscript>{% endif %}
 <script>
   (function () {

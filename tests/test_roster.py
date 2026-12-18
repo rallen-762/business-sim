@@ -373,7 +373,8 @@ def test_a_waiting_team_checks_the_round_status(app, client):
     client.get("/teacher/logout")
     sign_up(client, world_id, "Players", 1)
     assert client.get("/firm/round-status").get_json() == {"round": 1, "status": "collecting"}
-    assert "/firm/round-status" not in client.get("/firm").data.decode()      # not on the open form
+    form = client.get("/firm").data.decode()
+    assert "/firm/round-status" in form and "setInterval(check, 10000)" in form   # the open form follows the teacher too
     submit_decision(client)
     body = client.get("/firm").data.decode()
     assert "/firm/round-status" in body and "<noscript><meta http-equiv=\"refresh\"" in body
@@ -399,3 +400,16 @@ def test_a_team_reading_its_results_moves_on_when_the_next_round_opens(app, clie
     client.post(f"/teacher/worlds/{world_id}/advance")                  # open Round 2
     client.get("/teacher/logout")
     assert client.get("/firm/round-status").get_json() == {"round": 2, "status": "collecting"}
+
+
+def test_a_team_still_on_its_form_moves_on_when_the_round_closes(app, client):
+    world_id = create_world(client, name="Form", slots=1)
+    client.get("/teacher/logout")
+    sign_up(client, world_id, "Players", 1)
+    assert "decision-form" in client.get("/firm").data.decode()           # never submits
+    assert client.get("/firm/round-status").get_json()["status"] == "collecting"
+    teacher_login(client)
+    client.post(f"/teacher/worlds/{world_id}/advance")                  # close Round 1
+    assert client.get("/firm/round-status").get_json() == {"round": 1, "status": "transition"}
+    client.get("/teacher/logout")
+    assert client.get("/firm").headers["Location"].endswith("/firm/standings")
